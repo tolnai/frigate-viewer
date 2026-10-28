@@ -73,6 +73,14 @@ export const RecentEvents: FC<IRecentEventsProps> = ({refreshKey}) => {
       color: 'white',
       fontSize: 10,
     },
+    time: {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      paddingHorizontal: 4,
+      borderBottomLeftRadius: 4,
+      backgroundColor: 'rgba(0,0,0,0.6)',
+    },
     inProgress: {
       color: 'gold',
     },
@@ -136,10 +144,7 @@ export const RecentEvents: FC<IRecentEventsProps> = ({refreshKey}) => {
                 headers: authorizationHeader(server),
               }}
             />
-            <View style={styles.caption}>
-              <Text style={styles.captionText} numberOfLines={1}>
-                {item.label} · {item.camera}
-              </Text>
+            <View style={styles.time}>
               <Text
                 style={[
                   styles.captionText,
@@ -147,6 +152,11 @@ export const RecentEvents: FC<IRecentEventsProps> = ({refreshKey}) => {
                 ]}
                 numberOfLines={1}>
                 {item.end_time ? timeAgo(item.start_time) : 'live'}
+              </Text>
+            </View>
+            <View style={styles.caption}>
+              <Text style={styles.captionText} numberOfLines={1}>
+                {item.label} · {item.camera}
               </Text>
             </View>
           </TouchableOpacity>

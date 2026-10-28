@@ -1,72 +1,31 @@
 import React, {FC} from 'react';
-import {ViewProps} from 'react-native';
+import {View, ViewProps} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import {usePinchZoom} from './usePinchZoom';
 
 type IZoomableViewProps = ViewProps;
 
-export const ZoomableView: FC<IZoomableViewProps> = ({style, ...viewProps}) => {
-  const offset = useSharedValue({x: 0, y: 0});
-  const scale = useSharedValue(1);
-
-  const animatedStyles = useAnimatedStyle(() => {
-    return {
-      transform: [
-        {translateX: scale.value * offset.value.x},
-        {translateY: scale.value * offset.value.y},
-        {scale: withSpring(Math.max(scale.value, 1))},
-      ],
-    };
+export const ZoomableView: FC<IZoomableViewProps> = ({
+  style,
+  children,
+  ...viewProps
+}) => {
+  const {gesture, animatedStyle, onLayout} = usePinchZoom({
+    requireTwoTouches: true,
   });
-
-  const nativeGesture = Gesture.Native();
-
-  const zoomGesture = Gesture.Pinch()
-    .manualActivation(true)
-    .onTouchesDown((event, manager) => {
-      if (event.numberOfTouches > 1) {
-        manager.activate();
-      }
-    })
-    .onUpdate(event => {
-      scale.value = event.scale;
-    })
-    .onEnd(() => {
-      scale.value = 1;
-    });
-
-  const dragGesture = Gesture.Pan()
-    .averageTouches(true)
-    .manualActivation(true)
-    .onTouchesDown((event, manager) => {
-      if (event.numberOfTouches > 1) {
-        manager.activate();
-      }
-    })
-    .onUpdate(event => {
-      if (event.numberOfPointers > 1) {
-        offset.value = {
-          x: event.translationX,
-          y: event.translationY,
-        };
-      }
-    })
-    .onEnd(() => {
-      offset.value = {x: 0, y: 0};
-    });
-
-  const gestures = Gesture.Race(
-    nativeGesture,
-    Gesture.Simultaneous(zoomGesture, dragGesture),
-  );
+  const gestures = Gesture.Race(Gesture.Native(), gesture);
 
   return (
     <GestureDetector gesture={gestures}>
-      <Animated.View style={[style, animatedStyles]} {...viewProps} />
+      <View
+        style={[{width: '100%', height: '100%'}, style]}
+        onLayout={onLayout}
+        {...viewProps}>
+        <Animated.View style={[{width: '100%', height: '100%'}, animatedStyle]}>
+          {children}
+        </Animated.View>
+      </View>
     </GestureDetector>
   );
 };
