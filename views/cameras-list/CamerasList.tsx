@@ -19,6 +19,7 @@ import {Background} from '../../components/Background';
 import {useStyles} from '../../helpers/colors';
 import {View} from 'react-native-ui-lib';
 import {Refresh} from '../../components/Refresh';
+import {RecentEvents} from './RecentEvents';
 
 interface IConfigResponse {
   cameras: Record<
@@ -44,6 +45,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
   useMenu(componentId, 'camerasList');
   useNoServer();
   const [loading, setLoading] = useState(true);
+  const [refreshCount, setRefreshCount] = useState(0);
   const server = useAppSelector(selectServer);
   const cameras = useAppSelector(selectAvailableCameras);
   const numColumns = useAppSelector(selectCamerasNumColumns);
@@ -64,6 +66,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
 
   const refresh = () => {
     setLoading(true);
+    setRefreshCount(count => count + 1);
     get<IConfigResponse>(server, `config`)
       .then(config => {
         const availableCameras = Object.keys(config.cameras);
@@ -98,6 +101,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
 
   return (
     <Background>
+      <RecentEvents refreshKey={refreshCount} />
       {!loading && cameras.length === 0 && (
         <View>
           <Refresh refreshing={loading} onRefresh={refresh} />
