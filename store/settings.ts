@@ -112,7 +112,7 @@ export const initialSettings: ISettings = {
     liveView: false,
     numColumns: 1,
     previewHeight: 222,
-    actionWhenPressed: 'preview',
+    actionWhenPressed: 'events',
   },
   events: {
     numColumns: 1,
