@@ -2,7 +2,7 @@ import React, {FC, useCallback, useEffect, useMemo, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {Image, TouchableWithoutFeedback, View} from 'react-native';
 import {Colors, Drawer, DrawerItemProps} from 'react-native-ui-lib';
-import crashlytics from '@react-native-firebase/crashlytics';
+import crashlytics from '../../helpers/crashlytics';
 import {useRest} from '../../helpers/rest';
 import {
   selectEventsSnapshotHeight,

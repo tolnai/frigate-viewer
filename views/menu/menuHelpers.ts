@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {Navigation, OptionsTopBarButton} from 'react-native-navigation';
-import crashlytics from '@react-native-firebase/crashlytics';
+import crashlytics from '../../helpers/crashlytics';
 
 export type MenuId =
   | 'camerasList'

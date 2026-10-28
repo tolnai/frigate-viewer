@@ -4,7 +4,7 @@ import {useIntl} from 'react-intl';
 import {Keyboard, Text} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import * as yup from 'yup';
-import crashlytics from '@react-native-firebase/crashlytics';
+import crashlytics from '../../helpers/crashlytics';
 import {Dropdown} from '../../components/forms/Dropdown';
 import {Input} from '../../components/forms/Input';
 import {Label} from '../../components/forms/Label';

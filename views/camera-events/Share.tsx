@@ -9,7 +9,7 @@ import {authorizationHeader, buildServerApiUrl} from '../../helpers/rest';
 import {useAppSelector} from '../../store/store';
 import {selectServer} from '../../store/settings';
 import {ActivityIndicator, Text, ToastAndroid} from 'react-native';
-import crashlytics from '@react-native-firebase/crashlytics';
+import crashlytics from '../../helpers/crashlytics';
 import {clipFilename, snapshotFilename} from './eventHelpers';
 import {useStyles} from '../../helpers/colors';
 

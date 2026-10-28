@@ -3,7 +3,7 @@ import React, {useEffect, useMemo, useRef} from 'react';
 import {useIntl} from 'react-intl';
 import {Keyboard, Text, ToastAndroid} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
-import crashlytics from '@react-native-firebase/crashlytics';
+import crashlytics from '../../helpers/crashlytics';
 import {Input} from '../../components/forms/Input';
 import {Label} from '../../components/forms/Label';
 import {Section} from '../../components/forms/Section';
@@ -76,7 +76,7 @@ export const Report: NavigationFunctionComponent = ({componentId}) => {
     if (problem.issue.description) {
       crashlytics().log(`Description: ${problem.issue.description}`);
     }
-    const {server, ...settingsWithoutServerData} = currentSettings;
+    const {servers, ...settingsWithoutServerData} = currentSettings;
     const settings = (
       Object.keys(
         settingsWithoutServerData,

@@ -1,6 +1,6 @@
 import {Buffer} from 'buffer';
 import {ToastAndroid} from 'react-native';
-import crashlytics from '@react-native-firebase/crashlytics';
+import crashlytics from './crashlytics';
 import {Server} from '../store/settings';
 import {useIntl} from 'react-intl';
 import {messages} from './rest.messages';

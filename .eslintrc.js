@@ -5,7 +5,7 @@ module.exports = {
     {
       files: ['*'],
       rules: {
-        'linebreak-style': 'crlf',
+        'linebreak-style': 'off',
       },
     }
   ],

@@ -10,7 +10,7 @@ import {ActivityIndicator, Text, View} from 'react-native';
 import {NavigationFunctionComponent} from 'react-native-navigation';
 import VLCPlayer, {State} from '@lunarr/vlc-player';
 import RNFetchBlob from 'rn-fetch-blob';
-import crashlytics from '@react-native-firebase/crashlytics';
+import crashlytics from '../../helpers/crashlytics';
 import {ZoomableView} from '../../components/ZoomableView';
 import {selectServer} from '../../store/settings';
 import {useAppSelector} from '../../store/store';

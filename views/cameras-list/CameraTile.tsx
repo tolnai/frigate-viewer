@@ -3,7 +3,7 @@ import type {PropsWithChildren} from 'react';
 import {Dimensions, Image, StyleSheet, Text, View} from 'react-native';
 import {Navigation} from 'react-native-navigation';
 import {Carousel} from 'react-native-ui-lib';
-import crashlytics from '@react-native-firebase/crashlytics';
+import crashlytics from '../../helpers/crashlytics';
 import {useAppDispatch, useAppSelector} from '../../store/store';
 import {
   selectCamerasactionWhenPressed,
