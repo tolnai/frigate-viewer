@@ -77,7 +77,7 @@ android {
 
     namespace "com.frigateviewer"
     defaultConfig {
-        applicationId "com.frigateviewer"
+        applicationId "com.frigateviewer.mtls"  // instaluje się obok wersji ze Sklepu Play
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 20
@@ -104,8 +104,8 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Personal fork: sign release builds with the debug key.
-            signingConfig signingConfigs.debug
+            // Without a keystore (MYAPP_UPLOAD_* properties) the release build is signed with the debug key.
+            signingConfig project.hasProperty('MYAPP_UPLOAD_STORE_FILE') ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
