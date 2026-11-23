@@ -16,7 +16,11 @@ import {selectServer} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
 import {ProgressBar} from './ProgressBar';
 import {VideoHUD} from './VideoHUD';
-import {authorizationHeader, buildServerApiUrl} from '../../helpers/rest';
+import {
+  authorizationHeader,
+  buildServerApiUrl,
+  buildVodUrl,
+} from '../../helpers/rest';
 import Share from 'react-native-share';
 import {clipFilename} from '../camera-events/eventHelpers';
 import {ICameraEvent} from '../camera-events/CameraEvent';
@@ -28,14 +32,22 @@ interface ICameraEventClipProps {
   event: ICameraEvent;
 }
 
+// Seconds of footage shown before and after the event.
+const WINDOW_PADDING = 5 * 60;
+
 interface IVideoPlayerProps {
   clipUrl: string;
   fileName?: string;
+  streamUrl?: string;
+  // Offsets in seconds from the start of the stream.
+  eventRange?: {start: number; end: number};
 }
 
 const VideoPlayer: FC<IVideoPlayerProps> = ({
   clipUrl,
   fileName = 'clip.mp4',
+  streamUrl,
+  eventRange,
 }) => {
   const styles = useStyles(({theme}) => ({
     wrapper: {
@@ -77,8 +89,9 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
   const [progressInfo, setProgressInfo] = useState<State>();
   const player = useRef<VLCPlayer>(null);
   const server = useAppSelector(selectServer);
-  const [uri, setUri] = useState<string>();
-  const [loading, setLoading] = useState<boolean>(true);
+  const [uri, setUri] = useState<string | undefined>(streamUrl);
+  const [loading, setLoading] = useState<boolean>(!streamUrl);
+  const initialSeekDone = useRef(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string>();
 
@@ -97,9 +110,16 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
     [resumeIfStopped],
   );
 
-  const onProgress = useCallback((info: State) => {
-    setProgressInfo(info);
-  }, []);
+  const onProgress = useCallback(
+    (info: State) => {
+      setProgressInfo(info);
+      if (eventRange && !initialSeekDone.current && info.duration > 0) {
+        initialSeekDone.current = true;
+        player.current?.seek(eventRange.start);
+      }
+    },
+    [eventRange],
+  );
 
   const onEnd = () => {
     setProgressInfo({
@@ -123,7 +143,24 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
     [resumeIfStopped],
   );
 
+  const download = useCallback(async () => {
+    const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${fileName}`;
+    RNFetchBlob.session('playback').dispose();
+    await RNFetchBlob.config({
+      fileCache: true,
+      session: 'playback',
+      path: filePath,
+    }).fetch('GET', clipUrl, authorizationHeader(server));
+    return filePath;
+  }, [clipUrl, fileName, server]);
+
   useEffect(() => {
+    if (streamUrl) {
+      initialSeekDone.current = false;
+      setUri(streamUrl);
+      setLoading(false);
+      return;
+    }
     (async () => {
       try {
         setLoading(true);
@@ -149,12 +186,15 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
         setError(JSON.stringify(err));
       }
     })();
-  }, [clipUrl, server]);
+  }, [clipUrl, server, streamUrl]);
 
-  const share = () => {
-    Share.open({
-      url: `file://${uri}`,
-    });
+  const share = async () => {
+    try {
+      const filePath = streamUrl ? await download() : uri;
+      await Share.open({url: `file://${filePath}`});
+    } catch (err) {
+      crashlytics().recordError(err as Error);
+    }
   };
 
   if (error) {
@@ -201,6 +241,7 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
           paused={paused}
           currentTime={progressInfo.currentTime}
           duration={progressInfo.duration}
+          marker={eventRange}
           onPausePress={onPaused}
           onSeek={seek}
         />
@@ -226,5 +267,33 @@ export const CameraEventClip: NavigationFunctionComponent<
 
   const fileName = useMemo(() => clipFilename(event), [event]);
 
-  return <VideoPlayer clipUrl={clipUrl} fileName={fileName} />;
+  // Frigate-login auth is cookie based, which VLC can't send, so it keeps the download path.
+  const stream = useMemo(() => {
+    if (server.auth === 'frigate') {
+      return undefined;
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const eventEnd = event.end_time || now;
+    const windowStart = event.start_time - WINDOW_PADDING;
+    const windowEnd = Math.min(eventEnd + WINDOW_PADDING, now);
+    const url = buildVodUrl(server, event.camera, windowStart, windowEnd);
+    return url
+      ? {
+          url,
+          eventRange: {
+            start: event.start_time - windowStart,
+            end: eventEnd - windowStart,
+          },
+        }
+      : undefined;
+  }, [event, server]);
+
+  return (
+    <VideoPlayer
+      clipUrl={clipUrl}
+      fileName={fileName}
+      streamUrl={stream?.url}
+      eventRange={stream?.eventRange}
+    />
+  );
 };

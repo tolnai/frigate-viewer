@@ -2,6 +2,9 @@ export default {
   'api.frigateAuth.wrongCredentials':
     'Authorization error, check your credentials.',
   'api.error.unauthorized': 'Wrong credentials when tried to reach {url}',
+  'api.error.invalidResponse':
+    'The server returned an invalid response. Please try refreshing.',
+  'api.error.http': 'The server returned an error (HTTP {status}).',
   'author.topBar.title': 'Author',
   'author.info.authorLabel': 'Author',
   'author.info.contactLabel': 'Contact',

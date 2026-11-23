@@ -5,6 +5,9 @@ export const messages = makeMessages('api', {
   'frigateAuth.wrongCredentials':
     'Authorization error, check your credentials.',
   'error.unauthorized': 'Wrong credentials when tried to reach {url}',
+  'error.invalidResponse':
+    'The server returned an invalid response. Please try refreshing.',
+  'error.http': 'The server returned an error (HTTP {status}).',
 });
 
 export type MessageKey = typeof messages extends Record<

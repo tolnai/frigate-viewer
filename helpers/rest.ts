@@ -1,5 +1,5 @@
 import {Buffer} from 'buffer';
-import {ToastAndroid} from 'react-native';
+import {Alert, Platform, ToastAndroid} from 'react-native';
 import crashlytics from './crashlytics';
 import {Server} from '../store/settings';
 import {useIntl} from 'react-intl';
@@ -23,6 +23,29 @@ export const buildServerApiUrl = (server: Server) => {
   return serverUrl ? `${serverUrl}api` : undefined;
 };
 
+// VLC ignores source.headers, so basic credentials go in the URL userinfo.
+export const buildVodUrl = (
+  server: Server,
+  camera: string,
+  start: number,
+  end: number,
+) => {
+  const serverUrl = buildServerUrl(server);
+  if (!serverUrl) {
+    return undefined;
+  }
+  const userInfo =
+    server.auth === 'basic'
+      ? `${encodeURIComponent(server.credentials.username)}:${encodeURIComponent(
+          server.credentials.password,
+        )}@`
+      : '';
+  const base = serverUrl.replace('://', `://${userInfo}`);
+  return `${base}vod/${encodeURIComponent(camera)}/start/${Math.floor(
+    start,
+  )}/end/${Math.ceil(end)}/index.m3u8`;
+};
+
 export const authorizationHeader: (server: Server) => {
   Authorization?: string;
 } = server =>
@@ -38,31 +61,29 @@ export const useRest = () => {
   const intl = useIntl();
 
   const login = async (server: Server) => {
-    try {
-      const url = `${buildServerApiUrl(server)}/login`;
-      crashlytics().log(`POST ${url}`);
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          user: server.credentials.username,
-          password: server.credentials.password,
-        }),
-      });
-      if (response.status === 400) {
-        throw new Error(
-          intl.formatMessage(messages['frigateAuth.wrongCredentials']),
-        );
-      }
-      return response.json();
-    } catch (error) {
-      crashlytics().recordError(error as Error);
-      const e = error as {message: string};
-      ToastAndroid.show(e.message, ToastAndroid.LONG);
-      return Promise.reject();
+    const url = `${buildServerApiUrl(server)}/login`;
+    crashlytics().log(`POST ${url}`);
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        user: server.credentials.username,
+        password: server.credentials.password,
+      }),
+    });
+    if (response.status === 400) {
+      throw new Error(
+        intl.formatMessage(messages['frigateAuth.wrongCredentials']),
+      );
     }
+    if (!response.ok) {
+      throw new Error(
+        intl.formatMessage(messages['error.http'], {status: response.status}),
+      );
+    }
+    return await response.json();
   };
 
   interface QueryOptions {
@@ -90,28 +111,60 @@ export const useRest = () => {
           },
         );
       crashlytics().log(`${method} ${url}`);
-      const response = await executeFetch();
-      if (!response.ok) {
-        crashlytics().log(`HTTP/${response.status}: ${method} ${url}`);
-      }
-      if (response.status === 401) {
-        if (server.auth === 'frigate') {
+      let loggedIn = false;
+      const request = async () => {
+        let response = await executeFetch();
+        if (response.status === 401 && server.auth === 'frigate' && !loggedIn) {
           await login(server);
-          const retriedResponse = await executeFetch();
-          return retriedResponse[json === false ? 'text' : 'json']();
-        } else {
+          loggedIn = true;
+          response = await executeFetch();
+        }
+        if (response.status === 401) {
           crashlytics().log(`Unauthorized`);
           throw new Error(
             intl.formatMessage(messages['error.unauthorized'], {url}),
           );
         }
+        if (!response.ok) {
+          crashlytics().log(`HTTP/${response.status}: ${method} ${url}`);
+          throw new Error(
+            intl.formatMessage(messages['error.http'], {
+              status: response.status,
+            }),
+          );
+        }
+        return response;
+      };
+
+      const response = await request();
+      if (json === false) {
+        return (await response.text()) as T;
       }
-      return response[json === false ? 'text' : 'json']();
+      try {
+        return await response.json();
+      } catch (error) {
+        if (!(error instanceof SyntaxError) || method !== 'GET') {
+          throw error;
+        }
+        crashlytics().log(`Invalid JSON, retrying ${method} ${url}`);
+        await new Promise(resolve => setTimeout(resolve, 300));
+        const retryResponse = await request();
+        return await retryResponse.json();
+      }
     } catch (error) {
       crashlytics().recordError(error as Error);
-      const e = error as {message: string};
-      ToastAndroid.show(e.message, ToastAndroid.LONG);
-      return Promise.reject();
+      const message =
+        error instanceof SyntaxError
+          ? intl.formatMessage(messages['error.invalidResponse'])
+          : error instanceof Error
+          ? error.message
+          : String(error);
+      if (Platform.OS === 'android') {
+        ToastAndroid.show(message, ToastAndroid.LONG);
+      } else {
+        Alert.alert(message);
+      }
+      throw error;
     }
   };
 

@@ -21,6 +21,7 @@ interface IProgressBarProps {
   paused: boolean;
   currentTime: number;
   duration: number;
+  marker?: {start: number; end: number};
   onPausePress?: (paused: boolean) => void;
   onSeek?: (pos: number) => void;
 }
@@ -29,6 +30,7 @@ export const ProgressBar: FC<IProgressBarProps> = ({
   paused,
   currentTime,
   duration,
+  marker,
   onPausePress,
   onSeek,
 }) => {
@@ -61,6 +63,13 @@ export const ProgressBar: FC<IProgressBarProps> = ({
       backgroundColor: theme.text,
       height: '100%',
     },
+    playerEventMarker: {
+      position: 'absolute',
+      top: 0,
+      height: '100%',
+      backgroundColor: theme.text,
+      opacity: 0.4,
+    },
     playerProgressBarBall: {
       position: 'absolute',
       top: -2,
@@ -90,6 +99,19 @@ export const ProgressBar: FC<IProgressBarProps> = ({
   const percentage = useMemo(
     () => `${(currentTime / duration) * 100}%`,
     [currentTime, duration],
+  );
+
+  const markerStyle = useMemo(
+    () =>
+      marker && duration > 0
+        ? {
+            left: `${(marker.start / duration) * 100}%` as DimensionValue,
+            width: `${
+              ((marker.end - marker.start) / duration) * 100
+            }%` as DimensionValue,
+          }
+        : undefined,
+    [marker, duration],
   );
 
   const play = useCallback(() => {
@@ -164,6 +186,9 @@ export const ProgressBar: FC<IProgressBarProps> = ({
       <GestureDetector gesture={tapGesture}>
         <View style={[styles.playerProgressBar]}>
           <Animated.View style={styles.playerProgressBarTrack} ref={trackRef}>
+            {markerStyle && (
+              <View style={[styles.playerEventMarker, markerStyle]} />
+            )}
             <View
               style={[
                 styles.playerProgressBarProgress,

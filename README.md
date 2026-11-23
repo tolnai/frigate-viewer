@@ -2,6 +2,9 @@
 
 A lightweight, unofficial mobile client for Frigate NVR, built with React Native. This app allows you to easily browse camera events and monitor your Frigate instance on the go.
 
+If Frigate returns malformed data, the app retries read requests once. If the
+problem persists, check the server and refresh the view.
+
 ## Support & Contact
 If you encounter any issues or have questions regarding the app:
 * **Issues:** Please open a [GitHub Issue](https://github.com/sp-engineering/frigate-viewer/issues) with a description of the problem.
