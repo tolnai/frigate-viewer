@@ -27,6 +27,8 @@ import {ICameraEvent} from '../camera-events/CameraEvent';
 import {IconOutline} from '@ant-design/icons-react-native';
 import {TouchableHighlight} from 'react-native-gesture-handler';
 import {useTheme, useStyles} from '../../helpers/colors';
+import {useDateLocale} from '../../helpers/locale';
+import {formatPlaybackTimestamp} from './playbackTime';
 
 interface ICameraEventClipProps {
   event: ICameraEvent;
@@ -39,6 +41,7 @@ interface IVideoPlayerProps {
   clipUrl: string;
   fileName?: string;
   streamUrl?: string;
+  startTime: number;
   // Offsets in seconds from the start of the stream.
   eventRange?: {start: number; end: number};
 }
@@ -47,6 +50,7 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
   clipUrl,
   fileName = 'clip.mp4',
   streamUrl,
+  startTime,
   eventRange,
 }) => {
   const styles = useStyles(({theme}) => ({
@@ -81,8 +85,22 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
       left: 0,
       top: 0,
     },
+    timestamp: {
+      position: 'absolute',
+      right: 4,
+      top: 4,
+      paddingHorizontal: 6,
+      paddingVertical: 3,
+      backgroundColor: '#000000a0',
+    },
+    timestampText: {
+      color: 'white',
+      fontSize: 12,
+      fontWeight: '600',
+    },
   }));
   const theme = useTheme();
+  const dateLocale = useDateLocale();
 
   const [paused, setPaused] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -94,6 +112,9 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
   const initialSeekDone = useRef(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string>();
+  const timestamp =
+    progressInfo &&
+    formatPlaybackTimestamp(startTime, progressInfo.currentTime, dateLocale);
 
   const resumeIfStopped = useCallback(() => {
     if (player.current && stopped) {
@@ -246,6 +267,11 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
           onSeek={seek}
         />
       )}
+      {timestamp && (
+        <View style={styles.timestamp} pointerEvents="none">
+          <Text style={styles.timestampText}>{timestamp}</Text>
+        </View>
+      )}
       <View style={styles.tools}>
         <TouchableHighlight onPress={share}>
           <IconOutline name="share-alt" color="white" size={20} />
@@ -274,12 +300,13 @@ export const CameraEventClip: NavigationFunctionComponent<
     }
     const now = Math.floor(Date.now() / 1000);
     const eventEnd = event.end_time || now;
-    const windowStart = event.start_time - WINDOW_PADDING;
+    const windowStart = Math.floor(event.start_time - WINDOW_PADDING);
     const windowEnd = Math.min(eventEnd + WINDOW_PADDING, now);
     const url = buildVodUrl(server, event.camera, windowStart, windowEnd);
     return url
       ? {
           url,
+          startTime: windowStart,
           eventRange: {
             start: event.start_time - windowStart,
             end: eventEnd - windowStart,
@@ -293,6 +320,7 @@ export const CameraEventClip: NavigationFunctionComponent<
       clipUrl={clipUrl}
       fileName={fileName}
       streamUrl={stream?.url}
+      startTime={stream?.startTime ?? event.start_time}
       eventRange={stream?.eventRange}
     />
   );

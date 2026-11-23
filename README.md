@@ -5,6 +5,9 @@ A lightweight, unofficial mobile client for Frigate NVR, built with React Native
 If Frigate returns malformed data, the app retries read requests once. If the
 problem persists, check the server and refresh the view.
 
+Playback shows an approximate local timestamp. Recording gaps and segment
+boundaries can affect its accuracy.
+
 ## Support & Contact
 If you encounter any issues or have questions regarding the app:
 * **Issues:** Please open a [GitHub Issue](https://github.com/sp-engineering/frigate-viewer/issues) with a description of the problem.
