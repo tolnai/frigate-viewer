@@ -136,20 +136,22 @@ export const useRest = () => {
         return response;
       };
 
-      const response = await request();
-      if (json === false) {
-        return (await response.text()) as T;
-      }
-      try {
+      const readResponse = async (): Promise<T> => {
+        const response = await request();
+        if (json === false) {
+          return (await response.text()) as T;
+        }
         return await response.json();
+      };
+      try {
+        return await readResponse();
       } catch (error) {
-        if (!(error instanceof SyntaxError) || method !== 'GET') {
+        if (method !== 'GET') {
           throw error;
         }
-        crashlytics().log(`Invalid JSON, retrying ${method} ${url}`);
+        crashlytics().log(`Retrying ${method} ${url}`);
         await new Promise(resolve => setTimeout(resolve, 300));
-        const retryResponse = await request();
-        return await retryResponse.json();
+        return await readResponse();
       }
     } catch (error) {
       crashlytics().recordError(error as Error);

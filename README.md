@@ -2,8 +2,8 @@
 
 A lightweight, unofficial mobile client for Frigate NVR, built with React Native. This app allows you to easily browse camera events and monitor your Frigate instance on the go.
 
-If Frigate returns malformed data, the app retries read requests once. If the
-problem persists, check the server and refresh the view.
+If a server read request fails, the app retries once before showing an error.
+If the problem persists, check the server and refresh the view.
 
 Playback shows an approximate local timestamp. Recording gaps and segment
 boundaries can affect its accuracy.

@@ -121,15 +121,18 @@ describe('REST requests', () => {
     expect(toast).not.toHaveBeenCalled();
   });
 
-  it('does not retry a malformed login response', async () => {
+  it('retries a failed login before reporting the error', async () => {
     fetchMock
+      .mockResolvedValueOnce(response('', 401))
+      .mockResolvedValueOnce(response('{'))
       .mockResolvedValueOnce(response('', 401))
       .mockResolvedValueOnce(response('{'));
 
-    await expect(
-      useRest().get({...server, auth: 'frigate'}, 'config'),
-    ).rejects.toBeInstanceOf(SyntaxError);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const result = useRest().get({...server, auth: 'frigate'}, 'config');
+    const rejection = result.catch(error => error);
+    await jest.advanceTimersByTimeAsync(300);
+    expect(await rejection).toBeInstanceOf(SyntaxError);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(toast).toHaveBeenCalledTimes(1);
   });
 
@@ -137,33 +140,89 @@ describe('REST requests', () => {
     fetchMock
       .mockResolvedValueOnce(response('', 401))
       .mockResolvedValueOnce(response('{}'))
+      .mockResolvedValueOnce(response('', 401))
       .mockResolvedValueOnce(response('', 401));
 
-    await expect(
-      useRest().get({...server, auth: 'frigate'}, 'config'),
-    ).rejects.toThrow('Wrong credentials');
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(toast).toHaveBeenCalledTimes(1);
-  });
-
-  it('reports HTTP errors rather than parsing or retrying them', async () => {
-    fetchMock.mockResolvedValue(response('<html>', 503));
-
-    await expect(useRest().get(server, 'config')).rejects.toThrow(
-      'The server returned an error (HTTP 503).',
+    const result = useRest().get({...server, auth: 'frigate'}, 'config');
+    const rejection = result.catch(error => error);
+    await jest.advanceTimersByTimeAsync(300);
+    expect(await rejection).toHaveProperty(
+      'message',
+      expect.stringContaining('Wrong credentials'),
     );
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(toast).toHaveBeenCalledTimes(1);
   });
 
-  it('does not retry network failures', async () => {
-    fetchMock.mockRejectedValue(new Error('Network failed'));
+  it('retries an HTTP error before returning the successful response', async () => {
+    fetchMock
+      .mockResolvedValueOnce(response('<html>', 503))
+      .mockResolvedValueOnce(response('{"ok":true}'));
+    const result = useRest().get(server, 'config');
+    await jest.advanceTimersByTimeAsync(300);
+    await expect(result).resolves.toEqual({ok: true});
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(toast).not.toHaveBeenCalled();
+  });
 
-    await expect(useRest().get(server, 'config')).rejects.toThrow(
+  it('retries a network failure without notifying if the retry succeeds', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new Error('Network failed'))
+      .mockResolvedValueOnce(response('{"ok":true}'));
+    const result = useRest().get(server, 'config');
+    await jest.advanceTimersByTimeAsync(300);
+    await expect(result).resolves.toEqual({ok: true});
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('does not retry a write after a network failure', async () => {
+    fetchMock.mockRejectedValue(new Error('Network failed'));
+    await expect(useRest().post(server, 'action')).rejects.toThrow(
       'Network failed',
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(toast).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the second network failure only after retrying', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new Error('First failure'))
+      .mockRejectedValueOnce(new Error('Second failure'));
+    const result = useRest().get(server, 'config');
+    const rejection = result.catch(error => error);
+    expect(toast).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(300);
+    expect(await rejection).toHaveProperty('message', 'Second failure');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(toast).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not retry again if a different error occurs on the second attempt', async () => {
+    fetchMock
+      .mockResolvedValueOnce(response('{'))
+      .mockRejectedValueOnce(new Error('Network failed'));
+    const result = useRest().get(server, 'config');
+    const rejection = result.catch(error => error);
+
+    await jest.advanceTimersByTimeAsync(300);
+    expect(await rejection).toHaveProperty('message', 'Network failed');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(toast).toHaveBeenCalledWith('Network failed', ToastAndroid.LONG);
+  });
+
+  it('retries failed text reads', async () => {
+    fetchMock
+      .mockResolvedValueOnce({
+        ...response(''),
+        text: () => Promise.reject(new Error('read failed')),
+      })
+      .mockResolvedValueOnce(response('logs'));
+    const result = useRest().get(server, 'logs', {json: false});
+    await jest.advanceTimersByTimeAsync(300);
+    await expect(result).resolves.toBe('logs');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(toast).not.toHaveBeenCalled();
   });
 
   it('shows errors on iOS', async () => {
@@ -171,7 +230,10 @@ describe('REST requests', () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     fetchMock.mockResolvedValue(response('<html>', 503));
 
-    await expect(useRest().get(server, 'config')).rejects.toThrow();
+    const result = useRest().get(server, 'config');
+    const rejection = result.catch(error => error);
+    await jest.advanceTimersByTimeAsync(300);
+    expect(await rejection).toBeInstanceOf(Error);
     expect(alert).toHaveBeenCalledWith(
       'The server returned an error (HTTP 503).',
     );
