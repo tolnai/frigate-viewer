@@ -1,15 +1,15 @@
 import React, {useEffect, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {Alert, Linking, Pressable, Text} from 'react-native';
+import {Alert} from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
-import {Button, Switch, View} from 'react-native-ui-lib';
+import {Button, View} from 'react-native-ui-lib';
 import {Dropdown} from '../../components/forms/Dropdown';
 import {Input} from '../../components/forms/Input';
-import {Label} from '../../components/forms/Label';
+import {Row, SwitchRow} from '../../components/forms/Row';
 import {Section} from '../../components/forms/Section';
 import {useStyles, useTheme} from '../../helpers/colors';
-import {openMenuView, openModal, openScreen} from '../../helpers/navigation';
+import {openMenuView, openModal} from '../../helpers/navigation';
 import {
   ISettings,
   saveSettings,
@@ -22,8 +22,6 @@ import {menuButton, useMenu} from '../menu/menuHelpers';
 import {MessageKey, messages} from './messages';
 import {ServerItem} from './ServerItem';
 
-const issuesUrl = 'https://github.com/tolnai/frigate-viewer/issues';
-
 /** All changes are saved immediately. */
 export const Settings: NavigationFunctionComponent = ({componentId}) => {
   const styles = useStyles(({theme}) => ({
@@ -35,14 +33,14 @@ export const Settings: NavigationFunctionComponent = ({componentId}) => {
       paddingVertical: 8,
       paddingHorizontal: 16,
     },
-    tip: {
-      fontSize: 10,
-      color: theme.text,
-    },
-    link: {
-      paddingVertical: 10,
+    number: {
+      minWidth: 56,
+      paddingVertical: 4,
       color: theme.link,
-      fontSize: 16,
+      fontSize: 15,
+      textAlign: 'right',
+      borderBottomWidth: 1,
+      borderColor: theme.border,
     },
     addServerButton: {
       marginVertical: 8,
@@ -160,195 +158,174 @@ export const Settings: NavigationFunctionComponent = ({componentId}) => {
           )}
         </Section>
         <Section header={intl.formatMessage(messages['cameras.header'])}>
-          <Label
+          <Row
             text={intl.formatMessage(
               messages['cameras.imageRefreshFrequency.label'],
             )}
-            touched
             error={
               parseFloat(refreshFrequency) >= 1
                 ? undefined
                 : intl.formatMessage(messages['error.min'], {min: 1})
             }>
             <Input
+              style={styles.number}
               value={refreshFrequency}
               onChangeText={changeRefreshFrequency}
               keyboardType="numeric"
+              selectTextOnFocus
             />
-          </Label>
-          <Label text={intl.formatMessage(messages['cameras.liveView.label'])}>
-            <Switch
-              value={cameras.liveView}
-              onValueChange={liveView => update('cameras', {liveView})}
-            />
-            <Text style={styles.tip}>
-              {intl.formatMessage(messages['cameras.liveView.disclaimer'])}
-            </Text>
-          </Label>
-          <Label
+          </Row>
+          <SwitchRow
+            text={intl.formatMessage(messages['cameras.liveView.label'])}
+            tip={intl.formatMessage(messages['cameras.liveView.disclaimer'])}
+            value={cameras.liveView}
+            onValueChange={liveView => update('cameras', {liveView})}
+          />
+          <SwitchRow
+            text={intl.formatMessage(
+              messages['cameras.showRecentEvents.label'],
+            )}
+            value={cameras.showRecentEvents}
+            onValueChange={showRecentEvents =>
+              update('cameras', {showRecentEvents})
+            }
+          />
+          <SwitchRow
             text={intl.formatMessage(
               messages['cameras.showBoundingBoxes.label'],
-            )}>
-            <Switch
-              value={cameras.showBoundingBoxes}
-              onValueChange={showBoundingBoxes =>
-                update('cameras', {showBoundingBoxes})
-              }
-            />
-          </Label>
-          <Label
-            text={intl.formatMessage(
+            )}
+            value={cameras.showBoundingBoxes}
+            onValueChange={showBoundingBoxes =>
+              update('cameras', {showBoundingBoxes})
+            }
+          />
+          <Dropdown
+            label={intl.formatMessage(
               messages['cameras.numberOfColumns.label'],
-            )}>
-            <Dropdown
-              value={cameras.numColumns}
-              options={[{value: 1}, {value: 2}, {value: 3}]}
-              onValueChange={numColumns => update('cameras', {numColumns})}
-            />
-          </Label>
-          <Label
-            text={intl.formatMessage(
+            )}
+            value={cameras.numColumns}
+            options={[{value: 1}, {value: 2}, {value: 3}]}
+            onValueChange={numColumns => update('cameras', {numColumns})}
+          />
+          <Dropdown
+            label={intl.formatMessage(
               messages['cameras.actionWhenPressed.label'],
-            )}>
-            <Dropdown
-              value={cameras.actionWhenPressed}
-              options={(['events', 'preview'] as const).map(value => ({
-                value,
-                label: intl.formatMessage(
-                  messages[`cameras.actionWhenPressed.option.${value}`],
-                ),
-              }))}
-              onValueChange={actionWhenPressed =>
-                update('cameras', {actionWhenPressed})
-              }
-            />
-          </Label>
+            )}
+            value={cameras.actionWhenPressed}
+            options={(['events', 'preview'] as const).map(value => ({
+              value,
+              label: intl.formatMessage(
+                messages[`cameras.actionWhenPressed.option.${value}`],
+              ),
+            }))}
+            onValueChange={actionWhenPressed =>
+              update('cameras', {actionWhenPressed})
+            }
+          />
         </Section>
         <Section header={intl.formatMessage(messages['events.header'])}>
-          <Label
-            text={intl.formatMessage(messages['events.numberOfColumns.label'])}>
-            <Dropdown
-              value={events.numColumns}
-              options={[{value: 1}, {value: 2}, {value: 3}]}
-              onValueChange={numColumns => update('events', {numColumns})}
-            />
-          </Label>
-          <Label
-            text={intl.formatMessage(messages['events.photoPreference.label'])}>
-            <Dropdown
-              value={events.photoPreference}
-              options={(['snapshot', 'thumbnail'] as const).map(value => ({
-                value,
-                label: intl.formatMessage(
-                  messages[`events.photoPreference.option.${value}`],
-                ),
-              }))}
-              onValueChange={photoPreference =>
-                update('events', {photoPreference})
-              }
-            />
-          </Label>
-          <Label
+          <Dropdown
+            label={intl.formatMessage(messages['events.numberOfColumns.label'])}
+            value={events.numColumns}
+            options={[{value: 1}, {value: 2}, {value: 3}]}
+            onValueChange={numColumns => update('events', {numColumns})}
+          />
+          <Dropdown
+            label={intl.formatMessage(messages['events.photoPreference.label'])}
+            value={events.photoPreference}
+            options={(['snapshot', 'thumbnail'] as const).map(value => ({
+              value,
+              label: intl.formatMessage(
+                messages[`events.photoPreference.option.${value}`],
+              ),
+            }))}
+            onValueChange={photoPreference =>
+              update('events', {photoPreference})
+            }
+          />
+          <SwitchRow
             text={intl.formatMessage(
               messages['events.lockLandscapePlaybackOrientation.label'],
-            )}>
-            <Switch
-              value={events.lockLandscapePlaybackOrientation}
-              onValueChange={lockLandscapePlaybackOrientation =>
-                update('events', {lockLandscapePlaybackOrientation})
-              }
-            />
-          </Label>
+            )}
+            value={events.lockLandscapePlaybackOrientation}
+            onValueChange={lockLandscapePlaybackOrientation =>
+              update('events', {lockLandscapePlaybackOrientation})
+            }
+          />
         </Section>
         <Section header={intl.formatMessage(messages['app.header'])}>
-          <Label text={intl.formatMessage(messages['app.colorScheme.label'])}>
-            <Dropdown
-              value={app.colorScheme}
-              options={(['auto', 'light', 'dark'] as const).map(value => ({
-                value,
-                label: intl.formatMessage(
-                  messages[`app.colorScheme.option.${value}`],
-                ),
-              }))}
-              onValueChange={colorScheme => update('app', {colorScheme})}
-            />
-          </Label>
-          <Label text={intl.formatMessage(messages['locale.region.label'])}>
-            <Dropdown
-              value={locale.region}
-              options={[
-                'es_AR', // Argentina
-                'en_AU', // Australia
-                'de_AT', // Austria
-                'es_BO', // Bolivia
-                'pt_BR', // Brazil
-                'en_CA', // Canada
-                'fr_CA', // Canada
-                'es_CL', // Chile
-                'es_CO', // Columbia
-                'es_CR', // Costa Rica
-                'es_DO', // Dominican Republic
-                'es_EC', // Ecuador
-                'fr_FR', // France
-                'de_DE', // Germany
-                'en_GB', // Great Britain
-                'es_GT', // Guatemala
-                'es_HN', // Honduras
-                'en_IE', // Ireland
-                'it_IT', // Italy
-                'de_LU', // Luxembourg
-                'es_MX', // Mexico
-                'en_NZ', // New Zealand
-                'es_NI', // Nicaragua
-                'es_PA', // Panama
-                'es_PY', // Paraguay
-                'es_PE', // Peru
-                'pl_PL', // Poland
-                'pt_PT', // Portugal
-                'es_SV', // El Salvador
-                'es_ES', // Spain
-                'sv_SE', // Sweden
-                'de_CH', // Switzerland
-                'fr_CH', // Switzerland
-                'it_CH', // Switzerland
-                'en_US', // United States
-                'uk_UA', // Ukraine
-                'es_UY', // Uruguay
-                'es_VE', // Venezuela
-              ].map(code => ({
-                value: code,
-                label: intl.formatMessage(
-                  messages[`locale.region.option.${code}` as MessageKey],
-                ),
-              }))}
-              onValueChange={region => update('locale', {region})}
-            />
-          </Label>
-          <Label
-            text={intl.formatMessage(messages['locale.datesDisplay.label'])}>
-            <Dropdown
-              value={locale.datesDisplay}
-              options={(['descriptive', 'numeric'] as const).map(value => ({
-                value,
-                label: intl.formatMessage(
-                  messages[`locale.datesDisplay.option.${value}`],
-                ),
-              }))}
-              onValueChange={datesDisplay => update('locale', {datesDisplay})}
-            />
-          </Label>
-        </Section>
-        <Section header={intl.formatMessage(messages['about.header'])}>
-          <Pressable onPress={() => openScreen('Author')}>
-            <Text style={styles.link}>
-              {intl.formatMessage(messages['about.app'])}
-            </Text>
-          </Pressable>
-          <Pressable onPress={() => Linking.openURL(issuesUrl)}>
-            <Text style={styles.link}>
-              {intl.formatMessage(messages['about.report'])}
-            </Text>
-          </Pressable>
+          <Dropdown
+            label={intl.formatMessage(messages['app.colorScheme.label'])}
+            value={app.colorScheme}
+            options={(['auto', 'light', 'dark'] as const).map(value => ({
+              value,
+              label: intl.formatMessage(
+                messages[`app.colorScheme.option.${value}`],
+              ),
+            }))}
+            onValueChange={colorScheme => update('app', {colorScheme})}
+          />
+          <Dropdown
+            label={intl.formatMessage(messages['locale.region.label'])}
+            value={locale.region}
+            options={[
+              'es_AR', // Argentina
+              'en_AU', // Australia
+              'de_AT', // Austria
+              'es_BO', // Bolivia
+              'pt_BR', // Brazil
+              'en_CA', // Canada
+              'fr_CA', // Canada
+              'es_CL', // Chile
+              'es_CO', // Columbia
+              'es_CR', // Costa Rica
+              'es_DO', // Dominican Republic
+              'es_EC', // Ecuador
+              'fr_FR', // France
+              'de_DE', // Germany
+              'en_GB', // Great Britain
+              'es_GT', // Guatemala
+              'es_HN', // Honduras
+              'en_IE', // Ireland
+              'it_IT', // Italy
+              'de_LU', // Luxembourg
+              'es_MX', // Mexico
+              'en_NZ', // New Zealand
+              'es_NI', // Nicaragua
+              'es_PA', // Panama
+              'es_PY', // Paraguay
+              'es_PE', // Peru
+              'pl_PL', // Poland
+              'pt_PT', // Portugal
+              'es_SV', // El Salvador
+              'es_ES', // Spain
+              'sv_SE', // Sweden
+              'de_CH', // Switzerland
+              'fr_CH', // Switzerland
+              'it_CH', // Switzerland
+              'en_US', // United States
+              'uk_UA', // Ukraine
+              'es_UY', // Uruguay
+              'es_VE', // Venezuela
+            ].map(code => ({
+              value: code,
+              label: intl.formatMessage(
+                messages[`locale.region.option.${code}` as MessageKey],
+              ),
+            }))}
+            onValueChange={region => update('locale', {region})}
+          />
+          <Dropdown
+            label={intl.formatMessage(messages['locale.datesDisplay.label'])}
+            value={locale.datesDisplay}
+            options={(['descriptive', 'numeric'] as const).map(value => ({
+              value,
+              label: intl.formatMessage(
+                messages[`locale.datesDisplay.option.${value}`],
+              ),
+            }))}
+            onValueChange={datesDisplay => update('locale', {datesDisplay})}
+          />
         </Section>
       </ScrollView>
     </View>

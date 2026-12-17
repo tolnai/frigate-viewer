@@ -2,11 +2,11 @@ import {FormikProps, getIn} from 'formik';
 import React, {FC} from 'react';
 import {useIntl} from 'react-intl';
 import {NativeModules, Pressable, Text} from 'react-native';
-import {Switch} from 'react-native-ui-lib';
 import * as yup from 'yup';
 import {Dropdown} from '../../components/forms/Dropdown';
 import {Input} from '../../components/forms/Input';
 import {Label} from '../../components/forms/Label';
+import {SwitchRow} from '../../components/forms/Row';
 import {useStyles} from '../../helpers/colors';
 import {Server, ServerConnection} from '../../store/settings';
 import {messages} from './messages';
@@ -75,19 +75,16 @@ export const ConnectionFields: FC<IConnectionFieldsProps> = ({
 
   return (
     <>
-      <Label
-        text={intl.formatMessage(messages['server.protocol.label'])}
+      <Dropdown
+        label={intl.formatMessage(messages['server.protocol.label'])}
         required
-        {...status('protocol')}>
-        <Dropdown
-          value={value('protocol')}
-          options={[{value: 'http'}, {value: 'https'}]}
-          onValueChange={protocol => {
-            set('port')(portForProtocol(protocol, value('port')));
-            set('protocol')(protocol);
-          }}
-        />
-      </Label>
+        value={value('protocol')}
+        options={[{value: 'http'}, {value: 'https'}]}
+        onValueChange={protocol => {
+          set('port')(portForProtocol(protocol, value('port')));
+          set('protocol')(protocol);
+        }}
+      />
       <Label
         text={intl.formatMessage(messages['server.host.label'])}
         required
@@ -120,22 +117,19 @@ export const ConnectionFields: FC<IConnectionFieldsProps> = ({
           autoCorrect={false}
         />
       </Label>
-      <Label
-        text={intl.formatMessage(messages['server.auth.label'])}
-        {...status('auth')}>
-        <Dropdown
-          value={value('auth')}
-          options={[
-            {
-              value: 'none',
-              label: intl.formatMessage(messages['server.auth.option.none']),
-            },
-            {value: 'basic', label: 'BasicAuth'},
-            {value: 'frigate', label: 'Frigate auth'},
-          ]}
-          onValueChange={set('auth')}
-        />
-      </Label>
+      <Dropdown
+        label={intl.formatMessage(messages['server.auth.label'])}
+        value={value('auth')}
+        options={[
+          {
+            value: 'none',
+            label: intl.formatMessage(messages['server.auth.option.none']),
+          },
+          {value: 'basic', label: 'BasicAuth'},
+          {value: 'frigate', label: 'Frigate auth'},
+        ]}
+        onValueChange={set('auth')}
+      />
       {value('auth') !== 'none' && (
         <>
           <Label
@@ -163,16 +157,12 @@ export const ConnectionFields: FC<IConnectionFieldsProps> = ({
       )}
       {value('protocol') === 'https' && (
         <>
-          <Label
-            text={intl.formatMessage(messages['server.allowSelfSigned.label'])}>
-            <Switch
-              value={!!value('allowSelfSigned')}
-              onValueChange={set('allowSelfSigned')}
-            />
-            <Text style={styles.tip}>
-              {intl.formatMessage(messages['server.allowSelfSigned.tip'])}
-            </Text>
-          </Label>
+          <SwitchRow
+            text={intl.formatMessage(messages['server.allowSelfSigned.label'])}
+            tip={intl.formatMessage(messages['server.allowSelfSigned.tip'])}
+            value={!!value('allowSelfSigned')}
+            onValueChange={set('allowSelfSigned')}
+          />
           <Label text={intl.formatMessage(messages['server.clientCert.label'])}>
             {value('clientCertAlias') && (
               <Text style={styles.tip}>{value('clientCertAlias')}</Text>

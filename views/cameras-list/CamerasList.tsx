@@ -11,7 +11,11 @@ import {
   setAvailableStreams,
   setAvailableZones,
 } from '../../store/events';
-import {selectServer, setActiveCamerasView} from '../../store/settings';
+import {
+  selectCamerasShowRecentEvents,
+  selectServer,
+  setActiveCamerasView,
+} from '../../store/settings';
 import {useAppDispatch, useAppSelector} from '../../store/store';
 import {menuButton, useMenu} from '../menu/menuHelpers';
 import {CameraTile} from './CameraTile';
@@ -60,6 +64,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
   const [refreshCount, setRefreshCount] = useState(0);
   const server = useAppSelector(selectServer);
   const cameras = useAppSelector(selectAvailableCameras);
+  const showRecentEvents = useAppSelector(selectCamerasShowRecentEvents);
   const {views, activeView} = useCamerasViews();
   const {numColumns} = activeView;
   const dispatch = useAppDispatch();
@@ -135,7 +140,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
           }))}
         />
       )}
-      <RecentEvents refreshKey={refreshCount} />
+      {showRecentEvents && <RecentEvents refreshKey={refreshCount} />}
       {!loading && cameras.length === 0 && (
         <View>
           <Refresh refreshing={loading} onRefresh={refresh} />
@@ -149,7 +154,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
         renderItem={({item}) => (
           <CameraTile cameraName={item} numColumns={numColumns} />
         )}
-        key={`${activeView.id} ${numColumns}`}
+        key={numColumns}
         keyExtractor={cameraName => cameraName}
         numColumns={numColumns}
         refreshControl={<Refresh refreshing={loading} onRefresh={refresh} />}

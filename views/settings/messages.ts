@@ -32,9 +32,6 @@ export const messages = makeMessages('settings', {
   'server.clientCert.choose': 'Choose certificate',
   'server.clientCert.remove': 'Remove',
   'server.useCredentials.label': 'Use credentials',
-  'about.header': 'About',
-  'about.app': 'About the app',
-  'about.report': 'Report a problem',
   'server.remove.title': 'Remove the server?',
   'server.remove.confirm': 'Remove',
   'server.discard.title': 'Discard changes?',
@@ -104,6 +101,7 @@ export const messages = makeMessages('settings', {
   'cameras.liveView.label': 'Live view',
   'cameras.liveView.disclaimer':
     'Keep in mind that refresh frequency depends on your network latency',
+  'cameras.showRecentEvents.label': 'Show recent events',
   'cameras.showBoundingBoxes.label': 'Show bounding boxes',
   'cameras.numberOfColumns.label': 'Number of columns',
   'cameras.actionWhenPressed.label': 'Action on press',

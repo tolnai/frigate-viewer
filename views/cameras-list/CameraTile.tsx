@@ -21,6 +21,7 @@ import {ImagePreview} from './ImagePreview';
 import {
   authorizationHeader,
   buildServerApiUrl,
+  buildServerUrl,
   useRest,
 } from '../../helpers/rest';
 import {ICameraEvent} from '../camera-events/CameraEvent';
@@ -47,13 +48,16 @@ type CameraTileProps = PropsWithChildren<{
   numColumns: number;
 }>;
 
+// Latest image of each camera, shown until the new one is loaded.
+const lastImages = new Map<string, string>();
+
 export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
-  const [lastImageSrc, setLastImageSrc] = useState<string | undefined>(
-    undefined,
-  );
   const [lastEvent, setLastEvent] = useState<ICameraEvent>();
   const dispatch = useAppDispatch();
   const server = useAppSelector(selectServer);
+  const imageKey = `${buildServerUrl(server)}${cameraName}`;
+  const [lastImageSrc, setLastImageSrc] = useState(lastImages.get(imageKey));
+  const retry = useRef<NodeJS.Timeout>();
   const refreshFrequency = useAppSelector(selectCamerasRefreshFrequency);
   const showBoundingBoxes = useAppSelector(selectCamerasShowBoundingBoxes);
   const previewHeight = useAppSelector(selectCamerasPreviewHeight);
@@ -72,11 +76,25 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
       ts: new Date().toISOString(),
     });
 
-  const updateLastImageUrl = async () => {
+  const updateLastImageUrl = (retries = 2) => {
+    clearTimeout(retry.current);
     const lastImageUrl = getLastImageUrl();
-    Image.getSizeWithHeaders(lastImageUrl, authorizationHeader(server), () => {
-      setLastImageSrc(lastImageUrl);
-    });
+    Image.getSizeWithHeaders(
+      lastImageUrl,
+      authorizationHeader(server),
+      () => {
+        lastImages.set(imageKey, lastImageUrl);
+        setLastImageSrc(lastImageUrl);
+      },
+      () => {
+        if (retries > 0) {
+          retry.current = setTimeout(
+            () => updateLastImageUrl(retries - 1),
+            500,
+          );
+        }
+      },
+    );
   };
 
   const getLastEvent = () => {
@@ -98,11 +116,14 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
     updateLastImageUrl();
     getLastEvent();
     const removeRefreshing = () => {
+      clearTimeout(retry.current);
       if (interval.current) {
         clearInterval(interval.current);
       }
     };
-    removeRefreshing();
+    if (interval.current) {
+      clearInterval(interval.current);
+    }
     interval.current = setInterval(async () => {
       updateLastImageUrl();
       getLastEvent();

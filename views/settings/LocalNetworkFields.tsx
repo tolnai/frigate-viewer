@@ -8,9 +8,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {Switch} from 'react-native-ui-lib';
 import {Input} from '../../components/forms/Input';
 import {Label} from '../../components/forms/Label';
+import {SwitchRow} from '../../components/forms/Row';
 import {useStyles} from '../../helpers/colors';
 import {requestSsidPermission, updateSsid} from '../../helpers/network';
 import {Server, ServerConnection} from '../../store/settings';
@@ -24,9 +24,6 @@ interface ILocalNetworkFieldsProps {
 /** Other connection settings to use on the listed Wi-Fi networks. */
 export const LocalNetworkFields: FC<ILocalNetworkFieldsProps> = ({form}) => {
   const styles = useStyles(({theme}) => ({
-    tip: {
-      color: theme.text,
-    },
     link: {
       color: theme.link,
       paddingVertical: 8,
@@ -94,12 +91,12 @@ export const LocalNetworkFields: FC<ILocalNetworkFieldsProps> = ({form}) => {
 
   return (
     <>
-      <Label text={intl.formatMessage(messages['server.local.enabled.label'])}>
-        <Switch value={!!local?.enabled} onValueChange={toggle} />
-        <Text style={styles.tip}>
-          {intl.formatMessage(messages['server.local.enabled.tip'])}
-        </Text>
-      </Label>
+      <SwitchRow
+        text={intl.formatMessage(messages['server.local.enabled.label'])}
+        tip={intl.formatMessage(messages['server.local.enabled.tip'])}
+        value={!!local?.enabled}
+        onValueChange={toggle}
+      />
       {local?.enabled && (
         <>
           <Label

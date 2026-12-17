@@ -55,6 +55,12 @@ export const settingsMenuItem: IMenuItem = {
   view: 'Settings',
 };
 
+export const aboutMenuItem: IMenuItem = {
+  id: 'about',
+  icon: 'info-circle',
+  view: 'About',
+};
+
 export const navigateToMenuItem =
   ({view}: IMenuItem) =>
   () =>
@@ -105,6 +111,7 @@ export const Menu: FC<IMenuProps> = ({current}) => {
         exportsMenuItem,
         settingsMenuItem,
         systemMenuItem,
+        aboutMenuItem,
       ].map(item => ({
         ...item,
         label: intl.formatMessage(

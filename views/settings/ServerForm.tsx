@@ -11,10 +11,11 @@ import {
 } from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
-import {ActionBar, Switch, View} from 'react-native-ui-lib';
+import {ActionBar, View} from 'react-native-ui-lib';
 import * as yup from 'yup';
 import {Input} from '../../components/forms/Input';
 import {Label} from '../../components/forms/Label';
+import {SwitchRow} from '../../components/forms/Row';
 import {Section} from '../../components/forms/Section';
 import {useStyles, useTheme} from '../../helpers/colors';
 import {requestSsidPermission, updateSsid} from '../../helpers/network';
@@ -54,9 +55,6 @@ export const ServerForm: NavigationFunctionComponent<ServerProps> = ({
     },
     demoServerButton: {
       color: theme.link,
-    },
-    tip: {
-      color: theme.text,
     },
   }));
   const theme = useTheme();
@@ -176,34 +174,26 @@ export const ServerForm: NavigationFunctionComponent<ServerProps> = ({
             </Section>
             <Section
               header={intl.formatMessage(messages['server.rtsp.header'])}>
-              <Label
-                text={intl.formatMessage(
-                  messages['server.rtsp.enabled.label'],
-                )}>
-                <Switch
-                  value={!!form.values.rtsp?.enabled}
-                  onValueChange={value =>
-                    form.setFieldValue('rtsp.enabled', value)
-                  }
-                />
-                <Text style={styles.tip}>
-                  {intl.formatMessage(messages['server.rtsp.enabled.tip'])}
-                </Text>
-              </Label>
+              <SwitchRow
+                text={intl.formatMessage(messages['server.rtsp.enabled.label'])}
+                tip={intl.formatMessage(messages['server.rtsp.enabled.tip'])}
+                value={!!form.values.rtsp?.enabled}
+                onValueChange={value =>
+                  form.setFieldValue('rtsp.enabled', value)
+                }
+              />
               {form.values.rtsp?.enabled && (
                 <>
                   {form.values.local?.enabled && (
-                    <Label
+                    <SwitchRow
                       text={intl.formatMessage(
                         messages['server.rtsp.localOnly.label'],
-                      )}>
-                      <Switch
-                        value={!!form.values.rtsp.localOnly}
-                        onValueChange={value =>
-                          form.setFieldValue('rtsp.localOnly', value)
-                        }
-                      />
-                    </Label>
+                      )}
+                      value={!!form.values.rtsp.localOnly}
+                      onValueChange={value =>
+                        form.setFieldValue('rtsp.localOnly', value)
+                      }
+                    />
                   )}
                   <Label
                     text={intl.formatMessage(

@@ -27,6 +27,7 @@ import javax.net.ssl.X509KeyManager;
 import javax.net.ssl.X509TrustManager;
 
 import okhttp3.ConnectionPool;
+import okhttp3.Dispatcher;
 import okhttp3.OkHttpClient;
 import okhttp3.internal.tls.OkHostnameVerifier;
 
@@ -77,7 +78,12 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
             X509TrustManager tm = (X509TrustManager) tmf.getTrustManagers()[0];
             KeyManager km = new KeyChainKeyManager(ctx);
 
+            // The default of 5 is low for a list of cameras on one server.
+            Dispatcher dispatcher = new Dispatcher();
+            dispatcher.setMaxRequestsPerHost(16);
+
             return new OkHttpClient.Builder()
+                    .dispatcher(dispatcher)
                     .connectTimeout(8, TimeUnit.SECONDS)
                     .readTimeout(0, TimeUnit.MILLISECONDS)
                     .writeTimeout(0, TimeUnit.MILLISECONDS)

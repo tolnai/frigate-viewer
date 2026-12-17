@@ -7,7 +7,8 @@ export type MenuId =
   | 'cameraEvents'
   | 'exports'
   | 'system'
-  | 'settings';
+  | 'settings'
+  | 'about';
 
 export const useSelectedMenuItem = (componentId: string, current?: MenuId) => {
   useEffect(() => {

@@ -5,7 +5,8 @@ export default {
     'Помилка авторизації, перевірте свої облікові дані.',
   'api.error.unauthorized':
     'Неправильні облікові дані при спробі доступу до {url}.',
-  'author.topBar.title': 'Автор',
+  'author.topBar.title': 'Про застосунок',
+  'author.info.reportLabel': 'Повідомити про проблему',
   'author.info.authorLabel': 'Автор оригіналу',
   'author.info.maintainerLabel': 'Супровід',
   'author.info.contributorsLabel': 'Містить код від',
@@ -68,6 +69,7 @@ export default {
   'menu.item.cameraEvents.label': 'Події',
   'menu.item.exports.label': 'Експорт',
   'menu.item.system.label': 'Система',
+  'menu.item.about.label': 'Про застосунок',
   'menu.item.settings.label': 'Налаштування',
   'settings.server.rtsp.localOnly.label': 'Лише в локальній мережі',
   'settings.server.local.ssidUnavailable':
@@ -85,9 +87,6 @@ export default {
   'settings.server.discard.title': 'Відхилити зміни?',
   'settings.server.remove.confirm': 'Видалити',
   'settings.server.remove.title': 'Видалити сервер?',
-  'settings.about.report': 'Повідомити про проблему',
-  'settings.about.app': 'Про застосунок',
-  'settings.about.header': 'Про застосунок',
   'settings.topBar.title': 'Налаштування',
   'settings.error.required': "Це поле обов'язкове.",
   'settings.error.min': 'Мінімальне значення до {min}.',
@@ -173,6 +172,7 @@ export default {
   'settings.cameras.liveView.label': 'Живий перегляд',
   'settings.cameras.liveView.disclaimer':
     'Майте на увазі, що частота оновлення залежить від затримки мережі',
+  'settings.cameras.showRecentEvents.label': 'Показувати останні події',
   'settings.cameras.showBoundingBoxes.label': 'Показувати рамки об’єктів',
   'settings.cameras.numberOfColumns.label': 'Кількість стовпців',
   'settings.cameras.actionWhenPressed.label': 'Дія при натисканні',

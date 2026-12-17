@@ -7,7 +7,8 @@ export default {
   'api.error.invalidResponse':
     'The server returned an invalid response. Please try refreshing.',
   'api.error.http': 'The server returned an error (HTTP {status}).',
-  'author.topBar.title': 'Author',
+  'author.topBar.title': 'About',
+  'author.info.reportLabel': 'Report a problem',
   'author.info.authorLabel': 'Original author',
   'author.info.maintainerLabel': 'Maintainer',
   'author.info.contributorsLabel': 'Includes code by',
@@ -69,6 +70,7 @@ export default {
   'menu.item.cameraEvents.label': 'Events',
   'menu.item.exports.label': 'Exports',
   'menu.item.system.label': 'System',
+  'menu.item.about.label': 'About',
   'menu.item.settings.label': 'Settings',
   'settings.server.rtsp.localOnly.label': 'Only on the local network',
   'settings.server.local.ssidUnavailable':
@@ -87,9 +89,6 @@ export default {
   'settings.server.discard.title': 'Discard changes?',
   'settings.server.remove.confirm': 'Remove',
   'settings.server.remove.title': 'Remove the server?',
-  'settings.about.report': 'Report a problem',
-  'settings.about.app': 'About the app',
-  'settings.about.header': 'About',
   'settings.topBar.title': 'Settings',
   'settings.error.required': 'This field is required.',
   'settings.error.min': 'Minimum value is {min}.',
@@ -173,6 +172,7 @@ export default {
   'settings.cameras.liveView.label': 'Live view',
   'settings.cameras.liveView.disclaimer':
     'Keep in mind that refresh frequency depends on your network latency',
+  'settings.cameras.showRecentEvents.label': 'Show recent events',
   'settings.cameras.showBoundingBoxes.label': 'Show bounding boxes',
   'settings.cameras.numberOfColumns.label': 'Number of columns',
   'settings.cameras.actionWhenPressed.label': 'Action when pressed',

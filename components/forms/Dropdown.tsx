@@ -2,6 +2,7 @@ import React, {FC, useCallback, useMemo, useState} from 'react';
 import {FlatList, Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useFormsStyles} from './styles';
 import {useStyles} from '../../helpers/colors';
+import {Row} from './Row';
 
 interface IDropdownOption {
   value: any;
@@ -12,19 +13,23 @@ interface IDropdownProps {
   value?: any;
   options: IDropdownOption[];
   onValueChange?: (value: any) => void;
-  title?: string;
+  // Name of the field. The dropdown is a full row with the name on the left.
+  label?: string;
+  required?: boolean;
+  error?: string;
 }
 
 /**
- * Lista wyboru w półprzezroczystym oknie dialogowym:
- * tap poza listą albo przycisk "wstecz" zamyka bez zmiany,
- * aktualny wybór jest zaznaczony ✓.
+ * Select list in a dialog. A tap outside the list or the back button closes it without a
+ * change, the current value is marked with ✓.
  */
 export const Dropdown: FC<IDropdownProps> = ({
   value,
   options,
   onValueChange,
-  title,
+  label,
+  required,
+  error,
 }) => {
   const formsStyles = useFormsStyles();
   const styles = useStyles(({theme}) => ({
@@ -87,6 +92,12 @@ export const Dropdown: FC<IDropdownProps> = ({
       alignItems: 'center',
       justifyContent: 'space-between',
     },
+    value: {
+      flexShrink: 1,
+      color: theme.link,
+      fontSize: 15,
+      textAlign: 'right',
+    },
     chevron: {
       color: theme.text,
       opacity: 0.6,
@@ -128,7 +139,7 @@ export const Dropdown: FC<IDropdownProps> = ({
         <Pressable style={styles.overlay} onPress={close} />
         <View style={styles.center} pointerEvents="box-none">
           <View style={styles.dialog}>
-            {title ? <Text style={styles.title}>{title}</Text> : null}
+            {label ? <Text style={styles.title}>{label}</Text> : null}
             <FlatList
               data={options}
               keyExtractor={item => String(item.value)}
@@ -158,12 +169,21 @@ export const Dropdown: FC<IDropdownProps> = ({
           </View>
         </View>
       </Modal>
-      <Pressable style={formsStyles.input} onPress={open}>
-        <View style={styles.inputRow}>
-          <Text style={formsStyles.inputText}>{labelOf(selected)}</Text>
-          <Text style={styles.chevron}>▾</Text>
-        </View>
-      </Pressable>
+      {label ? (
+        <Row text={label} required={required} error={error} onPress={open}>
+          <View style={styles.inputRow}>
+            <Text style={styles.value}>{labelOf(selected)}</Text>
+            <Text style={styles.chevron}>▾</Text>
+          </View>
+        </Row>
+      ) : (
+        <Pressable style={formsStyles.input} onPress={open}>
+          <View style={styles.inputRow}>
+            <Text style={formsStyles.inputText}>{labelOf(selected)}</Text>
+            <Text style={styles.chevron}>▾</Text>
+          </View>
+        </Pressable>
+      )}
     </>
   );
 };

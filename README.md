@@ -44,7 +44,7 @@ Turn on **Settings → Server → Use other settings at home** to use another ad
 
 1. Configure [go2rtc streams](https://docs.frigate.video/configuration/live) in Frigate, and make port 8554 reachable from your phone.
 2. Turn on **Settings → Server → RTSP camera preview**.
-3. Set **Settings → Cameras → Action on press** to **Camera preview**, then tap a camera.
+3. Set **Settings → Cameras → Action when pressed** to **Camera preview**, then tap a camera.
 
 The app reads the cameras and their streams from Frigate. If a camera has more streams (for example `garden` and `garden_sub`), tap the stream name in the preview to switch. Sound is off until you tap the speaker. If the stream is not available, the app shows refreshed images.
 

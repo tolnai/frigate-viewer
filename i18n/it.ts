@@ -5,7 +5,8 @@ export default {
     'Errore di autorizzazione, controlla le tue credenziali.',
   'api.error.unauthorized':
     'Credenziali errate quando si è tentato di raggiungere {url}.',
-  'author.topBar.title': 'Autore',
+  'author.topBar.title': 'Informazioni',
+  'author.info.reportLabel': 'Segnala un problema',
   'author.info.authorLabel': 'Autore originale',
   'author.info.maintainerLabel': 'Manutentore',
   'author.info.contributorsLabel': 'Include codice di',
@@ -68,6 +69,7 @@ export default {
   'menu.item.cameraEvents.label': 'Eventi',
   'menu.item.exports.label': 'Esportazioni',
   'menu.item.system.label': 'Sistema',
+  'menu.item.about.label': 'Informazioni',
   'menu.item.settings.label': 'Impostazioni',
   'settings.server.rtsp.localOnly.label': 'Solo sulla rete locale',
   'settings.server.local.ssidUnavailable':
@@ -86,9 +88,6 @@ export default {
   'settings.server.discard.title': 'Annullare le modifiche?',
   'settings.server.remove.confirm': 'Rimuovi',
   'settings.server.remove.title': 'Rimuovere il server?',
-  'settings.about.report': 'Segnala un problema',
-  'settings.about.app': 'Informazioni sull’app',
-  'settings.about.header': 'Informazioni',
   'settings.topBar.title': 'Impostazioni',
   'settings.error.required': 'Questo campo è obbligatorio.',
   'settings.error.min': 'Il valore minimo è {min}.',
@@ -172,6 +171,7 @@ export default {
   'settings.cameras.liveView.label': 'Vista dal vivo',
   'settings.cameras.liveView.disclaimer':
     'Tieni presente che la frequenza di aggiornamento dipende dalla latenza della tua rete',
+  'settings.cameras.showRecentEvents.label': 'Mostra eventi recenti',
   'settings.cameras.showBoundingBoxes.label':
     'Mostra riquadri di delimitazione',
   'settings.cameras.numberOfColumns.label': 'Numero di colonne',

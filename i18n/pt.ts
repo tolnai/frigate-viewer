@@ -4,7 +4,8 @@ export default {
   'api.frigateAuth.wrongCredentials':
     'Erro de autorização, verifique suas credenciais.',
   'api.error.unauthorized': 'Credenciais incorretas ao tentar acessar {url}.',
-  'author.topBar.title': 'Autor',
+  'author.topBar.title': 'Sobre',
+  'author.info.reportLabel': 'Relatar um problema',
   'author.info.authorLabel': 'Autor original',
   'author.info.maintainerLabel': 'Mantenedor',
   'author.info.contributorsLabel': 'Inclui código de',
@@ -67,6 +68,7 @@ export default {
   'menu.item.cameraEvents.label': 'Eventos',
   'menu.item.exports.label': 'Exportações',
   'menu.item.system.label': 'Sistema',
+  'menu.item.about.label': 'Sobre',
   'menu.item.settings.label': 'Configurações',
   'settings.server.rtsp.localOnly.label': 'Somente na rede local',
   'settings.server.local.ssidUnavailable':
@@ -85,9 +87,6 @@ export default {
   'settings.server.discard.title': 'Descartar alterações?',
   'settings.server.remove.confirm': 'Remover',
   'settings.server.remove.title': 'Remover o servidor?',
-  'settings.about.report': 'Relatar um problema',
-  'settings.about.app': 'Sobre o aplicativo',
-  'settings.about.header': 'Sobre',
   'settings.topBar.title': 'Configurações',
   'settings.error.required': 'Este campo é obrigatório.',
   'settings.error.min': 'O valor mínimo é {min}.',
@@ -171,6 +170,7 @@ export default {
   'settings.cameras.liveView.label': 'Visualização ao vivo',
   'settings.cameras.liveView.disclaimer':
     'Lembre-se que a frequência de atualização depende da latência da sua rede',
+  'settings.cameras.showRecentEvents.label': 'Mostrar eventos recentes',
   'settings.cameras.showBoundingBoxes.label': 'Mostrar caixas delimitadoras',
   'settings.cameras.numberOfColumns.label': 'Número de colunas',
   'settings.cameras.actionWhenPressed.label': 'Ação quando pressionado',

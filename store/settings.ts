@@ -107,6 +107,8 @@ export interface ISettings {
     refreshFrequency: number;
     liveView: boolean;
     showBoundingBoxes: boolean;
+    // Strip of the latest events above the cameras.
+    showRecentEvents: boolean;
     numColumns: number;
     previewHeight: number;
     actionWhenPressed: 'events' | 'preview';
@@ -151,6 +153,7 @@ export const initialSettings: ISettings = {
     refreshFrequency: 10,
     liveView: false,
     showBoundingBoxes: true,
+    showRecentEvents: true,
     numColumns: 1,
     previewHeight: 222,
     actionWhenPressed: 'events',
@@ -342,6 +345,9 @@ export const selectCamerasLiveView = (state: RootState) =>
 
 export const selectCamerasShowBoundingBoxes = (state: RootState) =>
   selectCameras(state).showBoundingBoxes;
+
+export const selectCamerasShowRecentEvents = (state: RootState) =>
+  selectCameras(state).showRecentEvents;
 
 export const selectCamerasNumColumns = (state: RootState) =>
   selectCameras(state).numColumns;

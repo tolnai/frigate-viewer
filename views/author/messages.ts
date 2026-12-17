@@ -1,7 +1,8 @@
 import {makeMessages} from '../../helpers/locale';
 
 export const messages = makeMessages('author', {
-  'topBar.title': 'Author',
+  'topBar.title': 'About',
+  'info.reportLabel': 'Report a problem',
   'info.authorLabel': 'Original author',
   'info.maintainerLabel': 'Maintainer',
   'info.contributorsLabel': 'Includes code by',

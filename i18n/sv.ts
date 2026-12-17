@@ -4,7 +4,8 @@ export default {
   'api.frigateAuth.wrongCredentials':
     'Auktoriseringsfel, kontrollera dina uppgifter.',
   'api.error.unauthorized': 'Felaktiga uppgifter vid försök att nå {url}.',
-  'author.topBar.title': 'Författare',
+  'author.topBar.title': 'Om',
+  'author.info.reportLabel': 'Rapportera ett problem',
   'author.info.authorLabel': 'Ursprunglig utvecklare',
   'author.info.maintainerLabel': 'Underhålls av',
   'author.info.contributorsLabel': 'Innehåller kod av',
@@ -66,6 +67,7 @@ export default {
   'menu.item.cameraEvents.label': 'Händelser',
   'menu.item.exports.label': 'Exporter',
   'menu.item.system.label': 'System',
+  'menu.item.about.label': 'Om',
   'menu.item.settings.label': 'Inställningar',
   'settings.server.rtsp.localOnly.label': 'Endast på det lokala nätverket',
   'settings.server.local.ssidUnavailable':
@@ -84,9 +86,6 @@ export default {
   'settings.server.discard.title': 'Kasta ändringarna?',
   'settings.server.remove.confirm': 'Ta bort',
   'settings.server.remove.title': 'Ta bort servern?',
-  'settings.about.report': 'Rapportera ett problem',
-  'settings.about.app': 'Om appen',
-  'settings.about.header': 'Om',
   'settings.topBar.title': 'Inställningar',
   'settings.error.required': 'Det här fältet är obligatoriskt.',
   'settings.error.min': 'Minimivärdet är {min}.',
@@ -170,6 +169,7 @@ export default {
   'settings.cameras.liveView.label': 'Livevisning',
   'settings.cameras.liveView.disclaimer':
     'Tänk på att uppdateringsfrekvensen beror på nätverkets latens',
+  'settings.cameras.showRecentEvents.label': 'Visa senaste händelser',
   'settings.cameras.showBoundingBoxes.label': 'Visa avgränsningsrutor',
   'settings.cameras.numberOfColumns.label': 'Antal kolumner',
   'settings.cameras.actionWhenPressed.label': 'Åtgärd när du trycker',

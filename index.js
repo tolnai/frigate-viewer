@@ -45,7 +45,7 @@ registerComponent('ExportPlayer', ExportPlayer, viewDecorators);
 registerComponent('System', SystemTabs, viewDecorators);
 registerComponent('Settings', Settings, viewDecorators);
 registerComponent('ServerForm', ServerForm, viewDecorators);
-registerComponent('Author', Author, viewDecorators);
+registerComponent('About', Author, viewDecorators);
 
 registerComponent('Menu', Menu, [
   gestureHandlerRootHOC,
