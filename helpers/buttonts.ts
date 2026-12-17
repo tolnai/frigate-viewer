@@ -8,7 +8,7 @@ export const refreshButton: (
     id: 'FilterButton',
     name: 'TopBarButton',
     passProps: {
-      icon: 'sync',
+      icon: 'refresh-cw',
       onPress,
     },
   },
@@ -21,7 +21,7 @@ export const editButton: (
   component: {
     name: 'TopBarButton',
     passProps: {
-      icon: 'edit',
+      icon: 'pencil',
       onPress,
     },
   },

@@ -1,9 +1,9 @@
-import {IconOutline} from '@ant-design/icons-react-native';
 import React, {FC, useState} from 'react';
 import {DimensionValue, Text, TouchableOpacity, View} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import {useTheme, useStyles} from '../../helpers/colors';
 import {formatVideoTime} from '../../helpers/locale';
+import {Icon} from '../../components/icons/Icon';
 
 const BALL_SIZE = 18;
 
@@ -123,11 +123,7 @@ export const ProgressBar: FC<IProgressBarProps> = ({
       <TouchableOpacity
         style={styles.button}
         onPress={() => onPausePress?.(!paused)}>
-        <IconOutline
-          name={paused ? 'caret-right' : 'pause'}
-          color={theme.text}
-          size={32}
-        />
+        <Icon name={paused ? 'play' : 'pause'} color={theme.text} size={32} />
       </TouchableOpacity>
       <Text style={styles.text}>{formatVideoTime(position)}</Text>
       <GestureDetector gesture={gesture}>

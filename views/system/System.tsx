@@ -54,7 +54,7 @@ export const System: NavigationFunctionComponent = ({componentId}) => {
   const server = useAppSelector(selectServer);
   const cameras = useAppSelector(selectAvailableCameras);
   const intl = useIntl();
-  const interval = useRef<NodeJS.Timeout>();
+  const interval = useRef<ReturnType<typeof setTimeout>>(undefined);
   const {get} = useRest();
 
   useEffect(() => {

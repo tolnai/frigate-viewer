@@ -1,6 +1,6 @@
 import React, {FC} from 'react';
 import {TouchableWithoutFeedback} from 'react-native-gesture-handler';
-import {StyleSheet, View} from 'react-native';
+import {ImageLoadEvent, StyleSheet, View} from 'react-native';
 import {ZoomableImage} from '../../components/ZoomableImage';
 import {useAppSelector} from '../../store/store';
 import {selectCamerasPreviewHeight, selectServer} from '../../store/settings';
@@ -20,7 +20,7 @@ interface IImagePreviewProps {
   height?: number;
   imageUrl?: string;
   onPress?: () => void;
-  onPreviewLoad?: () => void;
+  onPreviewLoad?: (event: ImageLoadEvent) => void;
 }
 
 export const ImagePreview: FC<IImagePreviewProps> = ({

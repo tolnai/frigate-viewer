@@ -1,0 +1,105 @@
+diff --git a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
+index 63c19ea..4446379 100644
+--- a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
++++ b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
+@@ -59,6 +59,9 @@ class VLCPlayerView(context: ThemedReactContext) :
+     private var frameWidth = 0
+     private var frameHeight = 0
+     private var preVolume = 100
++    private var volumeProp = 100
++    private var firstFrameShown = false
++    private var shouldReconnect = false
+     private var autoAspectRatio = false
+     private var repeat = false
+     private var resizeMode = "contain"
+@@ -266,6 +269,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+     private fun createPlayer(autoplay: Boolean) {
+         releasePlayer()
+         val surfaceTexture = surfaceTexture ?: return
++        // A player without a visible view would play forever.
++        if (!isAttachedToWindow) return
+         val src = srcMap ?: return
+         try {
+             val uriString = if (src.hasKey("uri")) src.getString("uri") else null
+@@ -291,6 +296,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+             libvlc = if (opts.isEmpty()) LibVLC(context) else LibVLC(context, opts)
+             val player = MediaPlayer(libvlc)
+             mediaPlayer = player
++            firstFrameShown = false
++            player.volume = volumeProp
+             player.setEventListener(eventListener)
+ 
+             val vout = player.vlcVout
+@@ -332,6 +339,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+             }
+ 
+             player.media = media
++            // The player keeps its own reference.
++            media.release()
+             player.scale = 0f
+ 
+             if (!vout.areViewsAttached()) {
+@@ -357,13 +366,16 @@ class VLCPlayerView(context: ThemedReactContext) :
+         stopProgress()
+         abandonAudioFocus()
+         stopNowPlaying()
++        shouldReconnect = false
+         // Detached views still receive lifecycle callbacks, drop the resume
+         // flag so onHostResume cannot restart a released player.
+         shouldResumePlaying = false
+         val lib = libvlc ?: return
+         mediaPlayer?.let {
++            it.setEventListener(null)
+             it.stop()
+             it.vlcVout.detachViews()
++            it.release()
+         }
+         mediaPlayer = null
+         lib.release()
+@@ -445,6 +457,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+     }
+ 
+     fun setVolume(volume: Int) {
++        // Also used for the next player, the prop is set before it is created.
++        if (volume >= 0) volumeProp = volume
+         mediaPlayer?.let { if (volume >= 0) it.volume = volume }
+     }
+ 
+@@ -827,13 +841,22 @@ class VLCPlayerView(context: ThemedReactContext) :
+     }
+ 
+     override fun onHostPause() {
+-        if (!continueAudioInBackground && mediaPlayer?.isPlaying == true) {
++        val player = mediaPlayer ?: return
++        if (continueAudioInBackground) return
++        if (player.length <= 0) {
++            // A live stream can't be paused. Close the connection and open it again later.
++            releasePlayer()
++            shouldReconnect = true
++        } else if (player.isPlaying) {
+             pause()
+             shouldResumePlaying = true
+         }
+     }
+ 
+     override fun onHostResume() {
++        if (shouldReconnect) {
++            createPlayer(autoplay = true)
++        }
+         if (shouldResumePlaying) {
+             shouldResumePlaying = false
+             play()
+@@ -903,6 +926,13 @@ class VLCPlayerView(context: ThemedReactContext) :
+     override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean = true
+ 
+     override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
++        if (!firstFrameShown && mediaPlayer != null) {
++            firstFrameShown = true
++            Arguments.createMap().apply {
++                putString("type", "FirstFrame")
++                emit("onBuffer", this)
++            }
++        }
+     }
+ 
+     // ---- AudioManager.OnAudioFocusChangeListener ----

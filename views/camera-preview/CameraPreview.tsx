@@ -80,12 +80,12 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
           onPress={() => setHistoryOpen(!historyOpen)}
         />
         <ModalTopBarIcon
-          icon="pushpin"
+          icon="pin"
           label={intl.formatMessage(messages.addShortcut)}
           onPress={addShortcut}
         />
         <ModalTopBarIcon
-          icon="unordered-list"
+          icon="list"
           label={intl.formatMessage(messages.events)}
           onPress={showEvents}
         />

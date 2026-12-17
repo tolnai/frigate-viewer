@@ -1,6 +1,6 @@
-import {IconOutline, OutlineGlyphMapType} from '@ant-design/icons-react-native';
 import React, {FC, useCallback} from 'react';
 import {StyleSheet, Text, TouchableWithoutFeedback, View} from 'react-native';
+import {Icon} from './Icon';
 
 const styles = StyleSheet.create({
   button: {
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
 });
 
 interface ITopBarButtonProps {
-  icon: OutlineGlyphMapType;
+  icon: string;
   count?: number;
   active?: boolean;
   onPress: () => void;
@@ -49,7 +49,7 @@ export const TopBarButton: FC<ITopBarButtonProps> = ({
   return (
     <TouchableWithoutFeedback onPress={press}>
       <View style={styles.button}>
-        <IconOutline name={icon} color={active ? 'gold' : 'white'} size={20} />
+        <Icon name={icon} color={active ? 'gold' : 'white'} size={20} />
         {count !== undefined && count !== 0 && (
           <View style={styles.bullet}>
             <Text style={styles.bulletText}>{`${count}`}</Text>

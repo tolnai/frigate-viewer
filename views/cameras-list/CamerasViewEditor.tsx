@@ -1,4 +1,3 @@
-import {IconOutline} from '@ant-design/icons-react-native';
 import React, {FC, useMemo, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {Text, TouchableOpacity, View} from 'react-native';
@@ -18,6 +17,7 @@ import {useAppDispatch} from '../../store/store';
 import {isCustomView, newCustomViewId} from './camerasViews';
 import {messages} from './messages';
 import {useCamerasViews} from './useCamerasViews';
+import {Icon} from '../../components/icons/Icon';
 
 const ROW_HEIGHT = 56;
 
@@ -71,7 +71,7 @@ const CameraRow: FC<ICameraRowProps> = ({cameraName}) => {
 
   return (
     <View style={styles.row}>
-      <IconOutline name="menu" color={theme.disabled} size={20} />
+      <Icon name="menu" color={theme.disabled} size={20} />
       <Text style={[styles.name, !visible && styles.hidden]}>{cameraName}</Text>
       <TouchableOpacity
         style={styles.button}
@@ -79,8 +79,8 @@ const CameraRow: FC<ICameraRowProps> = ({cameraName}) => {
           messages[visible ? 'view.hide' : 'view.show'],
         )}
         onPress={toggle}>
-        <IconOutline
-          name={visible ? 'eye' : 'eye-invisible'}
+        <Icon
+          name={visible ? 'eye' : 'eye-off'}
           color={visible ? theme.text : theme.disabled}
           size={24}
         />
@@ -154,7 +154,7 @@ export const CamerasViewEditor: NavigationFunctionComponent = ({
         onClose={() => Navigation.dismissModal(componentId)}>
         {custom && (
           <ModalTopBarIcon
-            icon="delete"
+            icon="trash-2"
             label={intl.formatMessage(messages['view.delete'])}
             onPress={remove}
           />

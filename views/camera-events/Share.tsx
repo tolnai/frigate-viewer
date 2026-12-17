@@ -2,7 +2,7 @@ import {FC, useEffect, useMemo, useState} from 'react';
 import {ActionSheet, Dialog} from 'react-native-ui-lib';
 import {ICameraEvent} from './CameraEvent';
 import {useIntl} from 'react-intl';
-import RNFetchBlob from 'rn-fetch-blob';
+import BlobUtil from 'react-native-blob-util';
 import RNShare from 'react-native-share';
 import {messages} from './messages';
 import {authorizationHeader, buildServerApiUrl} from '../../helpers/rest';
@@ -70,17 +70,17 @@ export const Share: FC<ShareProps> = ({event, onDismiss}) => {
     try {
       crashlytics().log(`Share ${filename} from ${url}`);
       setLoading(true);
-      const dirs = RNFetchBlob.fs.dirs;
+      const dirs = BlobUtil.fs.dirs;
       const filePath = `${dirs.CacheDir}/${filename}`;
-      const downloader = RNFetchBlob.config({
+      const downloader = BlobUtil.config({
         fileCache: true,
         session: 'share',
         path: filePath,
       });
       await downloader
         .fetch('GET', url, authorizationHeader(server))
-        .progress((received, total) => {
-          const progress = Math.round((received / total) * 100);
+        .progress((received: string | number, total: string | number) => {
+          const progress = Math.round((Number(received) / Number(total)) * 100);
           setProgress(progress);
         });
       setLoading(false);
@@ -104,7 +104,7 @@ export const Share: FC<ShareProps> = ({event, onDismiss}) => {
     RNShare.open({
       url: `file://${path}`,
     }).then(() => {
-      RNFetchBlob.session('share').dispose();
+      BlobUtil.session('share').dispose();
     });
   };
 
@@ -118,7 +118,7 @@ export const Share: FC<ShareProps> = ({event, onDismiss}) => {
     RNShare.open({
       url: `file://${path}`,
     }).then(() => {
-      RNFetchBlob.session('share').dispose();
+      BlobUtil.session('share').dispose();
     });
   };
 

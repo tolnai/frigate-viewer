@@ -7,7 +7,8 @@ export const messages = makeMessages('author', {
   'info.maintainerLabel': 'Maintainer',
   'info.contributorsLabel': 'Includes code by',
   'info.originalLabel': 'Based on Viewer for Frigate',
-  'info.supportOriginalLabel': 'If you like this app, please consider supporting the original author, too.',
+  'info.supportOriginalLabel':
+    'If you like this app, please consider supporting the original author, too.',
   'info.opensourceLabel': 'This is open source project.',
   'info.githubLabel': 'See on github',
   'buyMeCoffee.doYouLikeLabel': 'Do you like this application',

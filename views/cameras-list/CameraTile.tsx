@@ -1,8 +1,14 @@
 import React, {FC, useEffect, useMemo, useRef, useState} from 'react';
 import type {PropsWithChildren} from 'react';
-import {Dimensions, Image, StyleSheet, Text, View} from 'react-native';
+import {
+  Dimensions,
+  Image,
+  ImageLoadEvent,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import {Carousel} from 'react-native-ui-lib';
-import crashlytics from '../../helpers/crashlytics';
 import {useAppDispatch, useAppSelector} from '../../store/store';
 import {
   selectCamerasactionWhenPressed,
@@ -55,7 +61,7 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
   const [lastImageSrc, setLastImageSrc] = useState(
     getLastImage(server, cameraName),
   );
-  const retry = useRef<NodeJS.Timeout>();
+  const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refreshFrequency = useAppSelector(selectCamerasRefreshFrequency);
   const showBoundingBoxes = useAppSelector(selectCamerasShowBoundingBoxes);
   const previewHeight = useAppSelector(selectCamerasPreviewHeight);
@@ -65,7 +71,7 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
   const lockLandscapePlaybackOrientation = useAppSelector(
     selectEventsLockLandscapePlaybackOrientation,
   );
-  const interval = useRef<NodeJS.Timeout>();
+  const interval = useRef<ReturnType<typeof setTimeout>>(undefined);
   const {get} = useRest();
 
   const getLastImageUrl = () =>
@@ -157,24 +163,17 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
     showCameraEvents();
   };
 
-  const onPreviewLoad = async () => {
+  const onPreviewLoad = ({nativeEvent}: ImageLoadEvent) => {
     if (liveView) {
       updateLastImageUrl();
     }
-    if (lastImageSrc) {
-      try {
-        crashlytics().log(`Get camera preview size from ${lastImageSrc}`);
-        Image.getSize(lastImageSrc, (width, height) => {
-          const proportion = height / width;
-          const windowWidth = Dimensions.get('window').width;
-          const newHeight = (windowWidth * proportion) / numColumns;
-          setCameraHeight(newHeight);
-          if (newHeight !== previewHeight) {
-            dispatch(setCameraPreviewHeight(newHeight));
-          }
-        });
-      } catch (err) {
-        crashlytics().recordError(err as Error);
+    const {width, height} = nativeEvent.source;
+    if (width > 0 && height > 0) {
+      const windowWidth = Dimensions.get('window').width;
+      const newHeight = (windowWidth * height) / width / numColumns;
+      setCameraHeight(newHeight);
+      if (newHeight !== previewHeight) {
+        dispatch(setCameraPreviewHeight(newHeight));
       }
     }
   };

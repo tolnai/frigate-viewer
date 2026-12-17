@@ -22,9 +22,7 @@ jest.mock('../../helpers/rest', () => ({
   buildServerApiUrl: () => 'http://server/api',
   buildVodUrl: () => 'http://server/vod',
 }));
-jest.mock('@ant-design/icons-react-native', () => ({
-  IconOutline: 'IconOutline',
-}));
+jest.mock('../../components/icons/Icon', () => ({Icon: 'Icon'}));
 jest.mock('react-native-gesture-handler', () => ({
   TouchableHighlight: 'TouchableHighlight',
 }));
@@ -43,7 +41,7 @@ jest.mock('@lunarr/vlc-player', () => {
     return ReactMock.createElement('VLCPlayer', props);
   });
 });
-jest.mock('rn-fetch-blob', () => ({
+jest.mock('react-native-blob-util', () => ({
   fs: {dirs: {CacheDir: '/cache'}},
   session: () => ({dispose: jest.fn()}),
   config: () => ({

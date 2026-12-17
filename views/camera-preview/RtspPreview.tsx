@@ -1,8 +1,4 @@
-import {IconOutline} from '@ant-design/icons-react-native';
-import VLCPlayer, {
-  VLCPlayerInstance,
-  VLCStateChangeEvent,
-} from '@lunarr/vlc-player';
+import VLCPlayer, {VLCStateChangeEvent} from '@lunarr/vlc-player';
 import React, {FC, useCallback, useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
@@ -14,6 +10,7 @@ import {
 } from 'react-native';
 import {ZoomableView} from '../../components/ZoomableView';
 import {LivePreview} from './LivePreview';
+import {Icon} from '../../components/icons/Icon';
 
 // The picture appears with the first keyframe. Some cameras send one only every 10 seconds.
 const START_TIMEOUT = 30000;
@@ -33,7 +30,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   stillImage: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'black',
   },
   loading: {
@@ -81,16 +78,15 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   const [active, setActive] = useState(AppState.currentState !== 'background');
   const [muted, setMuted] = useState(true);
   const volume = muted ? 0 : 100;
-  const player = useRef<VLCPlayerInstance>(null);
   const [playing, setPlaying] = useState(false);
   const [pictureShown, setPictureShown] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const stallTimer = useRef<NodeJS.Timeout>();
+  const stallTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Every change of this key opens a new connection.
   const connection = `${url} ${attempt}`;
 
-  // The player does not stop by itself in the background.
+  // The player closes the connection in the background and opens it again on return.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state =>
       setActive(state !== 'background'),
@@ -123,19 +119,12 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
     return () => clearTimeout(stallTimer.current);
   }, [connection, active, watchForStall]);
 
-  // The native player drops the volume set before it is created, so set it again on start.
-  const applyVolume = () => player.current?.setNativeProps({volume});
-
   const onProgress = () => {
-    if (!playing) {
-      applyVolume();
-      setPlaying(true);
-    }
+    setPlaying(true);
     watchForStall(STALL_TIMEOUT);
   };
 
-  const onVideoStateChange = ({type}: VLCStateChangeEvent) => {
-    applyVolume();
+  const onBuffer = ({type}: VLCStateChangeEvent) => {
     // Sent by our patch of the player.
     if (type === 'FirstFrame') {
       setPictureShown(true);
@@ -144,22 +133,20 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
 
   return (
     <View style={styles.wrapper}>
-      {active && (
-        <ZoomableView>
-          <VLCPlayer
-            key={connection}
-            ref={player}
-            source={{uri: url}}
-            initOptions={vlcOptions}
-            volume={volume}
-            onVideoStateChange={onVideoStateChange}
-            style={styles.player}
-            onProgress={onProgress}
-            onError={reconnect}
-            onEnd={reconnect}
-          />
-        </ZoomableView>
-      )}
+      <ZoomableView>
+        <VLCPlayer
+          key={connection}
+          source={{uri: url, initOptions: vlcOptions}}
+          continueAudioInBackground={false}
+          showNowPlaying={false}
+          volume={volume}
+          onBuffer={onBuffer}
+          style={styles.player}
+          onProgress={onProgress}
+          onError={reconnect}
+          onEnd={reconnect}
+        />
+      </ZoomableView>
       {!pictureShown && (
         <>
           <View style={styles.stillImage}>
@@ -176,9 +163,9 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
         <TouchableOpacity
           style={styles.button}
           onPress={() => setMuted(!muted)}>
-          <IconOutline
-            name="sound"
-            color={muted ? 'gray' : 'white'}
+          <Icon
+            name={muted ? 'volume-x' : 'volume-2'}
+            color="white"
             size={20}
           />
         </TouchableOpacity>

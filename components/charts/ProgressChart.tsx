@@ -1,7 +1,8 @@
-import {FC, useMemo} from 'react';
-import {ProgressCircle} from 'react-native-svg-charts';
-import {Text, View} from 'react-native-ui-lib';
+import {FC, Fragment} from 'react';
+import {Text, View} from 'react-native';
+import Svg, {Path} from 'react-native-svg';
 import {useStyles} from '../../helpers/colors';
+import {arcPath} from './arcs';
 
 export interface ProgressChartData {
   label: string;
@@ -12,28 +13,24 @@ export interface ProgressChartData {
 interface IProgressChartProps {
   chartData: ProgressChartData[];
   height: number;
-  angle?: number;
-  offset?: number;
 }
+
+// Half of the angle covered by the circles.
+const ANGLE = 0.8 * Math.PI;
+const STROKE = 5;
+const GAP = 12;
 
 const percent = (value: number) => `${Math.floor(value * 100)}%`;
 
-export const ProgressChart: FC<IProgressChartProps> = ({
-  chartData,
-  angle,
-  height,
-  offset,
-}) => {
+export const ProgressChart: FC<IProgressChartProps> = ({chartData, height}) => {
   const styles = useStyles(({theme}) => ({
     wrapper: {
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center',
     },
-    circle: {
+    circles: {
       position: 'absolute',
-      left: 0,
-      width: '100%',
     },
     legend: {
       flexDirection: 'row',
@@ -59,23 +56,40 @@ export const ProgressChart: FC<IProgressChartProps> = ({
     },
   }));
 
-  const startAngle = useMemo(() => Math.PI * angle!, []);
+  const radius = (index: number) => height / 2 - STROKE - GAP * index;
 
   return (
     <View style={[styles.wrapper, {height}]}>
-      {chartData.map((point, index) => (
-        <ProgressCircle
-          style={[
-            styles.circle,
-            {top: offset! * index, height: height - 2 * offset! * index},
-          ]}
-          progress={point.value}
-          progressColor={point.color}
-          startAngle={-startAngle}
-          endAngle={startAngle}
-          key={index}
-        />
-      ))}
+      <Svg
+        style={styles.circles}
+        width={height}
+        height={height}
+        viewBox={`${-height / 2} ${-height / 2} ${height} ${height}`}>
+        {chartData.map(({label, value, color}, index) => (
+          <Fragment key={label}>
+            <Path
+              d={arcPath(-ANGLE, ANGLE, radius(index))}
+              stroke="#ececec"
+              strokeWidth={STROKE}
+              strokeLinecap="round"
+              fill="none"
+            />
+            {value > 0 && (
+              <Path
+                d={arcPath(
+                  -ANGLE,
+                  -ANGLE + 2 * ANGLE * Math.min(value, 1),
+                  radius(index),
+                )}
+                stroke={color}
+                strokeWidth={STROKE}
+                strokeLinecap="round"
+                fill="none"
+              />
+            )}
+          </Fragment>
+        ))}
+      </Svg>
       <View>
         {chartData.map((point, i) => (
           <View style={styles.legend} key={i}>
@@ -91,8 +105,4 @@ export const ProgressChart: FC<IProgressChartProps> = ({
       </View>
     </View>
   );
-};
-ProgressChart.defaultProps = {
-  angle: 0.8,
-  offset: 12,
 };

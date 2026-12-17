@@ -1,16 +1,16 @@
-import {IconOutline, OutlineGlyphMapType} from '@ant-design/icons-react-native';
 import React, {FC, PropsWithChildren} from 'react';
 import {useIntl} from 'react-intl';
 import {Text, TouchableOpacity, View} from 'react-native';
 import {useStyles, useTheme} from '../helpers/colors';
 import {makeMessages} from '../helpers/locale';
+import {Icon} from './icons/Icon';
 
 const messages = makeMessages('modal', {
   close: 'Close',
 });
 
 interface ITopBarIconProps {
-  icon: OutlineGlyphMapType;
+  icon: string;
   label: string;
   active?: boolean;
   onPress: () => void;
@@ -40,7 +40,7 @@ export const ModalTopBarIcon: FC<ITopBarIconProps> = ({
       style={[styles.button, active && styles.active]}
       accessibilityLabel={label}
       onPress={onPress}>
-      <IconOutline name={icon} color={theme.text} size={24} />
+      <Icon name={icon} color={theme.text} size={24} />
     </TouchableOpacity>
   );
 };
@@ -73,7 +73,7 @@ export const ModalTopBar: FC<PropsWithChildren<IModalTopBarProps>> = ({
   return (
     <View style={styles.wrapper}>
       <ModalTopBarIcon
-        icon="close"
+        icon="x"
         label={intl.formatMessage(messages.close)}
         onPress={onClose}
       />

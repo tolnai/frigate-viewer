@@ -1,14 +1,8 @@
-import {FC, useMemo} from 'react';
-import {
-  Cell,
-  Col,
-  Rows,
-  Table,
-  TableWrapper,
-} from 'react-native-reanimated-table';
+import {FC} from 'react';
+import {DataTable} from '../../components/DataTable';
+import {formatPercent} from '../../helpers/table';
 import {useIntl} from 'react-intl';
 import {messages} from './messages';
-import {useTableStyles} from '../../helpers/table';
 
 interface CameraProcessInfo {
   fps?: number;
@@ -29,101 +23,43 @@ interface ICameraTableProps {
 
 export const CameraTable: FC<ICameraTableProps> = ({cameraInfo}) => {
   const intl = useIntl();
-  const tableStyles = useTableStyles();
+  const {ffmpeg, capture, detect} = cameraInfo;
+  const showUsage = [ffmpeg, capture, detect].some(process => process.cpu);
 
-  const dataHeaders = useMemo(
-    () => [
-      intl.formatMessage(messages['cameraInfo.process.ffmpeg']),
-      intl.formatMessage(messages['cameraInfo.process.capture']),
-      intl.formatMessage(messages['cameraInfo.process.detect']),
-    ],
-    [intl],
-  );
-
-  const fpsData = useMemo(
-    () => [
-      `${cameraInfo.ffmpeg.fps}`,
-      `${cameraInfo.capture.fps}`,
-      `${cameraInfo.detect.fps} /${cameraInfo.detect.fps_skipped}`,
-    ],
-    [cameraInfo],
-  );
-
-  const isCpuUsageInfo = useMemo(
-    () => Object.values(cameraInfo).some(process => process.cpu),
-    [cameraInfo],
-  );
-
-  const cpuData = useMemo(() => {
-    if (isCpuUsageInfo) {
-      const processCpuData = (process: {cpu?: number; mem?: number}) => [
-        process.cpu ? `${process.cpu.toFixed(1)}%` : '-',
-        process.mem ? `${process.mem.toFixed(1)}%` : '-',
-      ];
-      return [
-        processCpuData(cameraInfo.ffmpeg),
-        processCpuData(cameraInfo.capture),
-        processCpuData(cameraInfo.detect),
-      ];
-    } else {
-      return undefined;
-    }
-  }, [cameraInfo, isCpuUsageInfo]);
+  const row = (
+    label: string,
+    {fps, cpu, mem}: CameraProcessInfo,
+    skipped = '',
+  ) => [
+    label,
+    `${fps}${skipped}`,
+    ...(showUsage ? [formatPercent(cpu), formatPercent(mem)] : []),
+  ];
 
   return (
-    <Table borderStyle={{borderWidth: 1}}>
-      <TableWrapper style={tableStyles.row}>
-        <Cell
-          data={intl.formatMessage(messages['cameraInfo.process.header'])}
-          style={tableStyles.mainHeader}
-          textStyle={tableStyles.mainHeaderText}
-        />
-        <Cell
-          data={intl.formatMessage(messages['cameraInfo.fps.header'])}
-          style={tableStyles.header}
-          textStyle={tableStyles.headerText}
-        />
-        {isCpuUsageInfo ? (
-          <Cell
-            data={intl.formatMessage(messages['cameraInfo.cpu_usage.header'])}
-            style={tableStyles.header}
-            textStyle={tableStyles.headerText}
-          />
-        ) : (
-          <></>
-        )}
-        {isCpuUsageInfo ? (
-          <Cell
-            data={intl.formatMessage(messages['cameraInfo.mem_usage.header'])}
-            style={tableStyles.header}
-            textStyle={tableStyles.headerText}
-          />
-        ) : (
-          <></>
-        )}
-      </TableWrapper>
-      <TableWrapper style={tableStyles.row}>
-        <Col
-          data={dataHeaders}
-          style={tableStyles.dataHeader}
-          textStyle={tableStyles.dataHeaderText}
-        />
-        <Col
-          data={fpsData}
-          style={tableStyles.data}
-          textStyle={tableStyles.dataText}
-        />
-        {isCpuUsageInfo && cpuData ? (
-          <Rows
-            data={cpuData}
-            flexArr={[1, 1]}
-            style={tableStyles.data}
-            textStyle={tableStyles.dataText}
-          />
-        ) : (
-          <></>
-        )}
-      </TableWrapper>
-    </Table>
+    <DataTable
+      columns={[
+        intl.formatMessage(messages['cameraInfo.process.header']),
+        intl.formatMessage(messages['cameraInfo.fps.header']),
+        ...(showUsage
+          ? [
+              intl.formatMessage(messages['cameraInfo.cpu_usage.header']),
+              intl.formatMessage(messages['cameraInfo.mem_usage.header']),
+            ]
+          : []),
+      ]}
+      rows={[
+        row(intl.formatMessage(messages['cameraInfo.process.ffmpeg']), ffmpeg),
+        row(
+          intl.formatMessage(messages['cameraInfo.process.capture']),
+          capture,
+        ),
+        row(
+          intl.formatMessage(messages['cameraInfo.process.detect']),
+          detect,
+          ` /${detect.fps_skipped}`,
+        ),
+      ]}
+    />
   );
 };

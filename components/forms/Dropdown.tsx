@@ -34,7 +34,7 @@ export const Dropdown: FC<IDropdownProps> = ({
   const formsStyles = useFormsStyles();
   const styles = useStyles(({theme}) => ({
     overlay: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: '#000000aa',
     },
     center: {

@@ -1,10 +1,6 @@
 import {FC, useCallback, useEffect, useMemo, useState} from 'react';
 import {ZoomableImage} from '../../components/ZoomableImage';
-import {
-  ImageLoadEventData,
-  NativeSyntheticEvent,
-  StyleSheet,
-} from 'react-native';
+import {ImageLoadEvent, StyleSheet} from 'react-native';
 import {useAppSelector} from '../../store/store';
 import {
   selectCamerasShowBoundingBoxes,
@@ -22,7 +18,8 @@ const styles = StyleSheet.create({
 interface IEventSnapshotProps {
   id: string;
   hasSnapshot: boolean;
-  onSnapshotLoad?: (url: string) => void;
+  // Size of the loaded snapshot. Thumbnails are square, they have no useful size.
+  onSnapshotLoad?: (width: number, height: number) => void;
 }
 
 export const EventSnapshot: FC<IEventSnapshotProps> = ({
@@ -30,37 +27,32 @@ export const EventSnapshot: FC<IEventSnapshotProps> = ({
   hasSnapshot,
   onSnapshotLoad,
 }) => {
-  const [snapshot, setSnapshot] = useState<string>();
   const photoPreference = useAppSelector(selectEventsPhotoPreference);
   const showBoundingBoxes = useAppSelector(selectCamerasShowBoundingBoxes);
   const server = useAppSelector(selectServer);
 
-  useEffect(() => {
-    const url =
-      hasSnapshot && photoPreference === 'snapshot'
-        ? buildServerApiUrl(server, ['events', id, 'snapshot.jpg'], {
-            bbox: showBoundingBoxes,
-          })
-        : buildServerApiUrl(server, ['events', id, 'thumbnail.jpg']);
-    setSnapshot(url);
-  }, [id, hasSnapshot, photoPreference, server, showBoundingBoxes]);
+  const isSnapshot = hasSnapshot && photoPreference === 'snapshot';
+  const url = isSnapshot
+    ? buildServerApiUrl(server, ['events', id, 'snapshot.jpg'], {
+        bbox: showBoundingBoxes,
+      })
+    : buildServerApiUrl(server, ['events', id, 'thumbnail.jpg']);
 
-  const onLoad = (event: NativeSyntheticEvent<ImageLoadEventData>) => {
-    if (onSnapshotLoad && snapshot) {
-      onSnapshotLoad(snapshot);
+  const onLoad = ({nativeEvent}: ImageLoadEvent) => {
+    const {width, height} = nativeEvent.source;
+    if (isSnapshot && width > 0 && height > 0) {
+      onSnapshotLoad?.(width, height);
     }
   };
 
-  return snapshot ? (
+  return (
     <ZoomableImage
-      source={{uri: snapshot, headers: authorizationHeader(server)}}
+      source={{uri: url, headers: authorizationHeader(server)}}
       style={styles.image}
       fadeDuration={0}
       resizeMode="cover"
       resizeMethod="scale"
       onLoad={onLoad}
     />
-  ) : (
-    <></>
   );
 };

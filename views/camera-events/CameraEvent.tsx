@@ -1,8 +1,7 @@
-import React, {FC, useCallback, useEffect, useMemo, useState} from 'react';
+import React, {FC, useEffect, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {Image, TouchableWithoutFeedback, View} from 'react-native';
-import {Colors, Drawer, DrawerItemProps} from 'react-native-ui-lib';
-import crashlytics from '../../helpers/crashlytics';
+import {TouchableWithoutFeedback, View} from 'react-native';
+import {ISwipeAction, SwipeActions} from '../../components/SwipeActions';
 import {useRest} from '../../helpers/rest';
 import {
   selectEventsSnapshotHeight,
@@ -80,78 +79,39 @@ export const CameraEvent: FC<ICameraEventProps> = props => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onSnapshotLoad = useCallback(
-    async (snapshot: string) => {
-      if (snapshot) {
-        try {
-          crashlytics().log(`Get image size of ${snapshot}`);
-          Image.getSize(snapshot, (width, height) => {
-            onSnapshotDimensions(width, height);
-          });
-        } catch (err) {
-          crashlytics().recordError(err as Error);
-        }
-      }
+  const deleteAction: ISwipeAction = {
+    label: intl.formatMessage(messages['action.delete']),
+    icon: 'trash-2',
+    color: '#c62828',
+    onPress: () => {
+      del(server, `events/${id}`, {json: false}).then(() => onDelete([id]));
     },
-    [numColumns, snapshotHeight, onSnapshotDimensions],
-  );
+  };
 
-  const deleteDrawerItem: DrawerItemProps = useMemo(
-    () => ({
-      text: intl.formatMessage(messages['action.delete']),
-      icon: require('./icons/delete.png'),
-      background: Colors.red30,
-      onPress: () => {
-        del(server, `events/${id}`, {json: false}).then(() => {
-          onDelete([id]);
-        });
-      },
-    }),
-    [server, id, intl, onDelete],
-  );
+  const retainAction: ISwipeAction = {
+    label: intl.formatMessage(
+      messages[retained ? 'action.unretain' : 'action.retain'],
+    ),
+    icon: retained ? 'star-off' : 'star',
+    color: retained ? '#b7791f' : '#2e7d32',
+    onPress: () => {
+      (retained ? del : post)(server, `events/${id}/retain`, {
+        json: false,
+      }).then(() => setRetained(!retained));
+    },
+  };
 
-  const retainDrawerItem: DrawerItemProps = useMemo(
-    () =>
-      retained
-        ? {
-            text: intl.formatMessage(messages['action.unretain']),
-            icon: require('./icons/star.png'),
-            background: Colors.red40,
-            onPress: () => {
-              del(server, `events/${id}/retain`, {json: false}).then(() => {
-                setRetained(false);
-              });
-            },
-          }
-        : {
-            text: intl.formatMessage(messages['action.retain']),
-            icon: require('./icons/star.png'),
-            background: Colors.green30,
-            onPress: () => {
-              post(server, `events/${id}/retain`, {json: false}).then(() => {
-                setRetained(true);
-              });
-            },
-          },
-    [server, id, intl, retained],
-  );
-
-  const shareDrawerItem: DrawerItemProps = useMemo(
-    () => ({
-      text: intl.formatMessage(messages['action.share']),
-      icon: require('./icons/share.png'),
-      background: Colors.blue10,
-      onPress: () => {
-        onShare(event);
-      },
-    }),
-    [intl],
-  );
+  const shareAction: ISwipeAction = {
+    label: intl.formatMessage(messages['action.share']),
+    icon: 'share-2',
+    color: '#3557e0',
+    onPress: () => onShare(event),
+  };
 
   return (
-    <Drawer
-      leftItem={deleteDrawerItem}
-      rightItems={[shareDrawerItem, retainDrawerItem]}
+    <SwipeActions
+      left={[deleteAction]}
+      right={[shareAction, retainAction]}
       style={{
         width: `${100 / numColumns}%`,
         height: snapshotHeight,
@@ -167,7 +127,7 @@ export const CameraEvent: FC<ICameraEventProps> = props => {
           <EventSnapshot
             id={id}
             hasSnapshot={has_snapshot}
-            onSnapshotLoad={onSnapshotLoad}
+            onSnapshotLoad={onSnapshotDimensions}
           />
           <EventTitle
             startTime={start_time}
@@ -184,6 +144,6 @@ export const CameraEvent: FC<ICameraEventProps> = props => {
           />
         </View>
       </TouchableWithoutFeedback>
-    </Drawer>
+    </SwipeActions>
   );
 };

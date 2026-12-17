@@ -30,7 +30,7 @@ export const LivePreview: FC<LivePreviewProps> = ({cameraName}) => {
   );
   const refreshFrequency = useAppSelector(selectCamerasRefreshFrequency);
   const showBoundingBoxes = useAppSelector(selectCamerasShowBoundingBoxes);
-  const interval = useRef<NodeJS.Timeout>();
+  const interval = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const getLastImageUrl = () =>
     buildServerApiUrl(server, [cameraName, 'latest.jpg'], {

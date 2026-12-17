@@ -1,8 +1,9 @@
-import {IconOutline} from '@ant-design/icons-react-native';
-import React, {FC, useCallback, useMemo, useState} from 'react';
+import React, {FC, useCallback, useEffect, useMemo, useState} from 'react';
 import Animated, {
   LightSpeedInLeft,
   LightSpeedInRight,
+  useAnimatedStyle,
+  useSharedValue,
   withDelay,
   withSequence,
   withSpring,
@@ -11,6 +12,7 @@ import Animated, {
 import {StyleSheet, Text, View, ViewProps} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import {formatVideoTime} from '../../helpers/locale';
+import {Icon} from '../../components/icons/Icon';
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -29,9 +31,6 @@ const styles = StyleSheet.create({
   left: {},
   center: {},
   right: {},
-  icon: {
-    textShadowRadius: 20,
-  },
   bigText: {
     fontSize: 60,
     color: 'white',
@@ -47,46 +46,35 @@ interface IVideoHUDProps extends ViewProps {
   onSeek?: (pos: number) => void;
 }
 
-const Baunce = () => {
-  'worklet';
-  return {
-    initialValues: {
-      opacity: 0,
-      transform: [{scale: 0}],
-    },
-    animations: {
-      opacity: withSequence(withTiming(1), withDelay(500, withTiming(0))),
-      transform: [{scale: withSpring(1)}],
-    },
-  };
+// Icon that appears in the middle and fades out.
+const FlashingIcon: FC<{name: string}> = ({name}) => {
+  const opacity = useSharedValue(0);
+  const scale = useSharedValue(0.3);
+  useEffect(() => {
+    opacity.value = withSequence(withTiming(1), withDelay(500, withTiming(0)));
+    scale.value = withSpring(1);
+  }, [opacity, scale]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{scale: scale.value}],
+  }));
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <Icon name={name} color="white" size={80} />
+    </Animated.View>
+  );
 };
 
 const BackwardIcon: FC = () => (
   <Animated.View entering={LightSpeedInRight}>
-    <IconOutline style={styles.icon} name="backward" color="white" size={80} />
+    <Icon name="rewind" color="white" size={80} />
   </Animated.View>
 );
 
 const ForwardIcon: FC = () => (
   <Animated.View entering={LightSpeedInLeft}>
-    <IconOutline style={styles.icon} name="forward" color="white" size={80} />
-  </Animated.View>
-);
-
-const PauseIcon: FC = () => (
-  <Animated.View entering={Baunce}>
-    <IconOutline style={styles.icon} name="pause" color="white" size={80} />
-  </Animated.View>
-);
-
-const PlayIcon: FC = () => (
-  <Animated.View entering={Baunce}>
-    <IconOutline
-      style={styles.icon}
-      name="caret-right"
-      color="white"
-      size={80}
-    />
+    <Icon name="fast-forward" color="white" size={80} />
   </Animated.View>
 );
 
@@ -191,10 +179,10 @@ export const VideoHUD: FC<IVideoHUDProps> = ({
             {formattedSeekTime ? (
               <Text style={styles.bigText}>{formattedSeekTime}</Text>
             ) : (
-              <View>
-                {paused && <PauseIcon />}
-                {!paused && <PlayIcon />}
-              </View>
+              <FlashingIcon
+                key={`${paused}`}
+                name={paused ? 'pause' : 'play'}
+              />
             )}
           </View>
           <View style={styles.right}>

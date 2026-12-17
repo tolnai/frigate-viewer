@@ -8,11 +8,8 @@ import React, {
 } from 'react';
 import {ActivityIndicator, AppState, Text, View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
-import VLCPlayer, {
-  VLCPlayerInstance,
-  VLCProgressEvent,
-} from '@lunarr/vlc-player';
-import RNFetchBlob from 'rn-fetch-blob';
+import VLCPlayer, {VLCPlayerRef, VLCProgressEvent} from '@lunarr/vlc-player';
+import BlobUtil from 'react-native-blob-util';
 import crashlytics from '../../helpers/crashlytics';
 import {ModalTopBar} from '../../components/ModalTopBar';
 import {ZoomableView} from '../../components/ZoomableView';
@@ -29,11 +26,11 @@ import {
 import Share from 'react-native-share';
 import {clipFilename} from '../camera-events/eventHelpers';
 import {ICameraEvent} from '../camera-events/CameraEvent';
-import {IconOutline} from '@ant-design/icons-react-native';
 import {TouchableHighlight} from 'react-native-gesture-handler';
 import {useTheme, useStyles} from '../../helpers/colors';
 import {useDateLocale} from '../../helpers/locale';
 import {formatPlaybackTimestamp} from './playbackTime';
+import {Icon} from '../../components/icons/Icon';
 
 interface ICameraEventClipProps {
   event: ICameraEvent;
@@ -98,15 +95,18 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   const dateLocale = useDateLocale();
 
   const [paused, setPaused] = useState(false);
-  const [stopped, setStopped] = useState(false);
+  const [ended, setEnded] = useState(false);
+  // A player that reached the end can't seek or play, a new one replaces it.
+  const [playerKey, setPlayerKey] = useState(0);
   const [progressInfo, setProgressInfo] = useState<VLCProgressEvent>();
-  const player = useRef<VLCPlayerInstance>(null);
+  const player = useRef<VLCPlayerRef>(null);
   const server = useAppSelector(selectServer);
-  const initialSeekDone = useRef(false);
+  // Position to seek to when the new player starts.
+  const pendingSeek = useRef<number>(undefined);
   // Position of the slider while it is dragged.
   const [scrubTime, setScrubTime] = useState<number>();
   const pausedByScrub = useRef(false);
-  const scrubEnd = useRef<NodeJS.Timeout>();
+  const scrubEnd = useRef<ReturnType<typeof setTimeout>>(undefined);
   const timestamp =
     progressInfo &&
     startTime !== undefined &&
@@ -129,70 +129,48 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
         )
       : undefined;
 
-  const resumeIfStopped = useCallback(() => {
-    if (player.current && stopped) {
-      player.current.resume(true);
-      setStopped(false);
-    }
-  }, [stopped]);
+  const restart = useCallback((pos: number) => {
+    pendingSeek.current = pos;
+    setEnded(false);
+    setPlayerKey(key => key + 1);
+  }, []);
 
   const onPaused = useCallback(
     (pause: boolean) => {
-      resumeIfStopped();
+      if (ended && !pause) {
+        restart(0);
+      }
       setPaused(pause);
     },
-    [resumeIfStopped],
+    [ended, restart],
   );
 
-  // The player does not stop by itself in the background.
-  const pausedByApp = useRef(false);
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', state => {
-      if (state === 'background' && !paused) {
-        pausedByApp.current = true;
-        setPaused(true);
-      } else if (state === 'active' && pausedByApp.current) {
-        pausedByApp.current = false;
-        setPaused(false);
-      }
-    });
-    return () => subscription.remove();
-  }, [paused]);
-
-  const onProgress = useCallback(
-    (info: VLCProgressEvent) => {
-      setProgressInfo(info);
-      if (eventRange && !initialSeekDone.current && info.duration > 0) {
-        initialSeekDone.current = true;
-        player.current?.seek(eventRange.start);
-      }
-    },
-    [eventRange],
-  );
-
-  const onEnd = () => {
-    setProgressInfo({
-      duration: 0,
-      ...progressInfo,
-      currentTime: progressInfo?.duration || 0,
-    });
+  const onProgress = (info: VLCProgressEvent) => {
+    if (pendingSeek.current !== undefined && info.duration > 0) {
+      player.current?.seek(pendingSeek.current);
+      setProgressInfo({...info, currentTime: pendingSeek.current});
+      pendingSeek.current = undefined;
+      return;
+    }
+    setProgressInfo(info);
   };
 
-  const onStopped = useCallback(() => {
-    setStopped(true);
-  }, []);
+  const onEnd = () => {
+    setEnded(true);
+    setPaused(true);
+    setProgressInfo(info => info && {...info, currentTime: info.duration});
+  };
 
-  const seek = useCallback(
-    (pos: number) => {
-      if (player.current) {
-        resumeIfStopped();
-        player.current.seek(pos);
-        // A paused player does not report its new position.
-        setProgressInfo(info => info && {...info, currentTime: pos});
-      }
-    },
-    [resumeIfStopped],
-  );
+  const seek = (pos: number) => {
+    if (ended) {
+      restart(pos);
+      setPaused(false);
+    } else {
+      player.current?.seek(pos);
+    }
+    // A paused player does not report its new position.
+    setProgressInfo(info => info && {...info, currentTime: pos});
+  };
 
   // Without preview images the video itself follows the slider.
   const followsSlider = !cameraName || startTime === undefined;
@@ -233,9 +211,9 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
     }
     // Names come from the server, they must not lead out of the cache.
     const safeName = fileName.replace(/[^\p{L}\p{N}._-]/gu, '_');
-    const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${safeName}`;
-    RNFetchBlob.session('playback').dispose();
-    await RNFetchBlob.config({
+    const filePath = `${BlobUtil.fs.dirs.CacheDir}/${safeName}`;
+    BlobUtil.session('playback').dispose();
+    await BlobUtil.config({
       fileCache: true,
       session: 'playback',
       path: filePath,
@@ -244,7 +222,8 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   }, [clipUrl, fileName, server]);
 
   useEffect(() => {
-    initialSeekDone.current = false;
+    pendingSeek.current = eventRange?.start;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [streamUrl]);
 
   const share = async () => {
@@ -267,12 +246,14 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
             onPaused={onPaused}
             onSeek={seek}>
             <VLCPlayer
+              key={playerKey}
               ref={player}
               paused={paused}
               source={{uri: streamUrl}}
               style={[styles.player]}
               onProgress={onProgress}
-              onStopped={onStopped}
+              continueAudioInBackground={false}
+              showNowPlaying={false}
               onEnd={onEnd}
             />
             {scrubPreviewUrl && <ScrubPreview url={scrubPreviewUrl} />}
@@ -298,7 +279,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
       {clipUrl && (
         <View style={styles.tools}>
           <TouchableHighlight style={styles.tool} onPress={share}>
-            <IconOutline name="share-alt" color="white" size={20} />
+            <Icon name="share-2" color="white" size={20} />
           </TouchableHighlight>
         </View>
       )}

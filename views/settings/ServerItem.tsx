@@ -1,11 +1,11 @@
 import React, {FC, useMemo} from 'react';
 import {useIntl} from 'react-intl';
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, Text, TouchableOpacity, View} from 'react-native';
 import {Server} from '../../store/settings';
 import {useStyles, useTheme} from '../../helpers/colors';
 import {buildServerUrl} from '../../helpers/rest';
 import {messages} from './messages';
-import {IconOutline} from '@ant-design/icons-react-native';
+import {Icon} from '../../components/icons/Icon';
 
 interface ServerItemProps {
   server: Server;
@@ -81,14 +81,9 @@ export const ServerItem: FC<ServerItemProps> = ({
           </View>
         )}
       </View>
-      <View>
-        <IconOutline
-          name="delete"
-          color={theme.text}
-          size={24}
-          onPress={onRemovePress}
-        />
-      </View>
+      <TouchableOpacity hitSlop={12} onPress={onRemovePress}>
+        <Icon name="trash-2" color={theme.text} size={24} />
+      </TouchableOpacity>
     </Pressable>
   );
 };

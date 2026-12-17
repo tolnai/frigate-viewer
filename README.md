@@ -27,6 +27,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Logs work with Frigate 0.14 and newer | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
 | Event clips are streamed with every type of login and certificate | this fork |
+| React Native 0.85 with the New Architecture (the original uses 0.73) | this fork |
 | APK built by GitHub Actions | m2teusz, this fork |
 
 ## Install
@@ -34,7 +35,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 1. Download the APK from the [latest release](https://github.com/tolnai/frigate-viewer/releases/latest).
 2. Open it on your phone and allow installation from this source.
 
-You need a 64-bit ARM device (arm64-v8a) with Android 6 or newer. To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
+You need a 64-bit ARM device (arm64-v8a) with Android 7 or newer. To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
 
 ### Server address
 
@@ -122,7 +123,7 @@ The original app accepts any HTTPS certificate. This fork does not. If your serv
 
 ## Build
 
-You need Node 18 or newer, JDK 17 or 21 and the Android SDK.
+You need Node 22.11 or newer, JDK 17 and the Android SDK. Gradle downloads the needed SDK platform and NDK.
 
 ```sh
 npm ci
@@ -140,6 +141,6 @@ Set the version with `npm version <x.y.z>`, then push the commit and the tag. Gi
 
 [GPL-3.0](LICENSE), same as the original by SP engineering.
 
-Icons: [Lucide](https://lucide.dev) (ISC), [Font Awesome Free](https://fontawesome.com) (CC BY 4.0), [Material Icons](https://fonts.google.com/icons) (Apache 2.0) and [Ant Design](https://ant.design) (MIT).
+Icons: [Lucide](https://lucide.dev) (ISC), [Font Awesome Free](https://fontawesome.com) (CC BY 4.0) and [Material Icons](https://fonts.google.com/icons) (Apache 2.0).
 
 *This is an unofficial app. It is not affiliated with the Frigate project.*

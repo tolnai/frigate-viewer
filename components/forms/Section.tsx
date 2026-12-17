@@ -3,7 +3,7 @@ import {StyleSheet, Text, TextInputProps, View} from 'react-native';
 import {useStyles} from '../../helpers/colors';
 
 export interface ISectionProps extends TextInputProps {
-  header: string | JSX.Element;
+  header: string | React.JSX.Element;
 }
 
 export const Section: FC<ISectionProps> = ({header, children}) => {

@@ -37,7 +37,7 @@ export const filterButton: (count?: number) => OptionsTopBarButton = count => ({
     id: 'FilterButton',
     name: 'TopBarButton',
     passProps: {
-      icon: 'filter',
+      icon: 'funnel',
       count,
       onPress: () => {
         Navigation.mergeOptions('Menu', {
