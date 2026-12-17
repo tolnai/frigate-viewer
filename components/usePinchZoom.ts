@@ -32,6 +32,9 @@ export const usePinchZoom = ({
   const savedY = useSharedValue(0);
   const size = useSharedValue({width: 0, height: 0});
   const startFocal = useSharedValue({x: 0, y: 0});
+  const startScale = useSharedValue(1);
+  // The first update of a pinch sets its starting point.
+  const pinchStarted = useSharedValue(false);
   // Only one of pan/pinch may move the image at a time.
   const mode = useSharedValue(IDLE);
 
@@ -47,20 +50,28 @@ export const usePinchZoom = ({
         manager.activate();
       }
     })
-    .onStart(event => {
+    .onStart(() => {
       mode.value = PINCHING;
-      // Start from wherever a pan left the image.
-      savedScale.value = scale.value;
-      savedX.value = translateX.value;
-      savedY.value = translateY.value;
-      startFocal.value = {x: event.focalX, y: event.focalY};
+      pinchStarted.value = false;
     })
     .onUpdate(event => {
       if (mode.value !== PINCHING) {
         return;
       }
+      // When the second finger activates the pinch, the start event still has the position of
+      // the first finger, so start from the first update, where both fingers are counted.
+      if (!pinchStarted.value) {
+        pinchStarted.value = true;
+        // Start from wherever a pan left the image.
+        savedScale.value = scale.value;
+        savedX.value = translateX.value;
+        savedY.value = translateY.value;
+        startFocal.value = {x: event.focalX, y: event.focalY};
+        startScale.value = event.scale;
+        return;
+      }
       const s = Math.min(
-        Math.max(savedScale.value * event.scale, 1),
+        Math.max((savedScale.value * event.scale) / startScale.value, 1),
         MAX_SCALE,
       );
       const ratio = s / savedScale.value;
