@@ -18,6 +18,9 @@ import {useTheme, useStyles} from '../../helpers/colors';
 import {useRest} from '../../helpers/rest';
 const {TabBar, TabPage} = TabController;
 
+// Logs can have tens of thousands of lines.
+const MAX_LINES = 500;
+
 export const Logs: NavigationFunctionComponent = ({componentId}) => {
   const styles = useStyles(({theme}) => ({
     noLogs: {
@@ -47,22 +50,31 @@ export const Logs: NavigationFunctionComponent = ({componentId}) => {
     });
   }, [componentId, intl]);
 
+  // Frigate 0.14+ responds with JSON, older versions with the whole log as text.
+  const getLog = async (logType: string) => {
+    const response = await get<string>(server, `logs/${logType}`, {
+      json: false,
+      queryParams: {start: `-${MAX_LINES}`},
+    });
+    let lines: string[];
+    try {
+      lines = JSON.parse(response).lines;
+    } catch {
+      lines = response.split('\n');
+    }
+    return lines.slice(-MAX_LINES).reverse();
+  };
+
   const refresh = () => {
     setLoading(true);
     const logsTypes = ['frigate', 'go2rtc', 'nginx'];
-    Promise.allSettled(
-      logsTypes.map(logType =>
-        get<string>(server, `logs/${logType}`, {json: false}),
-      ),
-    ).then(logsData => {
+    Promise.allSettled(logsTypes.map(getLog)).then(logsData => {
       const updatedLogs: Log[] = logsTypes
         .map((logType, i) => ({logType, result: logsData[i]}))
         .filter(log => log.result.status === 'fulfilled')
         .map(log => ({
           name: log.logType,
-          data: (log.result as PromiseFulfilledResult<string>).value
-            .split('\n')
-            .reverse(),
+          data: (log.result as PromiseFulfilledResult<string[]>).value,
         }));
       setLogs(updatedLogs);
       setLoading(false);

@@ -29,6 +29,8 @@ jest.mock('@ant-design/icons-react-native', () => ({
 jest.mock('react-native-gesture-handler', () => ({
   TouchableHighlight: 'TouchableHighlight',
 }));
+jest.mock('react-native-navigation', () => ({Navigation: {}}));
+jest.mock('../../components/ModalTopBar', () => ({ModalTopBar: 'ModalTopBar'}));
 jest.mock('../../components/ZoomableView', () => ({
   ZoomableView: ({children}) => children,
 }));

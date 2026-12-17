@@ -15,7 +15,10 @@ export default {
   'author.usedLibs.header': 'Список використаних бібліотек:',
   'author.error.cantOpenLink':
     'Не можете знайти додаток, щоб відкрити це посилання.',
-  'cameraPreview.close': 'Закрити',
+  'modal.close': 'Закрити',
+  'exports.topBar.title': 'Експорт',
+  'exports.noExports': 'Немає експортованих записів',
+  'exports.inProgress': 'Виконується',
   'cameraPreview.live': 'Наживо',
   'cameraPreview.history': 'Історія',
   'cameraPreview.events': 'Список подій',
@@ -23,6 +26,9 @@ export default {
   'cameraPreview.hours': 'Години',
   'cameraPreview.cameras': 'Камери',
   'cameraPreview.noRecordings': 'Немає записів',
+  'cameraPreview.addShortcut': 'Додати на головний екран',
+  'cameraPreview.error.shortcut':
+    'Ваш головний екран не підтримує додавання ярликів.',
   'cameraPreview.error.rtsp':
     'Потік RTSP недоступний. Натомість показуються оновлювані зображення.',
   'camerasList.topBar.title': 'Список камер',
@@ -49,6 +55,7 @@ export default {
   'menu.item.camerasList.label': 'Список камер',
   'menu.item.cameraEvents.label': 'Всі події',
   'menu.item.retained.label': 'Збережено',
+  'menu.item.exports.label': 'Експорт',
   'menu.item.storage.label': 'Зберігання',
   'menu.item.system.label': 'Система',
   'menu.item.logs.label': 'Журнали',

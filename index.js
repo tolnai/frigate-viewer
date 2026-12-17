@@ -1,3 +1,4 @@
+import {Linking} from 'react-native';
 import {Navigation} from 'react-native-navigation';
 import {gestureHandlerRootHOC} from 'react-native-gesture-handler';
 import {TopBarButton} from './components/icons/TopBarButton';
@@ -11,10 +12,13 @@ import {Menu} from './views/menu/Menu';
 import {Settings} from './views/settings/Settings';
 import {withRedux} from './helpers/redux';
 import {withTranslations} from './helpers/locale';
+import {Exports} from './views/exports/Exports';
+import {ExportPlayer} from './views/exports/ExportPlayer';
 import {Logs} from './views/logs/Logs';
 import {Storage} from './views/storage/Storage';
 import {System} from './views/system/System';
 import {ServerForm} from './views/settings/ServerForm';
+import {handleShortcuts} from './helpers/shortcuts';
 
 const registerComponent = (name, component, decorators = []) => {
   Navigation.registerComponent(
@@ -34,6 +38,8 @@ registerComponent('CamerasList', CamerasList, viewDecorators);
 registerComponent('CameraEvents', CameraEvents, viewDecorators);
 registerComponent('CameraEventClip', CameraEventClip, viewDecorators);
 registerComponent('CameraPreview', CameraPreview, viewDecorators);
+registerComponent('Exports', Exports, viewDecorators);
+registerComponent('ExportPlayer', ExportPlayer, viewDecorators);
 registerComponent('Storage', Storage, viewDecorators);
 registerComponent('System', System, viewDecorators);
 registerComponent('Logs', Logs, viewDecorators);
@@ -52,8 +58,8 @@ registerComponent('EventsFilters', EventsFilters, [
 ]);
 registerComponent('TopBarButton', TopBarButton);
 
-Navigation.events().registerAppLaunchedListener(() => {
-  Navigation.setRoot({
+Navigation.events().registerAppLaunchedListener(async () => {
+  await Navigation.setRoot({
     root: {
       sideMenu: {
         center: {
@@ -93,6 +99,9 @@ Navigation.events().registerAppLaunchedListener(() => {
       },
     },
   });
+  // The launch event repeats when Android recreates the activity.
+  Linking.removeAllListeners('url');
+  handleShortcuts();
 });
 
 Navigation.setDefaultOptions({

@@ -15,7 +15,10 @@ export default {
   'author.usedLibs.header': 'Elenco delle biblioteche usate:',
   'author.error.cantOpenLink':
     'Non riesco a trovare alcuna applicazione per aprire questo link.',
-  'cameraPreview.close': 'Chiudi',
+  'modal.close': 'Chiudi',
+  'exports.topBar.title': 'Esportazioni',
+  'exports.noExports': 'Nessuna esportazione',
+  'exports.inProgress': 'In corso',
   'cameraPreview.live': 'Dal vivo',
   'cameraPreview.history': 'Cronologia',
   'cameraPreview.events': 'Elenco degli eventi',
@@ -23,6 +26,9 @@ export default {
   'cameraPreview.hours': 'Ore',
   'cameraPreview.cameras': 'Telecamere',
   'cameraPreview.noRecordings': 'Nessuna registrazione',
+  'cameraPreview.addShortcut': 'Aggiungi alla schermata Home',
+  'cameraPreview.error.shortcut':
+    'La schermata Home non supporta l’aggiunta di scorciatoie.',
   'cameraPreview.error.rtsp':
     'Lo stream RTSP non è disponibile. Vengono mostrate immagini aggiornate.',
   'camerasList.topBar.title': 'Elenco delle telecamere',
@@ -49,6 +55,7 @@ export default {
   'menu.item.camerasList.label': 'Elenco delle telecamere',
   'menu.item.cameraEvents.label': 'Tutti gli eventi',
   'menu.item.retained.label': 'Conservato',
+  'menu.item.exports.label': 'Esportazioni',
   'menu.item.storage.label': 'Archiviazione',
   'menu.item.system.label': 'Sistema',
   'menu.item.logs.label': 'Registri',

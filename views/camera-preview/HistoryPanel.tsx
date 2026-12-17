@@ -17,40 +17,33 @@ const colors = {
   still: '#6b7280',
 };
 
-interface IChip {
+interface ISegment {
   key: string;
   label: string;
-  selected: boolean;
-  color: string;
-  onPress: () => void;
+  selected?: boolean;
+  color?: string;
+  // Disabled when undefined.
+  onPress?: () => void;
 }
 
-const ChipRow: FC<{title: string; chips: IChip[]; startAtEnd?: boolean}> = ({
-  title,
-  chips,
-  startAtEnd,
-}) => {
+// Joined buttons that fill the width, and scroll when they don't fit.
+const Segments: FC<{
+  segments: ISegment[];
+  minWidth: number;
+  equalWidth?: boolean;
+}> = ({segments, minWidth, equalWidth}) => {
   const styles = useStyles(({theme}) => ({
-    title: {
-      marginTop: 8,
-      marginLeft: 8,
-      color: theme.text,
-      fontSize: 12,
-      fontWeight: '600',
+    segments: {
+      flexGrow: 1,
     },
-    chips: {
-      paddingHorizontal: 6,
-    },
-    chip: {
-      minWidth: 44,
+    segment: {
+      flexGrow: 1,
       height: 36,
-      margin: 2,
-      paddingHorizontal: 10,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 4,
       borderWidth: 2,
       borderColor: 'transparent',
+      backgroundColor: theme.highlighted,
     },
     selected: {
       borderColor: theme.text,
@@ -59,36 +52,55 @@ const ChipRow: FC<{title: string; chips: IChip[]; startAtEnd?: boolean}> = ({
       color: 'white',
       fontWeight: '600',
     },
+    labelDisabled: {
+      color: theme.disabled,
+      fontWeight: '400',
+    },
   }));
   const scroll = useRef<ScrollView>(null);
+  const scrolled = useRef(false);
 
   return (
-    <View>
-      <Text style={styles.title}>{title}</Text>
-      <ScrollView
-        ref={scroll}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chips}
-        onContentSizeChange={() =>
-          startAtEnd && scroll.current?.scrollToEnd({animated: false})
-        }>
-        {chips.map(({key, label, selected, color, onPress}) => (
-          <TouchableOpacity
-            key={key}
-            style={[
-              styles.chip,
-              {backgroundColor: color},
-              selected && styles.selected,
-            ]}
-            onPress={onPress}>
-            <Text style={styles.label}>{label}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-    </View>
+    <ScrollView
+      ref={scroll}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.segments}>
+      {segments.map(({key, label, selected, color, onPress}) => (
+        <TouchableOpacity
+          key={key}
+          style={[
+            styles.segment,
+            {minWidth, flexBasis: equalWidth ? 0 : undefined},
+            color ? {backgroundColor: color} : undefined,
+            selected && styles.selected,
+          ]}
+          disabled={!onPress}
+          onLayout={({nativeEvent: {layout}}) => {
+            // Show the selected item when the panel opens.
+            if (selected && !scrolled.current) {
+              scrolled.current = true;
+              scroll.current?.scrollTo({
+                x: layout.x - layout.width,
+                animated: false,
+              });
+            }
+          }}
+          onPress={onPress}>
+          <Text
+            style={[styles.label, !onPress && styles.labelDisabled]}
+            numberOfLines={1}>
+            {label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
   );
 };
+
+const allHours = Array.from({length: 24}, (_, hour) =>
+  `${hour}`.padStart(2, '0'),
+);
 
 interface IHistoryPanelProps {
   cameraName: string;
@@ -110,6 +122,14 @@ export const HistoryPanel: FC<IHistoryPanelProps> = ({
     wrapper: {
       paddingBottom: 8,
       backgroundColor: theme.background,
+    },
+    title: {
+      marginTop: 8,
+      marginBottom: 2,
+      marginLeft: 8,
+      color: theme.text,
+      fontSize: 12,
+      fontWeight: '600',
     },
     empty: {
       padding: 12,
@@ -157,6 +177,26 @@ export const HistoryPanel: FC<IHistoryPanelProps> = ({
   const shownDay =
     days?.find(item => item.day === day) ?? days?.[days.length - 1];
 
+  const hourSegment = (day: IRecordingsDay, hour: string): ISegment => {
+    const recorded = day.hours.find(item => item.hour === hour);
+    if (!recorded) {
+      return {key: hour, label: hour};
+    }
+    const start = hourStart(day.day, hour);
+    return {
+      key: hour,
+      label: hour,
+      selected: start === selected,
+      color:
+        recorded.events || recorded.objects
+          ? colors.objects
+          : recorded.motion
+          ? colors.motion
+          : colors.still,
+      onPress: () => onSelect(start),
+    };
+  };
+
   return (
     <View style={styles.wrapper}>
       {days?.length === 0 && (
@@ -166,10 +206,10 @@ export const HistoryPanel: FC<IHistoryPanelProps> = ({
       )}
       {shownDay && (
         <>
-          <ChipRow
-            title={intl.formatMessage(messages.days)}
-            startAtEnd
-            chips={[
+          <Text style={styles.title}>{intl.formatMessage(messages.days)}</Text>
+          <Segments
+            minWidth={72}
+            segments={[
               ...days!.map(item => ({
                 key: item.day,
                 label: format(
@@ -190,31 +230,21 @@ export const HistoryPanel: FC<IHistoryPanelProps> = ({
               },
             ]}
           />
-          <ChipRow
-            key={shownDay.day}
-            title={intl.formatMessage(messages.hours)}
-            startAtEnd={shownDay === days![days!.length - 1]}
-            chips={[...shownDay.hours].reverse().map(item => {
-              const start = hourStart(shownDay.day, item.hour);
-              return {
-                key: item.hour,
-                label: item.hour,
-                selected: start === selected,
-                color:
-                  item.events || item.objects
-                    ? colors.objects
-                    : item.motion
-                    ? colors.motion
-                    : colors.still,
-                onPress: () => onSelect(start),
-              };
-            })}
-          />
+          <Text style={styles.title}>{intl.formatMessage(messages.hours)}</Text>
+          {[allHours.slice(0, 12), allHours.slice(12)].map(hours => (
+            <Segments
+              key={hours[0]}
+              minWidth={24}
+              equalWidth
+              segments={hours.map(hour => hourSegment(shownDay, hour))}
+            />
+          ))}
         </>
       )}
-      <ChipRow
-        title={intl.formatMessage(messages.cameras)}
-        chips={cameras.map(name => ({
+      <Text style={styles.title}>{intl.formatMessage(messages.cameras)}</Text>
+      <Segments
+        minWidth={80}
+        segments={cameras.map(name => ({
           key: name,
           label: name,
           selected: name === cameraName,

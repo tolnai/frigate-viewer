@@ -16,6 +16,9 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Bounding boxes can be turned off | [thenatog](https://github.com/thenatog/frigate-viewer) |
 | RTSP live view with sound, stream selection per camera | this fork |
 | Recording history in the camera preview, by day, hour and camera | this fork |
+| Exports and timelapses menu | this fork |
+| Home screen shortcuts to the live view of a camera | this fork |
+| Logs work with Frigate 0.14 and newer | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
 | APK built by GitHub Actions | m2teusz, this fork |
 
@@ -37,6 +40,10 @@ The app reads the cameras and their streams from Frigate. If a camera has more s
 ### Recording history
 
 Tap the clock icon in the camera preview, then select a day and an hour. Hours with detected objects are orange, hours with motion are blue, hours without motion are gray. Select **Live** to return to live view.
+
+### Home screen shortcuts
+
+Tap the pin icon in the camera preview to add a shortcut to your home screen. It opens the live view of that camera.
 
 ### Self-signed certificates
 

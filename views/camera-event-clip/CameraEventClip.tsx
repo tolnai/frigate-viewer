@@ -6,11 +6,12 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {ActivityIndicator, Text, View} from 'react-native';
-import {NavigationFunctionComponent} from 'react-native-navigation';
+import {ActivityIndicator, AppState, Text, View} from 'react-native';
+import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import VLCPlayer, {State} from '@lunarr/vlc-player';
 import RNFetchBlob from 'rn-fetch-blob';
 import crashlytics from '../../helpers/crashlytics';
+import {ModalTopBar} from '../../components/ModalTopBar';
 import {ZoomableView} from '../../components/ZoomableView';
 import {selectServer} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
@@ -43,7 +44,8 @@ interface IVideoPlayerProps {
   clipUrl?: string;
   fileName?: string;
   streamUrl?: string;
-  startTime: number;
+  // Time of the first frame, for the timestamp.
+  startTime?: number;
   // Offsets in seconds from the start of the stream.
   eventRange?: {start: number; end: number};
 }
@@ -88,6 +90,9 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
       left: 0,
       top: 0,
     },
+    tool: {
+      padding: 12,
+    },
     timestamp: {
       position: 'absolute',
       right: 4,
@@ -117,6 +122,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   const [error, setError] = useState<string>();
   const timestamp =
     progressInfo &&
+    startTime !== undefined &&
     formatPlaybackTimestamp(startTime, progressInfo.currentTime, dateLocale);
 
   const resumeIfStopped = useCallback(() => {
@@ -133,6 +139,21 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
     },
     [resumeIfStopped],
   );
+
+  // The player does not stop by itself in the background.
+  const pausedByApp = useRef(false);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'background' && !paused) {
+        pausedByApp.current = true;
+        setPaused(true);
+      } else if (state === 'active' && pausedByApp.current) {
+        pausedByApp.current = false;
+        setPaused(false);
+      }
+    });
+    return () => subscription.remove();
+  }, [paused]);
 
   const onProgress = useCallback(
     (info: State) => {
@@ -283,7 +304,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
       )}
       {clipUrl && (
         <View style={styles.tools}>
-          <TouchableHighlight onPress={share}>
+          <TouchableHighlight style={styles.tool} onPress={share}>
             <IconOutline name="share-alt" color="white" size={20} />
           </TouchableHighlight>
         </View>
@@ -294,7 +315,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
 
 export const CameraEventClip: NavigationFunctionComponent<
   ICameraEventClipProps
-> = ({event}) => {
+> = ({componentId, event}) => {
   const server = useAppSelector(selectServer);
 
   const clipUrl = useMemo(
@@ -327,12 +348,20 @@ export const CameraEventClip: NavigationFunctionComponent<
   }, [event, server]);
 
   return (
-    <VideoPlayer
-      clipUrl={clipUrl}
-      fileName={fileName}
-      streamUrl={stream?.url}
-      startTime={stream?.startTime ?? event.start_time}
-      eventRange={stream?.eventRange}
-    />
+    <View style={{flex: 1}}>
+      <ModalTopBar
+        title={`${event.camera} · ${event.label}`}
+        onClose={() => Navigation.dismissModal(componentId)}
+      />
+      <View style={{flex: 1}}>
+        <VideoPlayer
+          clipUrl={clipUrl}
+          fileName={fileName}
+          streamUrl={stream?.url}
+          startTime={stream?.startTime ?? event.start_time}
+          eventRange={stream?.eventRange}
+        />
+      </View>
+    </View>
   );
 };

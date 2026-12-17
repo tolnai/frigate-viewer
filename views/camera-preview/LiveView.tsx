@@ -1,4 +1,4 @@
-import React, {FC, useCallback, useMemo, useState} from 'react';
+import React, {FC, useCallback, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {ToastAndroid} from 'react-native';
 import {useAppDispatch, useAppSelector} from '../../store/store';
@@ -21,20 +21,18 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
   const intl = useIntl();
   const [failed, setFailed] = useState(false);
 
-  const streams = useMemo(
-    () => availableStreams[cameraName] ?? [cameraName],
-    [availableStreams, cameraName],
-  );
+  // Unknown until the Frigate config is loaded, for example after start from a shortcut.
+  const streams = availableStreams[cameraName];
   const selectedStream = server.rtsp?.streams?.[cameraName];
   const stream =
-    selectedStream && streams.includes(selectedStream)
+    selectedStream && streams?.includes(selectedStream)
       ? selectedStream
-      : streams[0];
+      : streams?.[0];
 
-  const nextStream = useCallback(() => {
+  const nextStream = () => {
     const next = streams[(streams.indexOf(stream) + 1) % streams.length];
     dispatch(setCameraStream({camera: cameraName, stream: next}));
-  }, [cameraName, dispatch, stream, streams]);
+  };
 
   const onFail = useCallback(() => {
     setFailed(true);
@@ -44,7 +42,7 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
     );
   }, [intl]);
 
-  return server.rtsp?.enabled && !failed ? (
+  return server.rtsp?.enabled && stream && !failed ? (
     <RtspPreview
       url={buildRtspUrl(server, stream)}
       streamName={stream}

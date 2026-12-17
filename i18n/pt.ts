@@ -14,7 +14,10 @@ export default {
   'author.usedLibs.header': 'Lista de bibliotecas usadas:',
   'author.error.cantOpenLink':
     'Não consigo encontrar nenhum aplicativo para abrir este link.',
-  'cameraPreview.close': 'Fechar',
+  'modal.close': 'Fechar',
+  'exports.topBar.title': 'Exportações',
+  'exports.noExports': 'Nenhuma exportação',
+  'exports.inProgress': 'Em andamento',
   'cameraPreview.live': 'Ao vivo',
   'cameraPreview.history': 'Histórico',
   'cameraPreview.events': 'Lista de eventos',
@@ -22,6 +25,9 @@ export default {
   'cameraPreview.hours': 'Horas',
   'cameraPreview.cameras': 'Câmeras',
   'cameraPreview.noRecordings': 'Nenhuma gravação',
+  'cameraPreview.addShortcut': 'Adicionar à tela inicial',
+  'cameraPreview.error.shortcut':
+    'Sua tela inicial não permite adicionar atalhos.',
   'cameraPreview.error.rtsp':
     'O stream RTSP não está disponível. Exibindo imagens atualizadas no lugar.',
   'camerasList.topBar.title': 'Lista de câmeras',
@@ -48,6 +54,7 @@ export default {
   'menu.item.camerasList.label': 'Lista de câmeras',
   'menu.item.cameraEvents.label': 'Todos os eventos',
   'menu.item.retained.label': 'Retido',
+  'menu.item.exports.label': 'Exportações',
   'menu.item.storage.label': 'Armazenamento',
   'menu.item.system.label': 'Sistema',
   'menu.item.logs.label': 'Registros',

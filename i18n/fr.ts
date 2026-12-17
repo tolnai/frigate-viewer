@@ -15,7 +15,10 @@ export default {
   'author.usedLibs.header': 'Liste des bibliothèques utilisées:',
   'author.error.cantOpenLink':
     'Impossible de trouver une application pour ouvrir ce lien.',
-  'cameraPreview.close': 'Fermer',
+  'modal.close': 'Fermer',
+  'exports.topBar.title': 'Exports',
+  'exports.noExports': 'Aucun export',
+  'exports.inProgress': 'En cours',
   'cameraPreview.live': 'En direct',
   'cameraPreview.history': 'Historique',
   'cameraPreview.events': 'Liste des événements',
@@ -23,6 +26,9 @@ export default {
   'cameraPreview.hours': 'Heures',
   'cameraPreview.cameras': 'Caméras',
   'cameraPreview.noRecordings': 'Aucun enregistrement',
+  'cameraPreview.addShortcut': 'Ajouter à l’écran d’accueil',
+  'cameraPreview.error.shortcut':
+    'Votre écran d’accueil ne permet pas d’ajouter des raccourcis.',
   'cameraPreview.error.rtsp':
     'Le flux RTSP n’est pas disponible. Des images actualisées sont affichées à la place.',
   'camerasList.topBar.title': 'Liste des caméras',
@@ -49,6 +55,7 @@ export default {
   'menu.item.camerasList.label': 'Liste des caméras',
   'menu.item.cameraEvents.label': 'Tous les évènements',
   'menu.item.retained.label': 'Conservé',
+  'menu.item.exports.label': 'Exports',
   'menu.item.storage.label': 'Stockage',
   'menu.item.system.label': 'Système',
   'menu.item.logs.label': 'Journaux',

@@ -14,7 +14,10 @@ export default {
   'author.usedLibs.header': 'Lista över använda bibliotek:',
   'author.error.cantOpenLink':
     'Det går inte att hitta någon app för att öppna den här länken.',
-  'cameraPreview.close': 'Stäng',
+  'modal.close': 'Stäng',
+  'exports.topBar.title': 'Exporter',
+  'exports.noExports': 'Inga exporter',
+  'exports.inProgress': 'Pågår',
   'cameraPreview.live': 'Live',
   'cameraPreview.history': 'Historik',
   'cameraPreview.events': 'Lista över händelser',
@@ -22,6 +25,9 @@ export default {
   'cameraPreview.hours': 'Timmar',
   'cameraPreview.cameras': 'Kameror',
   'cameraPreview.noRecordings': 'Inga inspelningar',
+  'cameraPreview.addShortcut': 'Lägg till på startskärmen',
+  'cameraPreview.error.shortcut':
+    'Din startskärm stöder inte genvägar.',
   'cameraPreview.error.rtsp':
     'RTSP-strömmen är inte tillgänglig. Visar uppdaterade bilder i stället.',
   'camerasList.topBar.title': 'Lista över kameror',
@@ -48,6 +54,7 @@ export default {
   'menu.item.camerasList.label': 'Lista över kameror',
   'menu.item.cameraEvents.label': 'Alla händelser',
   'menu.item.retained.label': 'Behålls',
+  'menu.item.exports.label': 'Exporter',
   'menu.item.storage.label': 'Lagring',
   'menu.item.system.label': 'System',
   'menu.item.logs.label': 'Loggar',

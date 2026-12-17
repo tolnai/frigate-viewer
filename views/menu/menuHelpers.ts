@@ -6,6 +6,7 @@ export type MenuId =
   | 'camerasList'
   | 'cameraEvents'
   | 'retained'
+  | 'exports'
   | 'storage'
   | 'system'
   | 'logs'

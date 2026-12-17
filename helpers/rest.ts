@@ -64,6 +64,24 @@ export const canVlcConnect = (server: Server) =>
   );
 
 // VLC ignores source.headers, so basic credentials go in the URL userinfo.
+export const withUserInfo = (server: Server, url: string) =>
+  server.auth === 'basic'
+    ? url.replace(
+        '://',
+        `://${encodeURIComponent(
+          server.credentials.username,
+        )}:${encodeURIComponent(server.credentials.password)}@`,
+      )
+    : url;
+
+// URL of a file in the media directory of Frigate.
+export const buildMediaUrl = (server: Server, path: string) =>
+  `${buildServerUrl(server)}${path
+    .replace(/^\/media\/frigate\//, '')
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/')}`;
+
 export const buildVodUrl = (
   server: Server,
   camera: string,
@@ -74,16 +92,12 @@ export const buildVodUrl = (
   if (!serverUrl) {
     return undefined;
   }
-  const userInfo =
-    server.auth === 'basic'
-      ? `${encodeURIComponent(
-          server.credentials.username,
-        )}:${encodeURIComponent(server.credentials.password)}@`
-      : '';
-  const base = serverUrl.replace('://', `://${userInfo}`);
-  return `${base}vod/${encodeURIComponent(camera)}/start/${Math.floor(
-    start,
-  )}/end/${Math.ceil(end)}/index.m3u8`;
+  return withUserInfo(
+    server,
+    `${serverUrl}vod/${encodeURIComponent(camera)}/start/${Math.floor(
+      start,
+    )}/end/${Math.ceil(end)}/index.m3u8`,
+  );
 };
 
 export const authorizationHeader: (server: Server) => {

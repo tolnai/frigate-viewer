@@ -51,6 +51,12 @@ export const retainedMenuItem: IMenuItem<ICameraEventsProps> = {
   },
 };
 
+export const exportsMenuItem: IMenuItem = {
+  id: 'exports',
+  icon: 'export',
+  view: 'Exports',
+};
+
 export const storageMenuItem: IMenuItem = {
   id: 'storage',
   icon: 'pie-chart',
@@ -163,6 +169,7 @@ export const Menu: FC<IMenuProps> = ({current}) => {
         camerasListMenuItem,
         cameraEventsMenuItem,
         retainedMenuItem,
+        exportsMenuItem,
         storageMenuItem,
         systemMenuItem,
         logsMenuItem,
