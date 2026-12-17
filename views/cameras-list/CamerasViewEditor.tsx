@@ -186,7 +186,6 @@ export const CamerasViewEditor: NavigationFunctionComponent = ({
               key: `${columns}`,
               label: `${columns}`,
               selected: columns === numColumns,
-              color: '#3b78b5',
               onPress: () =>
                 dispatch(saveCamerasView({id, numColumns: columns})),
             }))}

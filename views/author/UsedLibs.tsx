@@ -4,32 +4,9 @@ import {Pressable, Text, View} from 'react-native';
 import {messages} from './messages';
 import {useOpenLink} from './useOpenLink';
 import {useStyles} from '../../helpers/colors';
+import {dependencies} from '../../package.json';
 
-const libs = [
-  '@ant-design/icons-react-native',
-  '@lunarr/vlc-player',
-  '@react-native-async-storage/async-storage',
-  '@reduxjs/toolkit',
-  'buffer',
-  'date-fns',
-  'formik',
-  'react',
-  'react-intl',
-  'react-native',
-  'react-native-gesture-handler',
-  'react-native-navigation',
-  'react-native-reanimated',
-  'react-native-reanimated-table',
-  'react-native-share',
-  'react-native-svg',
-  'react-native-svg-charts',
-  'react-native-ui-lib',
-  'react-redux',
-  'redux',
-  'redux-persist',
-  'rn-fetch-blob',
-  'yup',
-];
+const libs = Object.keys(dependencies);
 
 export const UsedLibs: FC = () => {
   const openLink = useOpenLink();

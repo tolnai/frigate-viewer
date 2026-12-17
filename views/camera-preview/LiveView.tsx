@@ -44,6 +44,7 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
 
   return server.rtsp?.enabled && stream && !failed ? (
     <RtspPreview
+      cameraName={cameraName}
       url={buildRtspUrl(server, stream)}
       streamName={stream}
       onNextStream={streams.length > 1 ? nextStream : undefined}

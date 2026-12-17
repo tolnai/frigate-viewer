@@ -7,6 +7,7 @@ import {
   selectCamerasShowBoundingBoxes,
   selectServer,
 } from '../../store/settings';
+import {getLastImage, setLastImage} from '../../helpers/cameraImages';
 import {authorizationHeader, buildServerApiUrl} from '../../helpers/rest';
 import {ZoomableImage} from '../../components/ZoomableImage';
 import {useStyles} from '../../helpers/colors';
@@ -23,10 +24,10 @@ export const LivePreview: FC<LivePreviewProps> = ({cameraName}) => {
     },
   }));
 
-  const [lastImageSrc, setLastImageSrc] = useState<string | undefined>(
-    undefined,
-  );
   const server = useAppSelector(selectServer);
+  const [lastImageSrc, setLastImageSrc] = useState(
+    getLastImage(server, cameraName),
+  );
   const refreshFrequency = useAppSelector(selectCamerasRefreshFrequency);
   const showBoundingBoxes = useAppSelector(selectCamerasShowBoundingBoxes);
   const interval = useRef<NodeJS.Timeout>();
@@ -40,6 +41,7 @@ export const LivePreview: FC<LivePreviewProps> = ({cameraName}) => {
   const updateLastImageUrl = async () => {
     const lastImageUrl = getLastImageUrl();
     Image.getSizeWithHeaders(lastImageUrl, authorizationHeader(server), () => {
+      setLastImage(server, cameraName, lastImageUrl);
       setLastImageSrc(lastImageUrl);
     });
   };

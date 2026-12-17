@@ -1,4 +1,3 @@
-import {IconOutline, OutlineGlyphMapType} from '@ant-design/icons-react-native';
 import React, {FC, useCallback, useMemo} from 'react';
 import {useIntl} from 'react-intl';
 import {
@@ -8,6 +7,7 @@ import {
   TouchableNativeFeedback,
   View,
 } from 'react-native';
+import {Icon} from '../../components/icons/Icon';
 import {openMenuView} from '../../helpers/navigation';
 import {MenuId} from './menuHelpers';
 import {MessageKey, messages} from './messages';
@@ -20,44 +20,44 @@ interface IMenuProps {
 
 interface IMenuItem {
   id: MenuId;
-  icon: OutlineGlyphMapType;
+  icon: string;
   label?: string;
   view: string;
 }
 
 export const camerasListMenuItem: IMenuItem = {
   id: 'camerasList',
-  icon: 'video-camera',
+  icon: 'video',
   view: 'CamerasList',
 };
 
 export const cameraEventsMenuItem: IMenuItem = {
   id: 'cameraEvents',
-  icon: 'unordered-list',
+  icon: 'video-library',
   view: 'CameraEvents',
 };
 
 export const exportsMenuItem: IMenuItem = {
   id: 'exports',
-  icon: 'export',
+  icon: 'compact-disc',
   view: 'Exports',
 };
 
 export const systemMenuItem: IMenuItem = {
   id: 'system',
-  icon: 'cloud-server',
+  icon: 'activity',
   view: 'System',
 };
 
 export const settingsMenuItem: IMenuItem = {
   id: 'settings',
-  icon: 'tool',
+  icon: 'settings',
   view: 'Settings',
 };
 
 export const aboutMenuItem: IMenuItem = {
   id: 'about',
-  icon: 'info-circle',
+  icon: 'info',
   view: 'About',
 };
 
@@ -78,6 +78,15 @@ export const Menu: FC<IMenuProps> = ({current}) => {
       width: '100%',
       height: '100%',
     },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    edition: {
+      color: theme.accent,
+      fontSize: 16,
+      fontWeight: 'bold',
+    },
     menuLogo: {
       width: 150,
       height: 80,
@@ -94,8 +103,9 @@ export const Menu: FC<IMenuProps> = ({current}) => {
       backgroundColor: theme.highlighted,
     },
     menuItemIcon: {
-      fontSize: 20,
+      width: 24,
       marginRight: 20,
+      alignItems: 'center',
     },
     menuItemText: {
       fontSize: 20,
@@ -133,7 +143,10 @@ export const Menu: FC<IMenuProps> = ({current}) => {
 
   return (
     <ScrollView style={[styles.menuWrapper]}>
-      <Image source={logo} style={styles.menuLogo as ImageStyle} />
+      <View style={styles.header}>
+        <Image source={logo} style={styles.menuLogo as ImageStyle} />
+        <Text style={styles.edition}>CE</Text>
+      </View>
       {menuItems.map(item => (
         <TouchableNativeFeedback onPress={navigate(item)} key={item.id}>
           <View
@@ -141,11 +154,13 @@ export const Menu: FC<IMenuProps> = ({current}) => {
               styles.menuItem,
               item.id === current ? styles.menuItemCurrent : undefined,
             ]}>
-            <IconOutline
-              name={item.icon}
-              color={theme.text}
-              style={[styles.menuItemIcon]}
-            />
+            <View style={styles.menuItemIcon}>
+              <Icon
+                name={item.icon}
+                size={22}
+                color={item.id === current ? theme.accent : theme.text}
+              />
+            </View>
             <Text style={[styles.menuItemText]}>{item.label}</Text>
           </View>
         </TouchableNativeFeedback>

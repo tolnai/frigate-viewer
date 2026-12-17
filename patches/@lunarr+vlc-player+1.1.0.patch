@@ -1,0 +1,95 @@
+diff --git a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlc/vlcplayer/ReactVlcPlayerView.java b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlc/vlcplayer/ReactVlcPlayerView.java
+index 9204269..a47cd50 100644
+--- a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlc/vlcplayer/ReactVlcPlayerView.java
++++ b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlc/vlcplayer/ReactVlcPlayerView.java
+@@ -24,9 +24,10 @@ import com.facebook.react.bridge.ReadableMap;
+ import com.facebook.react.bridge.WritableMap;
+ import com.facebook.react.uimanager.ThemedReactContext;
+ 
+-import org.videolan.libvlc.IVLCVout;
++import org.videolan.libvlc.interfaces.IVLCVout;
+ import org.videolan.libvlc.LibVLC;
+ import org.videolan.libvlc.Media;
++import org.videolan.libvlc.interfaces.IMedia;
+ import org.videolan.libvlc.MediaPlayer;
+ import java.io.FileOutputStream;
+ import java.io.IOException;
+@@ -84,6 +85,8 @@ class ReactVlcPlayerView extends TextureView implements
+     private boolean isHostPaused = false;
+     private int preVolume = 100;
+     private boolean autoAspectRatio = false;
++    private boolean repeat = false;
++    private boolean firstFrameShown = false;
+ 
+     // React
+     private final ThemedReactContext themedReactContext;
+@@ -209,6 +212,10 @@ class ReactVlcPlayerView extends TextureView implements
+     private MediaPlayer.EventListener mPlayerListener = new MediaPlayer.EventListener(){
+         @Override
+         public void onEvent(MediaPlayer.Event event) {
++            // Late event of a released player.
++            if (mMediaPlayer == null) {
++                return;
++            }
+             WritableMap map = Arguments.createMap();
+             // float position = mMediaPlayer.getPosition();
+             // map.putDouble("position",position);
+@@ -315,7 +322,8 @@ class ReactVlcPlayerView extends TextureView implements
+ 
+     private void createPlayer(boolean autoplayResume, boolean isResume) {
+         releasePlayer();
+-        if(this.getSurfaceTexture() == null){
++        // A player without a visible view would play forever.
++        if(this.getSurfaceTexture() == null || !isAttachedToWindow()){
+             return;
+         }
+         try {
+@@ -345,6 +353,7 @@ class ReactVlcPlayerView extends TextureView implements
+             }
+             // Create media player
+             mMediaPlayer = new MediaPlayer(libvlc);
++            firstFrameShown = false;
+             mMediaPlayer.setEventListener(mPlayerListener);
+             //this.getHolder().setKeepScreenOn(true);
+             IVLCVout vlcOut =  mMediaPlayer.getVLCVout();
+@@ -384,6 +393,8 @@ class ReactVlcPlayerView extends TextureView implements
+                 }
+             }
+             mMediaPlayer.setMedia(m);
++            // The player keeps its own reference.
++            m.release();
+             mMediaPlayer.setScale(0);
+ 
+             if (!vlcOut.areViewsAttached()) {
+@@ -422,6 +433,8 @@ class ReactVlcPlayerView extends TextureView implements
+             final IVLCVout vout = mMediaPlayer.getVLCVout();
+             vout.removeCallback(callback);
+             vout.detachViews();
++            mMediaPlayer.setEventListener(null);
++            mMediaPlayer.release();
+             mMediaPlayer = null;
+         }
+         libvlc.release();
+@@ -613,7 +626,7 @@ class ReactVlcPlayerView extends TextureView implements
+     public void getMetadata() {
+         if(mMediaPlayer != null){
+           WritableMap map = Arguments.createMap();
+-          Media media = mMediaPlayer.getMedia();
++          IMedia media = mMediaPlayer.getMedia();
+           String artwork = media.getMeta(Media.Meta.ArtworkURL);
+ 
+           map.putString("type","Metadata");
+@@ -664,7 +677,12 @@ class ReactVlcPlayerView extends TextureView implements
+ 
+     @Override
+     public void onSurfaceTextureUpdated(SurfaceTexture surface) {
+-        Log.i("onSurfaceTextureUpdated","onSurfaceTextureUpdated");
++        if (!firstFrameShown && mMediaPlayer != null) {
++            firstFrameShown = true;
++            WritableMap map = Arguments.createMap();
++            map.putString("type","FirstFrame");
++            eventEmitter.onVideoStateChange(map);
++        }
+     }
+ 
+     // private final Media.EventListener mMediaListener = new Media.EventListener() {

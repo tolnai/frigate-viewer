@@ -9,6 +9,8 @@ type ColorName =
   | 'background'
   | 'text'
   | 'link'
+  | 'accent'
+  | 'surface'
   | 'border'
   | 'highlighted'
   | 'disabled'
@@ -25,14 +27,16 @@ export const palette = {
   white: 'white',
   black: 'black',
   darkgray: '#222',
-  blue: 'blue',
-  lightblue: 'lightblue',
+  // Color of the selected items in the Frigate web UI.
+  frigateBlue: '#4d6ef4',
 };
 
 const lightTheme: Theme = {
   background: palette.white,
   text: palette.darkgray,
-  link: palette.blue,
+  link: '#3557e0',
+  accent: palette.frigateBlue,
+  surface: '#edf0f3',
   border: '#00000088',
   highlighted: '#f5f5f5',
   disabled: '#888',
@@ -47,7 +51,9 @@ const lightTheme: Theme = {
 const darkTheme: Theme = {
   background: palette.darkgray,
   text: palette.white,
-  link: palette.lightblue,
+  link: '#8ea4ff',
+  accent: palette.frigateBlue,
+  surface: '#303030',
   border: '#ffffff88',
   highlighted: '#353535',
   disabled: '#888',

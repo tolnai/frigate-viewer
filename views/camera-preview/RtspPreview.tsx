@@ -1,5 +1,8 @@
 import {IconOutline} from '@ant-design/icons-react-native';
-import VLCPlayer from '@lunarr/vlc-player';
+import VLCPlayer, {
+  VLCPlayerInstance,
+  VLCStateChangeEvent,
+} from '@lunarr/vlc-player';
 import React, {FC, useCallback, useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
@@ -10,12 +13,14 @@ import {
   View,
 } from 'react-native';
 import {ZoomableView} from '../../components/ZoomableView';
+import {LivePreview} from './LivePreview';
 
+// The picture appears with the first keyframe. Some cameras send one only every 10 seconds.
+const START_TIMEOUT = 30000;
 // No picture for this long means that the stream is down.
 const STALL_TIMEOUT = 15000;
 
-// The native player ignores the last option, hence the trailing empty one.
-const vlcOptions = ['--rtsp-tcp', '--network-caching=500', ''];
+const vlcOptions = ['--rtsp-tcp', '--network-caching=500'];
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -27,10 +32,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  loading: {
+  stillImage: {
     ...StyleSheet.absoluteFillObject,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: 'black',
+  },
+  loading: {
+    position: 'absolute',
+    right: 12,
+    top: 12,
   },
   tools: {
     position: 'absolute',
@@ -54,6 +63,7 @@ const styles = StyleSheet.create({
 });
 
 interface IRtspPreviewProps {
+  cameraName: string;
   url: string;
   streamName: string;
   onNextStream?: () => void;
@@ -62,6 +72,7 @@ interface IRtspPreviewProps {
 }
 
 export const RtspPreview: FC<IRtspPreviewProps> = ({
+  cameraName,
   url,
   streamName,
   onNextStream,
@@ -70,8 +81,9 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   const [active, setActive] = useState(AppState.currentState !== 'background');
   const [muted, setMuted] = useState(true);
   const volume = muted ? 0 : 100;
-  const player = useRef<VLCPlayer>(null);
+  const player = useRef<VLCPlayerInstance>(null);
   const [playing, setPlaying] = useState(false);
+  const [pictureShown, setPictureShown] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const stallTimer = useRef<NodeJS.Timeout>();
 
@@ -97,18 +109,16 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   const reconnectRef = useRef(reconnect);
   reconnectRef.current = reconnect;
 
-  const watchForStall = useCallback(() => {
+  const watchForStall = useCallback((timeout: number) => {
     clearTimeout(stallTimer.current);
-    stallTimer.current = setTimeout(
-      () => reconnectRef.current(),
-      STALL_TIMEOUT,
-    );
+    stallTimer.current = setTimeout(() => reconnectRef.current(), timeout);
   }, []);
 
   useEffect(() => {
     setPlaying(false);
+    setPictureShown(false);
     if (active) {
-      watchForStall();
+      watchForStall(START_TIMEOUT);
     }
     return () => clearTimeout(stallTimer.current);
   }, [connection, active, watchForStall]);
@@ -121,7 +131,15 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
       applyVolume();
       setPlaying(true);
     }
-    watchForStall();
+    watchForStall(STALL_TIMEOUT);
+  };
+
+  const onVideoStateChange = ({type}: VLCStateChangeEvent) => {
+    applyVolume();
+    // Sent by our patch of the player.
+    if (type === 'FirstFrame') {
+      setPictureShown(true);
+    }
   };
 
   return (
@@ -134,7 +152,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
             source={{uri: url}}
             initOptions={vlcOptions}
             volume={volume}
-            onVideoStateChange={applyVolume}
+            onVideoStateChange={onVideoStateChange}
             style={styles.player}
             onProgress={onProgress}
             onError={reconnect}
@@ -142,10 +160,17 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
           />
         </ZoomableView>
       )}
-      {!playing && (
-        <View style={styles.loading} pointerEvents="none">
-          <ActivityIndicator size="large" color="white" />
-        </View>
+      {!pictureShown && (
+        <>
+          <View style={styles.stillImage}>
+            <LivePreview cameraName={cameraName} />
+          </View>
+          <ActivityIndicator
+            style={styles.loading}
+            size="large"
+            color="white"
+          />
+        </>
       )}
       <View style={styles.tools}>
         <TouchableOpacity

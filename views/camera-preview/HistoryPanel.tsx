@@ -3,7 +3,7 @@ import React, {FC, useEffect, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {Text, View} from 'react-native';
 import {ISegment, Segments} from '../../components/Segments';
-import {useStyles} from '../../helpers/colors';
+import {useStyles, useTheme} from '../../helpers/colors';
 import {useDateLocale} from '../../helpers/locale';
 import {useRest} from '../../helpers/rest';
 import {selectServer} from '../../store/settings';
@@ -11,11 +11,9 @@ import {useAppSelector} from '../../store/store';
 import {dayOf, hourStart, IRecordingsDay} from './history';
 import {messages} from './messages';
 
-const colors = {
-  live: '#2e9e5b',
-  objects: '#b7791f',
-  motion: '#3b78b5',
-  still: '#6b7280',
+const marks = {
+  objects: '#f97316',
+  motion: '#7c8db5',
 };
 
 const allHours = Array.from({length: 24}, (_, hour) =>
@@ -56,6 +54,7 @@ export const HistoryPanel: FC<IHistoryPanelProps> = ({
       color: theme.text,
     },
   }));
+  const theme = useTheme();
   const server = useAppSelector(selectServer);
   const intl = useIntl();
   const dateLocale = useDateLocale();
@@ -107,12 +106,12 @@ export const HistoryPanel: FC<IHistoryPanelProps> = ({
       key: hour,
       label: hour,
       selected: start === selected,
-      color:
+      mark:
         recorded.events || recorded.objects
-          ? colors.objects
+          ? marks.objects
           : recorded.motion
-          ? colors.motion
-          : colors.still,
+          ? marks.motion
+          : undefined,
       onPress: () => onSelect(start),
     };
   };
@@ -137,15 +136,15 @@ export const HistoryPanel: FC<IHistoryPanelProps> = ({
                   'EEE d',
                   {locale: dateLocale},
                 ),
-                selected: item === shownDay,
-                color: colors.motion,
+                selected:
+                  selected !== undefined && dayOf(selected) === item.day,
+                mark: item === shownDay ? theme.accent : undefined,
                 onPress: () => setDay(item.day),
               })),
               {
                 key: 'live',
                 label: intl.formatMessage(messages.live),
                 selected: selected === undefined,
-                color: colors.live,
                 onPress: () => onSelect(undefined),
               },
             ]}
@@ -168,7 +167,6 @@ export const HistoryPanel: FC<IHistoryPanelProps> = ({
           key: name,
           label: name,
           selected: name === cameraName,
-          color: colors.motion,
           onPress: () => onSelectCamera(name),
         }))}
       />

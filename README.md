@@ -19,6 +19,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Image preview while dragging the player slider, larger player controls | this fork |
 | Camera list views: Frigate camera groups and your own, with order, hidden cameras and columns | this fork |
 | Other address and login on your home Wi-Fi | this fork |
+| Hungarian translation, separate language, date and time format settings | this fork |
 | Exports and timelapses menu | this fork |
 | Home screen shortcuts to the live view of a camera | this fork |
 | Logs work with Frigate 0.14 and newer | this fork |
@@ -46,11 +47,11 @@ Turn on **Settings → Server → Use other settings at home** to use another ad
 2. Turn on **Settings → Server → RTSP camera preview**.
 3. Set **Settings → Cameras → Action when pressed** to **Camera preview**, then tap a camera.
 
-The app reads the cameras and their streams from Frigate. If a camera has more streams (for example `garden` and `garden_sub`), tap the stream name in the preview to switch. Sound is off until you tap the speaker. If the stream is not available, the app shows refreshed images.
+The app reads the cameras and their streams from Frigate. If a camera has more streams (for example `garden` and `garden_sub`), tap the stream name in the preview to switch. Sound is off until you tap the speaker. Refreshed images are shown until the video starts, or when the stream is not available. The video starts with the next keyframe: if that takes long, set a shorter keyframe (I-frame) interval in the camera.
 
 ### Recording history
 
-Tap the clock icon in the camera preview, then select a day and an hour. Hours with detected objects are orange, hours with motion are blue, hours without motion are gray. Select **Live** to return to live view.
+Tap the clock icon in the camera preview, then select a day and an hour. Hours with detected objects have an orange mark, hours with motion a gray one. Hours without recordings are disabled. Select **Live** to return to live view.
 
 ### Camera list views
 
@@ -90,5 +91,7 @@ Set the version with `npm version <x.y.z>`, then push the commit and the tag. Gi
 ## License
 
 [GPL-3.0](LICENSE), same as the original by SP engineering.
+
+Icons: [Lucide](https://lucide.dev) (ISC), [Font Awesome Free](https://fontawesome.com) (CC BY 4.0), [Material Icons](https://fonts.google.com/icons) (Apache 2.0) and [Ant Design](https://ant.design) (MIT).
 
 *This is an unofficial app. It is not affiliated with the Frigate project.*

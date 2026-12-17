@@ -8,7 +8,10 @@ import React, {
 } from 'react';
 import {ActivityIndicator, AppState, Text, View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
-import VLCPlayer, {State} from '@lunarr/vlc-player';
+import VLCPlayer, {
+  VLCPlayerInstance,
+  VLCProgressEvent,
+} from '@lunarr/vlc-player';
 import RNFetchBlob from 'rn-fetch-blob';
 import crashlytics from '../../helpers/crashlytics';
 import {ModalTopBar} from '../../components/ModalTopBar';
@@ -116,8 +119,8 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
 
   const [paused, setPaused] = useState(false);
   const [stopped, setStopped] = useState(false);
-  const [progressInfo, setProgressInfo] = useState<State>();
-  const player = useRef<VLCPlayer>(null);
+  const [progressInfo, setProgressInfo] = useState<VLCProgressEvent>();
+  const player = useRef<VLCPlayerInstance>(null);
   const server = useAppSelector(selectServer);
   const [uri, setUri] = useState<string | undefined>(streamUrl);
   const [loading, setLoading] = useState<boolean>(!streamUrl);
@@ -181,7 +184,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   }, [paused]);
 
   const onProgress = useCallback(
-    (info: State) => {
+    (info: VLCProgressEvent) => {
       setProgressInfo(info);
       if (eventRange && !initialSeekDone.current && info.duration > 0) {
         initialSeekDone.current = true;

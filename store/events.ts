@@ -12,7 +12,7 @@ export interface IEventsState {
     zones: string[];
     // go2rtc stream names by camera name
     streams: Record<string, string[]>;
-    groups: {name: string; cameras: string[]}[];
+    groups: {name: string; icon?: string; cameras: string[]}[];
   };
   filters: {
     cameras: string[];

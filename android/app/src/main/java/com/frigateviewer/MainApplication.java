@@ -11,7 +11,6 @@ import com.reactnativenavigation.react.NavigationReactNativeHost;
 import com.facebook.react.flipper.ReactNativeFlipper;
 import com.facebook.soloader.SoLoader;
 import java.util.List;
-import com.horcrux.svg.SvgPackage;
 import com.facebook.react.modules.network.OkHttpClientProvider;
 
 public class MainApplication extends NavigationApplication {
@@ -29,7 +28,6 @@ public class MainApplication extends NavigationApplication {
           List<ReactPackage> packages = new PackageList(this).getPackages();
           // Packages that cannot be autolinked yet can be added manually here, for example:
           // packages.add(new MyReactNativePackage());
-          packages.add(new SvgPackage());
           packages.add(new AppPackage());
           return packages;
         }

@@ -43,7 +43,10 @@ interface IConfigResponse extends ILiveStreamsConfig {
       ui?: {order?: number};
     }
   >;
-  camera_groups?: Record<string, {cameras: string[]; order: number}>;
+  camera_groups?: Record<
+    string,
+    {cameras: string[]; icon?: string; order: number}
+  >;
   objects: {
     track: string[];
   };
@@ -94,7 +97,11 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
         );
         const availableGroups = Object.entries(config.camera_groups ?? {})
           .sort(([, a], [, b]) => a.order - b.order)
-          .map(([name, group]) => ({name, cameras: group.cameras}));
+          .map(([name, group]) => ({
+            name,
+            icon: group.icon,
+            cameras: group.cameras,
+          }));
         const availableLabels = config.objects.track;
         const availableZones = availableCameras.reduce(
           (zones, cameraName) => [
@@ -131,11 +138,11 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
       {views.length > 1 && (
         <Segments
           minWidth={100}
-          segments={views.map(({id, name}) => ({
+          segments={views.map(({id, name, icon}) => ({
             key: id,
+            icon,
             label: name ?? intl.formatMessage(messages['view.all']),
             selected: id === activeView.id,
-            color: '#3b78b5',
             onPress: () => dispatch(setActiveCamerasView(id)),
           }))}
         />

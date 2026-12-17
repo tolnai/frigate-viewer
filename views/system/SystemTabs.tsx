@@ -49,7 +49,6 @@ export const SystemTabs: NavigationFunctionComponent = ({
           key: id,
           label: intl.formatMessage(label),
           selected: id === tabId,
-          color: '#3b78b5',
           onPress: () => setTabId(id),
         }))}
       />

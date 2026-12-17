@@ -1,50 +1,10 @@
 import {createSelector, createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {RootState} from './store';
-import {NativeModules} from 'react-native';
+import {DateFormat, LangCode, TimeFormat} from '../helpers/dateFormat';
 
 /**
  * STORE MODEL
  **/
-
-export type Region =
-  | 'de_AT'
-  | 'de_DE'
-  | 'de_LU'
-  | 'de_CH'
-  | 'en_AU'
-  | 'en_CA'
-  | 'en_GB'
-  | 'en_IE'
-  | 'en_NZ'
-  | 'en_US'
-  | 'es_AR'
-  | 'es_BO'
-  | 'es_CL'
-  | 'es_CO'
-  | 'es_CR'
-  | 'es_DO'
-  | 'es_EC'
-  | 'es_ES'
-  | 'es_GT'
-  | 'es_HN'
-  | 'es_MX'
-  | 'es_NI'
-  | 'es_PA'
-  | 'es_PE'
-  | 'es_PY'
-  | 'es_SV'
-  | 'es_UY'
-  | 'es_VE'
-  | 'fr_FR'
-  | 'fr_CA'
-  | 'fr_CH'
-  | 'pl_PL'
-  | 'pt_BR'
-  | 'pt_PT'
-  | 'uk_UA'
-  | 'it_CH'
-  | 'it_IT'
-  | 'sv_SE';
 
 export interface Credentials {
   username: string;
@@ -97,7 +57,9 @@ export interface ICamerasView {
 export interface ISettings {
   servers: Server[];
   locale: {
-    region: Region;
+    language: 'auto' | LangCode;
+    dateFormat: DateFormat;
+    timeFormat: TimeFormat;
     datesDisplay: 'descriptive' | 'numeric';
   };
   app: {
@@ -146,7 +108,9 @@ export const initialSettings: ISettings = {
     colorScheme: 'auto',
   },
   locale: {
-    region: NativeModules.I18nManager.localeIdentifier,
+    language: 'auto',
+    dateFormat: 'auto',
+    timeFormat: 'auto',
     datesDisplay: 'descriptive',
   },
   cameras: {
@@ -318,9 +282,6 @@ export const selectServer = createSelector(
 /* locale */
 
 export const selectLocale = (state: RootState) => selectSettings(state).locale;
-
-export const selectLocaleRegion = (state: RootState) =>
-  selectLocale(state).region;
 
 export const selectLocaleDatesDisplay = (state: RootState) =>
   selectLocale(state).datesDisplay;

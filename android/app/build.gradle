@@ -124,7 +124,12 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("com.facebook.react:flipper-integration")
-    implementation project(':react-native-svg')
+
+    // Newer versions need a newer C++ runtime (libc++_shared.so) than the one of React Native
+    // 0.73, and crash when the first video is opened.
+    implementation("org.videolan.android:libvlc-all") {
+        version { strictly "3.6.2" }
+    }
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

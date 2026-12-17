@@ -14,6 +14,7 @@ import {
   selectServer,
   setCameraPreviewHeight,
 } from '../../store/settings';
+import {getLastImage, setLastImage} from '../../helpers/cameraImages';
 import {openModal, openScreen} from '../../helpers/navigation';
 import {CameraLabels} from './CameraLabels';
 import {setFiltersLabels, setFiltersZones} from '../../store/events';
@@ -21,7 +22,6 @@ import {ImagePreview} from './ImagePreview';
 import {
   authorizationHeader,
   buildServerApiUrl,
-  buildServerUrl,
   useRest,
 } from '../../helpers/rest';
 import {ICameraEvent} from '../camera-events/CameraEvent';
@@ -48,15 +48,13 @@ type CameraTileProps = PropsWithChildren<{
   numColumns: number;
 }>;
 
-// Latest image of each camera, shown until the new one is loaded.
-const lastImages = new Map<string, string>();
-
 export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
   const [lastEvent, setLastEvent] = useState<ICameraEvent>();
   const dispatch = useAppDispatch();
   const server = useAppSelector(selectServer);
-  const imageKey = `${buildServerUrl(server)}${cameraName}`;
-  const [lastImageSrc, setLastImageSrc] = useState(lastImages.get(imageKey));
+  const [lastImageSrc, setLastImageSrc] = useState(
+    getLastImage(server, cameraName),
+  );
   const retry = useRef<NodeJS.Timeout>();
   const refreshFrequency = useAppSelector(selectCamerasRefreshFrequency);
   const showBoundingBoxes = useAppSelector(selectCamerasShowBoundingBoxes);
@@ -83,7 +81,7 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
       lastImageUrl,
       authorizationHeader(server),
       () => {
-        lastImages.set(imageKey, lastImageUrl);
+        setLastImage(server, cameraName, lastImageUrl);
         setLastImageSrc(lastImageUrl);
       },
       () => {

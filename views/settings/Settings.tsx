@@ -1,3 +1,4 @@
+import {format} from 'date-fns';
 import React, {useEffect, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {Alert} from 'react-native';
@@ -9,6 +10,8 @@ import {Input} from '../../components/forms/Input';
 import {Row, SwitchRow} from '../../components/forms/Row';
 import {Section} from '../../components/forms/Section';
 import {useStyles, useTheme} from '../../helpers/colors';
+import {dateFormats, languageCodes} from '../../helpers/dateFormat';
+import {languages} from '../../helpers/locale';
 import {openMenuView, openModal} from '../../helpers/navigation';
 import {
   ISettings,
@@ -19,7 +22,7 @@ import {
 } from '../../store/settings';
 import {useAppDispatch, useAppSelector} from '../../store/store';
 import {menuButton, useMenu} from '../menu/menuHelpers';
-import {MessageKey, messages} from './messages';
+import {messages} from './messages';
 import {ServerItem} from './ServerItem';
 
 /** All changes are saved immediately. */
@@ -130,6 +133,7 @@ export const Settings: NavigationFunctionComponent = ({componentId}) => {
     );
 
   const {locale, app, cameras, events} = settings;
+  const automatic = intl.formatMessage(messages['locale.auto']);
 
   return (
     <View style={styles.wrapper}>
@@ -266,54 +270,38 @@ export const Settings: NavigationFunctionComponent = ({componentId}) => {
             onValueChange={colorScheme => update('app', {colorScheme})}
           />
           <Dropdown
-            label={intl.formatMessage(messages['locale.region.label'])}
-            value={locale.region}
+            label={intl.formatMessage(messages['locale.language.label'])}
+            value={locale.language}
             options={[
-              'es_AR', // Argentina
-              'en_AU', // Australia
-              'de_AT', // Austria
-              'es_BO', // Bolivia
-              'pt_BR', // Brazil
-              'en_CA', // Canada
-              'fr_CA', // Canada
-              'es_CL', // Chile
-              'es_CO', // Columbia
-              'es_CR', // Costa Rica
-              'es_DO', // Dominican Republic
-              'es_EC', // Ecuador
-              'fr_FR', // France
-              'de_DE', // Germany
-              'en_GB', // Great Britain
-              'es_GT', // Guatemala
-              'es_HN', // Honduras
-              'en_IE', // Ireland
-              'it_IT', // Italy
-              'de_LU', // Luxembourg
-              'es_MX', // Mexico
-              'en_NZ', // New Zealand
-              'es_NI', // Nicaragua
-              'es_PA', // Panama
-              'es_PY', // Paraguay
-              'es_PE', // Peru
-              'pl_PL', // Poland
-              'pt_PT', // Portugal
-              'es_SV', // El Salvador
-              'es_ES', // Spain
-              'sv_SE', // Sweden
-              'de_CH', // Switzerland
-              'fr_CH', // Switzerland
-              'it_CH', // Switzerland
-              'en_US', // United States
-              'uk_UA', // Ukraine
-              'es_UY', // Uruguay
-              'es_VE', // Venezuela
-            ].map(code => ({
-              value: code,
-              label: intl.formatMessage(
-                messages[`locale.region.option.${code}` as MessageKey],
-              ),
-            }))}
-            onValueChange={region => update('locale', {region})}
+              {value: 'auto', label: automatic},
+              ...languageCodes.map(value => ({
+                value,
+                label: languages[value].name,
+              })),
+            ]}
+            onValueChange={language => update('locale', {language})}
+          />
+          <Dropdown
+            label={intl.formatMessage(messages['locale.dateFormat.label'])}
+            value={locale.dateFormat}
+            options={[
+              {value: 'auto', label: automatic},
+              ...dateFormats.map(value => ({
+                value,
+                label: format(new Date(), value),
+              })),
+            ]}
+            onValueChange={dateFormat => update('locale', {dateFormat})}
+          />
+          <Dropdown
+            label={intl.formatMessage(messages['locale.timeFormat.label'])}
+            value={locale.timeFormat}
+            options={[
+              {value: 'auto', label: automatic},
+              {value: '24h', label: '15:30'},
+              {value: '12h', label: '3:30 PM'},
+            ]}
+            onValueChange={timeFormat => update('locale', {timeFormat})}
           />
           <Dropdown
             label={intl.formatMessage(messages['locale.datesDisplay.label'])}

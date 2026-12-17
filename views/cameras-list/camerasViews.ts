@@ -1,7 +1,10 @@
+import {lucideName} from '../../components/icons/lucideName';
 import {ICamerasView} from '../../store/settings';
 
 export interface ICameraGroup {
   name: string;
+  // Name in the Frigate config, for example LuWarehouse.
+  icon?: string;
   cameras: string[];
 }
 
@@ -15,6 +18,7 @@ export interface IResolvedView {
   id: string;
   // Undefined for the view of all cameras.
   name?: string;
+  icon: string;
   // All cameras that can be shown in the view, in order.
   cameras: string[];
   visible: string[];
@@ -34,6 +38,7 @@ export const resolveViews = (
   const resolve = (
     id: string,
     name: string | undefined,
+    icon: string,
     members: string[],
   ): IResolvedView => {
     const view = saved.find(item => item.id === id);
@@ -50,6 +55,7 @@ export const resolveViews = (
     return {
       id,
       name,
+      icon,
       cameras,
       visible: cameras.filter(camera => !hidden.includes(camera)),
       numColumns: view?.numColumns ?? defaultNumColumns,
@@ -57,16 +63,17 @@ export const resolveViews = (
   };
 
   return [
-    resolve(allCamerasViewId, undefined, allCameras),
-    ...groups.map(({name, cameras}) =>
+    resolve(allCamerasViewId, undefined, 'home', allCameras),
+    ...groups.map(({name, icon, cameras}) =>
       resolve(
         groupViewId(name),
         name.replace(/_/g, ' '),
+        icon ? lucideName(icon) : 'layout-grid',
         cameras.filter(camera => allCameras.includes(camera)),
       ),
     ),
     ...saved
       .filter(({id}) => isCustomView(id))
-      .map(({id, name}) => resolve(id, name, allCameras)),
+      .map(({id, name}) => resolve(id, name, 'layout-grid', allCameras)),
   ];
 };

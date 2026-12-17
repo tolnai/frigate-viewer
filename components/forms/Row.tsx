@@ -1,7 +1,7 @@
 import React, {FC, PropsWithChildren} from 'react';
 import {Pressable, Text, View} from 'react-native';
 import {Switch} from 'react-native-ui-lib';
-import {useStyles} from '../../helpers/colors';
+import {palette, useStyles} from '../../helpers/colors';
 
 interface IRowProps {
   text: string;
@@ -79,6 +79,10 @@ export const SwitchRow: FC<ISwitchRowProps> = ({
   onValueChange,
 }) => (
   <Row text={text} tip={tip} onPress={() => onValueChange(!value)}>
-    <Switch value={value} onValueChange={onValueChange} />
+    <Switch
+      value={value}
+      onColor={palette.frigateBlue}
+      onValueChange={onValueChange}
+    />
   </Row>
 );
