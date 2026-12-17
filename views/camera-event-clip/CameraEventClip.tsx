@@ -16,6 +16,7 @@ import {ZoomableView} from '../../components/ZoomableView';
 import {selectServer} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
 import {ProgressBar} from './ProgressBar';
+import {ScrubPreview} from './ScrubPreview';
 import {VideoHUD} from './VideoHUD';
 import {
   authorizationHeader,
@@ -46,6 +47,8 @@ interface IVideoPlayerProps {
   streamUrl?: string;
   // Time of the first frame, for the timestamp.
   startTime?: number;
+  // Recording of this camera is previewed while dragging the slider.
+  cameraName?: string;
   // Offsets in seconds from the start of the stream.
   eventRange?: {start: number; end: number};
 }
@@ -55,6 +58,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   fileName = 'clip.mp4',
   streamUrl,
   startTime,
+  cameraName,
   eventRange,
 }) => {
   const styles = useStyles(({theme}) => ({
@@ -120,10 +124,31 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   const initialSeekDone = useRef(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string>();
+  // Position of the slider while it is dragged.
+  const [scrubTime, setScrubTime] = useState<number>();
+  const pausedByScrub = useRef(false);
+  const scrubEnd = useRef<NodeJS.Timeout>();
   const timestamp =
     progressInfo &&
     startTime !== undefined &&
-    formatPlaybackTimestamp(startTime, progressInfo.currentTime, dateLocale);
+    formatPlaybackTimestamp(
+      startTime,
+      scrubTime ?? progressInfo.currentTime,
+      dateLocale,
+    );
+  const scrubPreviewUrl =
+    scrubTime !== undefined && cameraName && startTime !== undefined
+      ? buildServerApiUrl(
+          server,
+          [
+            cameraName,
+            'recordings',
+            `${Math.round(startTime + scrubTime)}`,
+            'snapshot.jpg',
+          ],
+          {height: 360},
+        )
+      : undefined;
 
   const resumeIfStopped = useCallback(() => {
     if (player.current && stopped) {
@@ -183,10 +208,45 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
       if (player.current) {
         resumeIfStopped();
         player.current.seek(pos);
+        // A paused player does not report its new position.
+        setProgressInfo(info => info && {...info, currentTime: pos});
       }
     },
     [resumeIfStopped],
   );
+
+  // Without preview images the video itself follows the slider.
+  const followsSlider = !cameraName || startTime === undefined;
+
+  const scrub = (pos?: number) => {
+    clearTimeout(scrubEnd.current);
+    if (pos !== undefined) {
+      if (!followsSlider && !paused && !pausedByScrub.current) {
+        pausedByScrub.current = true;
+        setPaused(true);
+      }
+      setScrubTime(pos);
+      return;
+    }
+    if (pausedByScrub.current) {
+      pausedByScrub.current = false;
+      setPaused(false);
+    }
+    // Keep the preview until the player shows the new position.
+    scrubEnd.current = setTimeout(() => setScrubTime(undefined), 1000);
+  };
+  useEffect(() => () => clearTimeout(scrubEnd.current), []);
+
+  const followedTime =
+    followsSlider && scrubTime !== undefined
+      ? Math.round(scrubTime)
+      : undefined;
+  useEffect(() => {
+    if (followedTime !== undefined) {
+      const timer = setTimeout(() => player.current?.seek(followedTime), 150);
+      return () => clearTimeout(timer);
+    }
+  }, [followedTime]);
 
   const download = useCallback(async () => {
     if (!clipUrl) {
@@ -284,16 +344,18 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
               onStopped={onStopped}
               onEnd={onEnd}
             />
+            {scrubPreviewUrl && <ScrubPreview url={scrubPreviewUrl} />}
           </VideoHUD>
         </ZoomableView>
       )}
       {progressInfo && (
         <ProgressBar
-          paused={paused}
-          currentTime={progressInfo.currentTime}
+          paused={paused && !pausedByScrub.current}
+          currentTime={scrubTime ?? progressInfo.currentTime}
           duration={progressInfo.duration}
           marker={eventRange}
           onPausePress={onPaused}
+          onScrub={scrub}
           onSeek={seek}
         />
       )}
@@ -359,6 +421,7 @@ export const CameraEventClip: NavigationFunctionComponent<
           fileName={fileName}
           streamUrl={stream?.url}
           startTime={stream?.startTime ?? event.start_time}
+          cameraName={event.camera}
           eventRange={stream?.eventRange}
         />
       </View>

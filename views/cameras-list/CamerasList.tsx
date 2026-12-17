@@ -6,11 +6,12 @@ import {useRest} from '../../helpers/rest';
 import {
   selectAvailableCameras,
   setAvailableCameras,
+  setAvailableGroups,
   setAvailableLabels,
   setAvailableStreams,
   setAvailableZones,
 } from '../../store/events';
-import {selectCamerasNumColumns, selectServer} from '../../store/settings';
+import {selectServer, setActiveCamerasView} from '../../store/settings';
 import {useAppDispatch, useAppSelector} from '../../store/store';
 import {menuButton, useMenu} from '../menu/menuHelpers';
 import {CameraTile} from './CameraTile';
@@ -20,7 +21,10 @@ import {Background} from '../../components/Background';
 import {useStyles} from '../../helpers/colors';
 import {View} from 'react-native-ui-lib';
 import {Refresh} from '../../components/Refresh';
+import {Segments} from '../../components/Segments';
+import {editButton} from '../../helpers/buttonts';
 import {RecentEvents} from './RecentEvents';
+import {useCamerasViews} from './useCamerasViews';
 import {
   getCameraStreams,
   ILiveStreamsConfig,
@@ -31,8 +35,10 @@ interface IConfigResponse extends ILiveStreamsConfig {
     string,
     ILiveStreamsConfig['cameras'][string] & {
       zones: Record<string, unknown>;
+      ui?: {order?: number};
     }
   >;
+  camera_groups?: Record<string, {cameras: string[]; order: number}>;
   objects: {
     track: string[];
   };
@@ -53,7 +59,8 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
   const [refreshCount, setRefreshCount] = useState(0);
   const server = useAppSelector(selectServer);
   const cameras = useAppSelector(selectAvailableCameras);
-  const numColumns = useAppSelector(selectCamerasNumColumns);
+  const {views, activeView} = useCamerasViews();
+  const {numColumns} = activeView;
   const dispatch = useAppDispatch();
   const intl = useIntl();
   const {get} = useRest();
@@ -65,6 +72,11 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
           text: intl.formatMessage(messages['topBar.title']),
         },
         leftButtons: [menuButton],
+        rightButtons: [
+          editButton(() =>
+            Navigation.showModal({component: {name: 'CamerasViewEditor'}}),
+          ),
+        ],
       },
     });
   }, [componentId, intl]);
@@ -74,7 +86,13 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
     setRefreshCount(count => count + 1);
     get<IConfigResponse>(server, `config`)
       .then(config => {
-        const availableCameras = Object.keys(config.cameras);
+        const order = (camera: string) => config.cameras[camera].ui?.order ?? 0;
+        const availableCameras = Object.keys(config.cameras).sort(
+          (a, b) => order(a) - order(b),
+        );
+        const availableGroups = Object.entries(config.camera_groups ?? {})
+          .sort(([, a], [, b]) => a.order - b.order)
+          .map(([name, group]) => ({name, cameras: group.cameras}));
         const availableLabels = config.objects.track;
         const availableZones = availableCameras.reduce(
           (zones, cameraName) => [
@@ -86,6 +104,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
           [] as string[],
         );
         dispatch(setAvailableCameras(availableCameras));
+        dispatch(setAvailableGroups(availableGroups));
         dispatch(setAvailableLabels(availableLabels));
         dispatch(setAvailableZones(availableZones));
         dispatch(setAvailableStreams(getCameraStreams(config)));
@@ -107,6 +126,18 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
 
   return (
     <Background>
+      {views.length > 1 && (
+        <Segments
+          minWidth={100}
+          segments={views.map(({id, name}) => ({
+            key: id,
+            label: name ?? intl.formatMessage(messages['view.all']),
+            selected: id === activeView.id,
+            color: '#3b78b5',
+            onPress: () => dispatch(setActiveCamerasView(id)),
+          }))}
+        />
+      )}
       <RecentEvents refreshKey={refreshCount} />
       {!loading && cameras.length === 0 && (
         <View>
@@ -117,11 +148,15 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
         </View>
       )}
       <FlatList
-        data={cameras}
+        data={activeView.visible}
         renderItem={({item}) => (
-          <CameraTile cameraName={item} componentId={componentId} />
+          <CameraTile
+            cameraName={item}
+            componentId={componentId}
+            numColumns={numColumns}
+          />
         )}
-        key={numColumns}
+        key={`${activeView.id} ${numColumns}`}
         keyExtractor={cameraName => cameraName}
         numColumns={numColumns}
         refreshControl={<Refresh refreshing={loading} onRefresh={refresh} />}

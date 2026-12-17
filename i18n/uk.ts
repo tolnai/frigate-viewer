@@ -4,11 +4,14 @@ export default {
   'api.error.unauthorized':
     'Неправильні облікові дані при спробі доступу до {url}.',
   'author.topBar.title': 'Автор',
-  'author.info.authorLabel': 'Автор',
+  'author.info.authorLabel': 'Автор оригіналу',
+  'author.info.maintainerLabel': 'Супровід',
+  'author.info.contributorsLabel': 'Містить код від',
+  'author.info.originalLabel': 'На основі Viewer for Frigate',
+  'author.info.supportOriginalLabel':
+    'Якщо вам подобається цей застосунок, підтримайте також автора оригіналу.',
   'author.info.opensourceLabel': 'Цей проект є відкритим вихідним кодом.',
   'author.info.githubLabel': 'Дивись на github',
-  'author.buyMeCoffee.nonProfitLabel':
-    'Проект був створений для навчальних цілей, і я не маю наміру отримувати прибуток від надання ліцензій.',
   'author.buyMeCoffee.doYouLikeLabel': 'Вам подобається цей додаток',
   'author.buyMeCoffee.sayThankYouLabel': 'і хочете сказати «спасибі»?',
   'author.buyMeCoffee.buttonText': 'Купи мені каву',
@@ -31,6 +34,16 @@ export default {
     'Ваш головний екран не підтримує додавання ярликів.',
   'cameraPreview.error.rtsp':
     'Потік RTSP недоступний. Натомість показуються оновлювані зображення.',
+  'camerasList.view.all': 'Усі камери',
+  'camerasList.view.name': 'Назва',
+  'camerasList.view.newName': 'Мої камери',
+  'camerasList.view.new': 'Новий вигляд',
+  'camerasList.view.delete': 'Видалити вигляд',
+  'camerasList.view.columns': 'Кількість стовпців',
+  'camerasList.view.hint':
+    'Утримуйте й перетягніть камеру, щоб змінити порядок. Торкніться ока, щоб приховати або показати її.',
+  'camerasList.view.show': 'Показати',
+  'camerasList.view.hide': 'Приховати',
   'camerasList.topBar.title': 'Список камер',
   'camerasList.noCameras': 'Без камер',
   'cameraEvents.topBar.general.title': 'Події',

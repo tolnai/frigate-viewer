@@ -7,6 +7,7 @@ import {CameraEventClip} from './views/camera-event-clip/CameraEventClip';
 import {CameraPreview} from './views/camera-preview/CameraPreview';
 import {CameraEvents} from './views/camera-events/CameraEvents';
 import {CamerasList} from './views/cameras-list/CamerasList';
+import {CamerasViewEditor} from './views/cameras-list/CamerasViewEditor';
 import {EventsFilters} from './views/events-filters/EventsFilters';
 import {Menu} from './views/menu/Menu';
 import {Settings} from './views/settings/Settings';
@@ -35,6 +36,7 @@ const registerComponent = (name, component, decorators = []) => {
 const viewDecorators = [gestureHandlerRootHOC, withTranslations, withRedux];
 
 registerComponent('CamerasList', CamerasList, viewDecorators);
+registerComponent('CamerasViewEditor', CamerasViewEditor, viewDecorators);
 registerComponent('CameraEvents', CameraEvents, viewDecorators);
 registerComponent('CameraEventClip', CameraEventClip, viewDecorators);
 registerComponent('CameraPreview', CameraPreview, viewDecorators);

@@ -16,11 +16,14 @@ import {messages} from './messages';
 
 interface CameraPreviewProps {
   cameraName: string;
+  // Start of the recording to play. Live view when undefined.
+  initialStart?: number;
 }
 
 export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   componentId,
   cameraName: initialCameraName,
+  initialStart,
 }) => {
   const styles = useStyles(({theme}) => ({
     wrapper: {
@@ -36,9 +39,9 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   const server = useAppSelector(selectServer);
   const cameras = useAppSelector(selectAvailableCameras);
   const [cameraName, setCameraName] = useState(initialCameraName);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(initialStart !== undefined);
   // Start of the played recording. Live view when undefined.
-  const [start, setStart] = useState<number>();
+  const [start, setStart] = useState(initialStart);
 
   const recordingUrl = useMemo(
     () =>
@@ -64,12 +67,26 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
 
   const showEvents = async () => {
     await Navigation.dismissModal(componentId);
-    Navigation.push('MainMenu', {
+    const eventsId = await Navigation.push('MainMenu', {
       component: {
         name: 'CameraEvents',
         passProps: {cameraNames: [cameraName]},
       },
     });
+    // Back from the events returns to this preview.
+    const subscription = Navigation.events().registerScreenPoppedListener(
+      popped => {
+        if (popped.componentId === eventsId) {
+          subscription.remove();
+          Navigation.showModal({
+            component: {
+              name: 'CameraPreview',
+              passProps: {cameraName, initialStart: start},
+            },
+          });
+        }
+      },
+    );
   };
 
   return (
@@ -104,6 +121,7 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
             key={recordingUrl}
             streamUrl={recordingUrl}
             startTime={start!}
+            cameraName={cameraName}
           />
         ) : (
           <LiveView key={cameraName} cameraName={cameraName} />

@@ -35,6 +35,7 @@ jest.mock('../../components/ZoomableView', () => ({
   ZoomableView: ({children}) => children,
 }));
 jest.mock('./VideoHUD', () => ({VideoHUD: ({children}) => children}));
+jest.mock('./ScrubPreview', () => ({ScrubPreview: 'ScrubPreview'}));
 jest.mock('./ProgressBar', () => ({ProgressBar: 'ProgressBar'}));
 jest.mock('@lunarr/vlc-player', () => {
   const ReactMock = require('react');

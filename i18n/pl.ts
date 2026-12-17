@@ -4,11 +4,14 @@ export default {
   'api.error.unauthorized':
     'Nieprawidłowe dane logowania podczas próby dotarcia do {url}.',
   'author.topBar.title': 'Autor',
-  'author.info.authorLabel': 'Autor',
+  'author.info.authorLabel': 'Autor oryginału',
+  'author.info.maintainerLabel': 'Opiekun',
+  'author.info.contributorsLabel': 'Zawiera kod autorstwa',
+  'author.info.originalLabel': 'Na podstawie Viewer for Frigate',
+  'author.info.supportOriginalLabel':
+    'Jeśli podoba Ci się ta aplikacja, rozważ też wsparcie autora oryginału.',
   'author.info.opensourceLabel': 'To jest projekt otwarto-źródłowy.',
   'author.info.githubLabel': 'Zobacz na githubie',
-  'author.buyMeCoffee.nonProfitLabel':
-    'Ten projekt został stworzony w celu nauki i nie zamierzam czerpać korzyści ze sprzedaży licencji.',
   'author.buyMeCoffee.doYouLikeLabel': 'Lubisz tę aplikację',
   'author.buyMeCoffee.sayThankYouLabel': 'i chcesz podziękować?',
   'author.buyMeCoffee.buttonText': 'Kup mi kawę',
@@ -31,6 +34,16 @@ export default {
     'Twój ekran główny nie obsługuje dodawania skrótów.',
   'cameraPreview.error.rtsp':
     'Strumień RTSP jest niedostępny. Zamiast niego wyświetlane są odświeżane obrazy.',
+  'camerasList.view.all': 'Wszystkie kamery',
+  'camerasList.view.name': 'Nazwa',
+  'camerasList.view.newName': 'Moje kamery',
+  'camerasList.view.new': 'Nowy widok',
+  'camerasList.view.delete': 'Usuń widok',
+  'camerasList.view.columns': 'Liczba kolumn',
+  'camerasList.view.hint':
+    'Przytrzymaj i przeciągnij kamerę, aby zmienić kolejność. Dotknij oka, aby ją ukryć lub pokazać.',
+  'camerasList.view.show': 'Pokaż',
+  'camerasList.view.hide': 'Ukryj',
   'camerasList.topBar.title': 'Lista kamer',
   'camerasList.noCameras': 'Brak kamer',
   'cameraEvents.topBar.general.title': 'Zdarzenia',

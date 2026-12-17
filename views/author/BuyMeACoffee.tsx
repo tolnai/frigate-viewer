@@ -11,23 +11,17 @@ interface IButMeACoffeeProps extends ViewProps {
 export const BuyMeACoffee: FC<IButMeACoffeeProps> = ({
   onPress,
   style,
+  children,
   ...viewProps
 }) => {
   const intl = useIntl();
 
   const styles = useStyles(({theme}) => ({
     wrapper: {
-      margin: 20,
-      paddingTop: 20,
-      borderColor: theme.border,
-      borderTopWidth: 1,
+      marginHorizontal: 20,
+      marginTop: 10,
       flexDirection: 'column',
       alignItems: 'center',
-    },
-    nonProfitText: {
-      marginBottom: 10,
-      color: theme.text,
-      textAlign: 'center',
     },
     text: {
       fontWeight: '500',
@@ -53,15 +47,7 @@ export const BuyMeACoffee: FC<IButMeACoffeeProps> = ({
 
   return (
     <View {...viewProps} style={[style, styles.wrapper]}>
-      <Text style={styles.nonProfitText}>
-        {intl.formatMessage(messages['buyMeCoffee.nonProfitLabel'])}
-      </Text>
-      <Text style={styles.text}>
-        {intl.formatMessage(messages['buyMeCoffee.doYouLikeLabel'])}
-      </Text>
-      <Text style={styles.text}>
-        {intl.formatMessage(messages['buyMeCoffee.sayThankYouLabel'])}
-      </Text>
+      <Text style={styles.text}>{children}</Text>
       <View style={styles.buttonInline}>
         <Pressable style={styles.button} onPress={onPress}>
           <Text style={styles.buttonText}>☕</Text>

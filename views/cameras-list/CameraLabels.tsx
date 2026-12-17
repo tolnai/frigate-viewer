@@ -2,10 +2,7 @@ import React, {FC, useCallback, useMemo} from 'react';
 import {Pressable, StyleSheet, Text} from 'react-native';
 import {Colors} from 'react-native-ui-lib';
 import {selectAvailableLabels} from '../../store/events';
-import {
-  selectCamerasNumColumns,
-  selectCamerasPreviewHeight,
-} from '../../store/settings';
+import {selectCamerasPreviewHeight} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
 import {FlatList} from 'react-native-gesture-handler';
 
@@ -52,16 +49,17 @@ const labelEmoji: Record<string, string> = {
 
 interface ICameraLabelsProps {
   height?: number;
+  numColumns: number;
   onLabelPress: (label: string) => void;
 }
 
 export const CameraLabels: FC<ICameraLabelsProps> = ({
   height,
+  numColumns,
   onLabelPress,
 }) => {
   const labels = useAppSelector(selectAvailableLabels);
   const previewHeight = useAppSelector(selectCamerasPreviewHeight);
-  const numColumns = useAppSelector(selectCamerasNumColumns);
 
   const styles = useMemo(() => stylesFn(numColumns), [numColumns]);
 

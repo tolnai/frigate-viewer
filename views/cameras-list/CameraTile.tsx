@@ -8,7 +8,6 @@ import {useAppDispatch, useAppSelector} from '../../store/store';
 import {
   selectCamerasactionWhenPressed,
   selectCamerasLiveView,
-  selectCamerasNumColumns,
   selectCamerasPreviewHeight,
   selectCamerasRefreshFrequency,
   selectCamerasShowBoundingBoxes,
@@ -46,9 +45,14 @@ const stylesFn = (numColumns: number) =>
 type CameraTileProps = PropsWithChildren<{
   componentId: string;
   cameraName: string;
+  numColumns: number;
 }>;
 
-export const CameraTile: FC<CameraTileProps> = ({cameraName, componentId}) => {
+export const CameraTile: FC<CameraTileProps> = ({
+  cameraName,
+  componentId,
+  numColumns,
+}) => {
   const [lastImageSrc, setLastImageSrc] = useState<string | undefined>(
     undefined,
   );
@@ -60,7 +64,6 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, componentId}) => {
   const previewHeight = useAppSelector(selectCamerasPreviewHeight);
   const [cameraHeight, setCameraHeight] = useState<number>();
   const liveView = useAppSelector(selectCamerasLiveView);
-  const numColumns = useAppSelector(selectCamerasNumColumns);
   const actionWhenPressed = useAppSelector(selectCamerasactionWhenPressed);
   const lockLandscapePlaybackOrientation = useAppSelector(
     selectEventsLockLandscapePlaybackOrientation,
@@ -195,6 +198,7 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, componentId}) => {
         <LastEvent
           height={cameraHeight}
           event={lastEvent}
+          numColumns={numColumns}
           onPress={showCameraEvents}
         />
         <ImagePreview
@@ -205,6 +209,7 @@ export const CameraTile: FC<CameraTileProps> = ({cameraName, componentId}) => {
         />
         <CameraLabels
           height={cameraHeight}
+          numColumns={numColumns}
           onLabelPress={showCameraEventsWithLabel}
         />
       </Carousel>

@@ -11,3 +11,14 @@ export const refreshButton: (onPress?: () => void) => OptionsTopBarButton = onPr
     },
   },
 });
+
+export const editButton: (onPress: () => void) => OptionsTopBarButton = onPress => ({
+  id: 'edit',
+  component: {
+    name: 'TopBarButton',
+    passProps: {
+      icon: 'edit',
+      onPress,
+    },
+  },
+});

@@ -1,21 +1,11 @@
 import {IconOutline} from '@ant-design/icons-react-native';
-import React, {FC, useCallback, useMemo} from 'react';
-import {DimensionValue, Text, View} from 'react-native';
-import {formatVideoTime} from '../../helpers/locale';
-import {
-  Gesture,
-  GestureDetector,
-  TouchableHighlight,
-} from 'react-native-gesture-handler';
-import Animated, {
-  clamp,
-  measure,
-  runOnJS,
-  useAnimatedRef,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import React, {FC, useState} from 'react';
+import {DimensionValue, Text, TouchableOpacity, View} from 'react-native';
+import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import {useTheme, useStyles} from '../../helpers/colors';
+import {formatVideoTime} from '../../helpers/locale';
+
+const BALL_SIZE = 18;
 
 interface IProgressBarProps {
   paused: boolean;
@@ -23,6 +13,8 @@ interface IProgressBarProps {
   duration: number;
   marker?: {start: number; end: number};
   onPausePress?: (paused: boolean) => void;
+  // Position while dragging, undefined when the dragging ends.
+  onScrub?: (pos?: number) => void;
   onSeek?: (pos: number) => void;
 }
 
@@ -32,6 +24,7 @@ export const ProgressBar: FC<IProgressBarProps> = ({
   duration,
   marker,
   onPausePress,
+  onScrub,
   onSeek,
 }) => {
   const styles = useStyles(({theme}) => ({
@@ -40,168 +33,125 @@ export const ProgressBar: FC<IProgressBarProps> = ({
       left: 0,
       bottom: 0,
       width: '100%',
-      padding: 1,
+      height: 52,
+      paddingRight: 12,
       backgroundColor: theme.overlay,
       flexDirection: 'row',
       alignItems: 'center',
     },
-    playerBarText: {
-      fontSize: 10,
+    button: {
+      width: 56,
+      height: 52,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    text: {
+      minWidth: 40,
+      fontSize: 13,
       fontWeight: '600',
       color: theme.text,
+      textAlign: 'center',
     },
-    playerProgressBar: {
+    touchArea: {
       flex: 1,
-      marginHorizontal: 8,
+      height: 52,
+      marginHorizontal: 12,
+      justifyContent: 'center',
     },
-    playerProgressBarTrack: {
-      height: 3,
-      borderColor: theme.text,
-      borderBottomWidth: 1,
+    track: {
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: theme.border,
     },
-    playerProgressBarProgress: {
-      backgroundColor: theme.text,
+    progress: {
       height: '100%',
-    },
-    playerEventMarker: {
-      position: 'absolute',
-      top: 0,
-      height: '100%',
+      borderRadius: 3,
       backgroundColor: theme.text,
-      opacity: 0.4,
     },
-    playerProgressBarBall: {
+    eventMarker: {
       position: 'absolute',
-      top: -2,
-      left: -4,
-      width: 7,
-      height: 7,
+      top: -4,
+      height: 14,
+      minWidth: 4,
+      borderRadius: 2,
+      backgroundColor: '#b7791f',
+    },
+    ball: {
+      position: 'absolute',
+      top: (52 - BALL_SIZE) / 2,
+      marginLeft: -BALL_SIZE / 2,
+      width: BALL_SIZE,
+      height: BALL_SIZE,
+      borderRadius: BALL_SIZE / 2,
       backgroundColor: theme.text,
     },
   }));
   const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const [dragged, setDragged] = useState<number>();
 
-  const ballPos = useSharedValue<number | undefined>(undefined);
-  const trackRef = useAnimatedRef();
+  const position = dragged ?? currentTime;
+  const percentage = (time: number) =>
+    `${
+      duration > 0 ? Math.max(0, Math.min(100, (time / duration) * 100)) : 0
+    }%` as DimensionValue;
 
-  const animatedBall = useAnimatedStyle(() => ({
-    display: ballPos.value !== undefined ? 'flex' : 'none',
-    transform: [{translateX: ballPos.value || 0}],
-  }));
+  const timeAt = (x: number) =>
+    width > 0 ? Math.max(0, Math.min(1, x / width)) * duration : 0;
 
-  const currentTimeStr = useMemo(
-    () => formatVideoTime(currentTime),
-    [currentTime],
-  );
+  const drag = (x: number) => {
+    const time = timeAt(x);
+    setDragged(time);
+    onScrub?.(time);
+  };
 
-  const durationStr = useMemo(() => formatVideoTime(duration), [duration]);
-
-  const percentage = useMemo(
-    () => `${(currentTime / duration) * 100}%`,
-    [currentTime, duration],
-  );
-
-  const markerStyle = useMemo(
-    () =>
-      marker && duration > 0
-        ? {
-            left: `${(marker.start / duration) * 100}%` as DimensionValue,
-            width: `${
-              ((marker.end - marker.start) / duration) * 100
-            }%` as DimensionValue,
-          }
-        : undefined,
-    [marker, duration],
-  );
-
-  const play = useCallback(() => {
-    if (onPausePress) {
-      onPausePress(false);
-    }
-  }, [onPausePress]);
-
-  const pause = useCallback(() => {
-    if (onPausePress) {
-      onPausePress(true);
-    }
-  }, [onPausePress]);
-
-  const togglePause = useCallback(() => {
-    if (onPausePress) {
-      onPausePress(!paused);
-    }
-  }, [onPausePress]);
-
-  const seek = useCallback((seekPos: number) => {
-    if (onSeek) {
-      const seekTime = seekPos * duration;
-      onSeek(seekTime);
-    }
-  }, []);
-
-  const tapGesture = Gesture.Manual()
-    .hitSlop({top: 26, bottom: 6})
-    .onTouchesDown((event, manager) => {
-      manager.activate();
-      const trackMeasurements = measure(trackRef);
-      if (trackMeasurements) {
-        ballPos.value = clamp(
-          event.allTouches[0].x,
-          0,
-          trackMeasurements.width,
-        );
-        runOnJS(pause)();
-        runOnJS(seek)(ballPos.value / trackMeasurements.width);
+  const gesture = Gesture.Pan()
+    .runOnJS(true)
+    .minDistance(0)
+    .onBegin(({x}) => drag(x))
+    .onUpdate(({x}) => drag(x))
+    .onFinalize(({x}, success) => {
+      setDragged(undefined);
+      if (success) {
+        onSeek?.(timeAt(x));
       }
-    })
-    .onTouchesMove(event => {
-      const trackMeasurements = measure(trackRef);
-      if (trackMeasurements && ballPos.value !== undefined) {
-        ballPos.value = clamp(
-          event.allTouches[0].x,
-          0,
-          trackMeasurements.width,
-        );
-        runOnJS(seek)(ballPos.value / trackMeasurements.width);
-      }
-    })
-    .onTouchesUp((event, manager) => {
-      if (event.numberOfTouches === 0) {
-        manager.end();
-        runOnJS(play)();
-        ballPos.value = undefined;
-      }
+      onScrub?.(undefined);
     });
 
   return (
-    <View style={[styles.playerBar]}>
-      <TouchableHighlight onPress={togglePause}>
-        {paused ? (
-          <IconOutline name="pause" color={theme.text} />
-        ) : (
-          <IconOutline name="caret-right" color={theme.text} />
-        )}
-      </TouchableHighlight>
-      <Text style={[styles.playerBarText]}>{currentTimeStr}</Text>
-      <GestureDetector gesture={tapGesture}>
-        <View style={[styles.playerProgressBar]}>
-          <Animated.View style={styles.playerProgressBarTrack} ref={trackRef}>
-            {markerStyle && (
-              <View style={[styles.playerEventMarker, markerStyle]} />
+    <View style={styles.playerBar}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => onPausePress?.(!paused)}>
+        <IconOutline
+          name={paused ? 'caret-right' : 'pause'}
+          color={theme.text}
+          size={32}
+        />
+      </TouchableOpacity>
+      <Text style={styles.text}>{formatVideoTime(position)}</Text>
+      <GestureDetector gesture={gesture}>
+        <View
+          style={styles.touchArea}
+          onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+          <View style={styles.track}>
+            {marker && duration > 0 && (
+              <View
+                style={[
+                  styles.eventMarker,
+                  {
+                    left: percentage(marker.start),
+                    width: percentage(marker.end - marker.start),
+                  },
+                ]}
+              />
             )}
-            <View
-              style={[
-                styles.playerProgressBarProgress,
-                {width: percentage as DimensionValue},
-              ]}
-            />
-            <Animated.View
-              style={[styles.playerProgressBarBall, animatedBall]}
-            />
-          </Animated.View>
+            <View style={[styles.progress, {width: percentage(position)}]} />
+          </View>
+          <View style={[styles.ball, {left: percentage(position)}]} />
         </View>
       </GestureDetector>
-      <Text style={[styles.playerBarText]}>{durationStr}</Text>
+      <Text style={styles.text}>{formatVideoTime(duration)}</Text>
     </View>
   );
 };

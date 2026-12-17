@@ -4,11 +4,14 @@ export default {
   'api.error.unauthorized':
     'Falsche Anmeldedaten beim Versuch, {url} zu erreichen.',
   'author.topBar.title': 'Autor',
-  'author.info.authorLabel': 'Autor',
+  'author.info.authorLabel': 'Ursprünglicher Autor',
+  'author.info.maintainerLabel': 'Betreuer',
+  'author.info.contributorsLabel': 'Enthält Code von',
+  'author.info.originalLabel': 'Basiert auf Viewer for Frigate',
+  'author.info.supportOriginalLabel':
+    'Wenn dir diese App gefällt, unterstütze bitte auch den ursprünglichen Autor.',
   'author.info.opensourceLabel': 'Diese App ist ein Open Source Projekt',
   'author.info.githubLabel': 'Auf GitHub sehen',
-  'author.buyMeCoffee.nonProfitLabel':
-    'Das Projekt wurde zu Lernzwecken erstellt und ich habe nicht die Absicht, von der Erteilung von Lizenzen zu profitieren.',
   'author.buyMeCoffee.doYouLikeLabel': 'Mögen Sie diese Anwendung',
   'author.buyMeCoffee.sayThankYouLabel': 'und wollen "Danke" sagen?',
   'author.buyMeCoffee.buttonText': 'Kauf mir einen Kaffee',
@@ -31,6 +34,16 @@ export default {
     'Ihr Startbildschirm unterstützt das Hinzufügen von Verknüpfungen nicht.',
   'cameraPreview.error.rtsp':
     'Der RTSP-Stream ist nicht verfügbar. Stattdessen werden aktualisierte Bilder angezeigt.',
+  'camerasList.view.all': 'Alle Kameras',
+  'camerasList.view.name': 'Name',
+  'camerasList.view.newName': 'Meine Kameras',
+  'camerasList.view.new': 'Neue Ansicht',
+  'camerasList.view.delete': 'Ansicht löschen',
+  'camerasList.view.columns': 'Anzahl der Spalten',
+  'camerasList.view.hint':
+    'Kamera gedrückt halten und ziehen, um die Reihenfolge zu ändern. Auf das Auge tippen, um sie aus- oder einzublenden.',
+  'camerasList.view.show': 'Einblenden',
+  'camerasList.view.hide': 'Ausblenden',
   'camerasList.topBar.title': 'Liste der Kameras',
   'camerasList.noCameras': 'Keine Kameras',
   'cameraEvents.topBar.general.title': 'Ereignisse',

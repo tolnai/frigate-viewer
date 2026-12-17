@@ -5,10 +5,7 @@ import {EventSnapshot} from '../camera-events/EventSnapshot';
 import {EventLabels} from '../camera-events/EventLabels';
 import {EventTitle} from '../camera-events/EventTitle';
 import {useAppSelector} from '../../store/store';
-import {
-  selectCamerasNumColumns,
-  selectCamerasPreviewHeight,
-} from '../../store/settings';
+import {selectCamerasPreviewHeight} from '../../store/settings';
 
 const styles = StyleSheet.create({
   eventMetadata: {
@@ -27,12 +24,17 @@ const styles = StyleSheet.create({
 interface ILastEventProps {
   height?: number;
   event?: ICameraEvent;
+  numColumns: number;
   onPress?: () => void;
 }
 
-export const LastEvent: FC<ILastEventProps> = ({height, event, onPress}) => {
+export const LastEvent: FC<ILastEventProps> = ({
+  height,
+  event,
+  numColumns,
+  onPress,
+}) => {
   const previewHeight = useAppSelector(selectCamerasPreviewHeight);
-  const numColumns = useAppSelector(selectCamerasNumColumns);
 
   const onEventPress = useCallback(() => {
     if (onPress) {

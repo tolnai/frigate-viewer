@@ -74,6 +74,15 @@ export interface Server {
   rtsp?: RtspSettings;
 }
 
+/** Customization of a view of the camera list. See camerasViews.ts. */
+export interface ICamerasView {
+  id: string;
+  name?: string;
+  order?: string[];
+  hidden?: string[];
+  numColumns?: number;
+}
+
 export interface ISettings {
   servers: Server[];
   locale: {
@@ -90,6 +99,8 @@ export interface ISettings {
     numColumns: number;
     previewHeight: number;
     actionWhenPressed: 'events' | 'preview';
+    views: ICamerasView[];
+    activeView: string;
   };
   events: {
     numColumns: number;
@@ -132,6 +143,8 @@ export const initialSettings: ISettings = {
     numColumns: 1,
     previewHeight: 222,
     actionWhenPressed: 'events',
+    views: [],
+    activeView: 'all',
   },
   events: {
     numColumns: 1,
@@ -204,6 +217,23 @@ export const settingsStore = createSlice({
     setCameraPreviewHeight: (state, action: PayloadAction<number>) => {
       state.v1.cameras.previewHeight = action.payload;
     },
+    // Creates the view or updates the given properties.
+    saveCamerasView: (state, action: PayloadAction<ICamerasView>) => {
+      const {views} = state.v1.cameras;
+      const index = views.findIndex(({id}) => id === action.payload.id);
+      if (index === -1) {
+        views.push(action.payload);
+      } else {
+        views[index] = {...views[index], ...action.payload};
+      }
+    },
+    removeCamerasView: (state, action: PayloadAction<string>) => {
+      const {cameras} = state.v1;
+      cameras.views = cameras.views.filter(({id}) => id !== action.payload);
+    },
+    setActiveCamerasView: (state, action: PayloadAction<string>) => {
+      state.v1.cameras.activeView = action.payload;
+    },
     setCameraStream: (
       state,
       action: PayloadAction<{camera: string; stream: string}>,
@@ -225,7 +255,10 @@ export const settingsStore = createSlice({
  **/
 
 export const {
+  removeCamerasView,
+  saveCamerasView,
   saveSettings,
+  setActiveCamerasView,
   setCameraPreviewHeight,
   setCameraStream,
   setEventSnapshotHeight,
@@ -292,6 +325,12 @@ export const selectCamerasPreviewHeight = (state: RootState) =>
 
 export const selectCamerasactionWhenPressed = (state: RootState) =>
   selectCameras(state).actionWhenPressed;
+
+export const selectCamerasViews = (state: RootState) =>
+  selectCameras(state).views;
+
+export const selectActiveCamerasView = (state: RootState) =>
+  selectCameras(state).activeView;
 
 /* events */
 

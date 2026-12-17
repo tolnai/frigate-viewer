@@ -2,10 +2,13 @@ import {makeMessages} from '../../helpers/locale';
 
 export const messages = makeMessages('author', {
   'topBar.title': 'Author',
-  'info.authorLabel': 'Author',
+  'info.authorLabel': 'Original author',
+  'info.maintainerLabel': 'Maintainer',
+  'info.contributorsLabel': 'Includes code by',
+  'info.originalLabel': 'Based on Viewer for Frigate',
+  'info.supportOriginalLabel': 'If you like this app, please consider supporting the original author, too.',
   'info.opensourceLabel': 'This is open source project.',
   'info.githubLabel': 'See on github',
-  'buyMeCoffee.nonProfitLabel': 'The project was created for learning purposes and I don\'t intend to profit from granting licences.',
   'buyMeCoffee.doYouLikeLabel': 'Do you like this application',
   'buyMeCoffee.sayThankYouLabel': 'and want to say "thank you"?',
   'buyMeCoffee.buttonText': 'Buy me a coffee',

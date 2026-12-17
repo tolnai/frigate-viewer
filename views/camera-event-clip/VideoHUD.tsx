@@ -157,8 +157,12 @@ export const VideoHUD: FC<IVideoHUDProps> = ({
 
   const formattedSeekTime = useMemo(
     () =>
-      seekTime !== undefined && duration !== undefined && currentTime !== undefined
-        ? `${seekTime > currentTime ? '+' : ''}${formatVideoTime(seekTime - currentTime)}`
+      seekTime !== undefined &&
+      duration !== undefined &&
+      currentTime !== undefined
+        ? `${seekTime > currentTime ? '+' : ''}${formatVideoTime(
+            seekTime - currentTime,
+          )}`
         : undefined,
     [seekTime, duration, currentTime],
   );

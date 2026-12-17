@@ -4,11 +4,14 @@ export default {
   'api.error.unauthorized':
     'Credenziali errate quando si è tentato di raggiungere {url}.',
   'author.topBar.title': 'Autore',
-  'author.info.authorLabel': 'Autore',
+  'author.info.authorLabel': 'Autore originale',
+  'author.info.maintainerLabel': 'Manutentore',
+  'author.info.contributorsLabel': 'Include codice di',
+  'author.info.originalLabel': 'Basata su Viewer for Frigate',
+  'author.info.supportOriginalLabel':
+    'Se ti piace questa app, valuta di sostenere anche l’autore originale.',
   'author.info.opensourceLabel': 'Questo progetto è open source.',
   'author.info.githubLabel': 'Vedi su Github',
-  'author.buyMeCoffee.nonProfitLabel':
-    'Il progetto è stato creato per scopi di apprendimento e non intendo trarre profitto dalla concessione di licenze.',
   'author.buyMeCoffee.doYouLikeLabel': 'Ti piace questa applicazione',
   'author.buyMeCoffee.sayThankYouLabel': 'e vuoi dire "grazie"?',
   'author.buyMeCoffee.buttonText': 'Comprami un caffè',
@@ -31,6 +34,16 @@ export default {
     'La schermata Home non supporta l’aggiunta di scorciatoie.',
   'cameraPreview.error.rtsp':
     'Lo stream RTSP non è disponibile. Vengono mostrate immagini aggiornate.',
+  'camerasList.view.all': 'Tutte le telecamere',
+  'camerasList.view.name': 'Nome',
+  'camerasList.view.newName': 'Le mie telecamere',
+  'camerasList.view.new': 'Nuova vista',
+  'camerasList.view.delete': 'Elimina vista',
+  'camerasList.view.columns': 'Numero di colonne',
+  'camerasList.view.hint':
+    'Tieni premuta una telecamera e trascinala per cambiare l’ordine. Tocca l’occhio per nasconderla o mostrarla.',
+  'camerasList.view.show': 'Mostra',
+  'camerasList.view.hide': 'Nascondi',
   'camerasList.topBar.title': 'Elenco delle telecamere',
   'camerasList.noCameras': 'Niente telecamere',
   'cameraEvents.topBar.general.title': 'Eventi',
