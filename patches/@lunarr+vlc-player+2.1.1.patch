@@ -1,5 +1,5 @@
 diff --git a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
-index 63c19ea..4446379 100644
+index 63c19ea..782bb48 100644
 --- a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
 +++ b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
 @@ -59,6 +59,9 @@ class VLCPlayerView(context: ThemedReactContext) :
@@ -103,3 +103,12 @@ index 63c19ea..4446379 100644
      }
  
      // ---- AudioManager.OnAudioFocusChangeListener ----
+@@ -979,4 +1009,8 @@ private class VLCPlayerEvent(
+     override fun getEventName(): String = eventType
+ 
+     override fun getEventData(): WritableMap = data
++
++    // React Native may replace a waiting event with the next one of the same name.
++    // Only the progress can be replaced, a lost state change never comes again.
++    override fun canCoalesce(): Boolean = eventType == "onProgress"
+ }
