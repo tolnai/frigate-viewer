@@ -78,7 +78,7 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
             KeyManager km = new KeyChainKeyManager(ctx);
 
             return new OkHttpClient.Builder()
-                    .connectTimeout(0, TimeUnit.MILLISECONDS)
+                    .connectTimeout(8, TimeUnit.SECONDS)
                     .readTimeout(0, TimeUnit.MILLISECONDS)
                     .writeTimeout(0, TimeUnit.MILLISECONDS)
                     .connectionPool(CONNECTION_POOL)

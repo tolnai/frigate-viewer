@@ -21,6 +21,7 @@ import {
   State as SettingsState,
 } from './settings';
 import {eventsStore} from './events';
+import {networkStore} from './network';
 
 const settingsReducer = persistReducer<SettingsState>(
   {
@@ -40,6 +41,7 @@ export const store = configureStore({
   reducer: {
     settings: settingsReducer,
     events: eventsStore.reducer,
+    network: networkStore.reducer,
   },
   middleware: getDefaultMiddleware =>
     getDefaultMiddleware({

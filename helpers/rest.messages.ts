@@ -7,6 +7,8 @@ export const messages = makeMessages('api', {
   'error.unauthorized': 'Wrong credentials when tried to reach {url}',
   'error.invalidResponse':
     'The server returned an invalid response. Please try refreshing.',
+  'error.connection':
+    "Can't connect to {url}. Check the protocol, the host and the port.",
   'error.http': 'The server returned an error (HTTP {status}).',
 });
 

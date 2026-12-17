@@ -7,18 +7,14 @@ import {
   selectAvailableZones,
   selectFiltersCameras,
   selectFiltersLabels,
-  selectFiltersRetained,
   selectFiltersZones,
   setFiltersCameras,
   setFiltersLabels,
-  setFiltersRetained,
   setFiltersZones,
 } from '../../store/events';
 import {useAppSelector} from '../../store/store';
-import {Filters, IFilter, SectionHeader} from './Filters';
+import {Filters, IFilter} from './Filters';
 import {messages} from './messages';
-import {Section} from '../../components/forms/Section';
-import {FilterSwitch} from './FilterSwitch';
 import {useStyles} from '../../helpers/colors';
 
 interface IEventsFiltersProps {
@@ -40,7 +36,6 @@ export const EventsFilters: FC<IEventsFiltersProps> = ({viewedCameraNames}) => {
   const filtersLabels = useAppSelector(selectFiltersLabels);
   const availableZones = useAppSelector(selectAvailableZones);
   const filtersZones = useAppSelector(selectFiltersZones);
-  const filtersRetained = useAppSelector(selectFiltersRetained);
   const intl = useIntl();
 
   const cameras: IFilter[] = useMemo(
@@ -91,18 +86,6 @@ export const EventsFilters: FC<IEventsFiltersProps> = ({viewedCameraNames}) => {
         items={zones}
         actionOnFilter={setFiltersZones}
       />
-      <Section
-        header={
-          <SectionHeader
-            label={intl.formatMessage(messages['miscellaneous.title'])}
-          />
-        }>
-        <FilterSwitch
-          label={intl.formatMessage(messages['miscellaneous.retained.label'])}
-          value={filtersRetained}
-          actionOnChange={setFiltersRetained}
-        />
-      </Section>
     </ScrollView>
   );
 };

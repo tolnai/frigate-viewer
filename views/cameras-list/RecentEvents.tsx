@@ -8,13 +8,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {Navigation} from 'react-native-navigation';
 import {
   authorizationHeader,
   buildServerApiUrl,
   useRest,
 } from '../../helpers/rest';
 import {useStyles} from '../../helpers/colors';
+import {openModal} from '../../helpers/navigation';
 import {selectServer} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
 import {ICameraEvent} from '../camera-events/CameraEvent';
@@ -121,9 +121,7 @@ export const RecentEvents: FC<IRecentEventsProps> = ({refreshKey}) => {
       );
       return;
     }
-    Navigation.showModal({
-      component: {name: 'CameraEventClip', passProps: {event}},
-    });
+    openModal('CameraEventClip', {event});
   };
 
   return (

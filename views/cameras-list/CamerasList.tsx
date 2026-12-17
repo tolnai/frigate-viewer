@@ -23,6 +23,7 @@ import {View} from 'react-native-ui-lib';
 import {Refresh} from '../../components/Refresh';
 import {Segments} from '../../components/Segments';
 import {editButton} from '../../helpers/buttonts';
+import {openModal} from '../../helpers/navigation';
 import {RecentEvents} from './RecentEvents';
 import {useCamerasViews} from './useCamerasViews';
 import {
@@ -72,11 +73,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
           text: intl.formatMessage(messages['topBar.title']),
         },
         leftButtons: [menuButton],
-        rightButtons: [
-          editButton(() =>
-            Navigation.showModal({component: {name: 'CamerasViewEditor'}}),
-          ),
-        ],
+        rightButtons: [editButton(() => openModal('CamerasViewEditor'))],
       },
     });
   }, [componentId, intl]);
@@ -150,11 +147,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
       <FlatList
         data={activeView.visible}
         renderItem={({item}) => (
-          <CameraTile
-            cameraName={item}
-            componentId={componentId}
-            numColumns={numColumns}
-          />
+          <CameraTile cameraName={item} numColumns={numColumns} />
         )}
         key={`${activeView.id} ${numColumns}`}
         keyExtractor={cameraName => cameraName}

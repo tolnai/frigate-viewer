@@ -209,6 +209,11 @@ export const useRest = () => {
       const message =
         error instanceof SyntaxError
           ? intl.formatMessage(messages['error.invalidResponse'])
+          : error instanceof TypeError &&
+            error.message === 'Network request failed'
+          ? intl.formatMessage(messages['error.connection'], {
+              url: buildServerUrl(server),
+            })
           : error instanceof Error
           ? error.message
           : String(error);

@@ -10,7 +10,6 @@ import {
 import {useAppSelector} from '../../store/store';
 import {selectServer} from '../../store/settings';
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {menuButton, useMenu} from '../menu/menuHelpers';
 import {messages} from './messages';
 import {useRest} from '../../helpers/rest';
 import {Stats} from '../../helpers/interfaces';
@@ -49,7 +48,6 @@ export const System: NavigationFunctionComponent = ({componentId}) => {
     },
   }));
 
-  useMenu(componentId, 'system');
   const [stats, setStats] = useState<Stats>();
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(0);
@@ -62,10 +60,6 @@ export const System: NavigationFunctionComponent = ({componentId}) => {
   useEffect(() => {
     Navigation.mergeOptions(componentId, {
       topBar: {
-        title: {
-          text: intl.formatMessage(messages['topBar.title']),
-        },
-        leftButtons: [menuButton],
         rightButtons: [refreshButton(refresh)],
       },
     });

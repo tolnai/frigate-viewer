@@ -51,3 +51,19 @@ export const filterButton: (count?: number) => OptionsTopBarButton = count => ({
     },
   },
 });
+
+/** Star that limits the list to the retained events. */
+export const retainedButton = (
+  active: boolean,
+  onPress: () => void,
+): OptionsTopBarButton => ({
+  id: 'retained',
+  component: {
+    name: 'TopBarButton',
+    passProps: {
+      icon: 'star',
+      active,
+      onPress,
+    },
+  },
+});

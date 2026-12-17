@@ -7,6 +7,7 @@ import {Background} from '../../components/Background';
 import {Refresh} from '../../components/Refresh';
 import {useStyles} from '../../helpers/colors';
 import {useDateLocale} from '../../helpers/locale';
+import {openModal} from '../../helpers/navigation';
 import {authorizationHeader, buildMediaUrl, useRest} from '../../helpers/rest';
 import {selectServer} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
@@ -92,9 +93,7 @@ export const Exports: NavigationFunctionComponent = ({componentId}) => {
   useEffect(refresh, [refresh]);
 
   const play = (item: IExport) =>
-    Navigation.showModal({
-      component: {name: 'ExportPlayer', passProps: {item}},
-    });
+    openModal('ExportPlayer', {item});
 
   return (
     <Background>

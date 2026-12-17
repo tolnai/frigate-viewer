@@ -5,6 +5,7 @@ import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import {ModalTopBar, ModalTopBarIcon} from '../../components/ModalTopBar';
 import {useStyles} from '../../helpers/colors';
 import {buildVodUrl, canVlcConnect} from '../../helpers/rest';
+import {openEventsFromPreview} from '../../helpers/navigation';
 import {pinCameraShortcut} from '../../helpers/shortcuts';
 import {selectAvailableCameras} from '../../store/events';
 import {selectServer} from '../../store/settings';
@@ -65,29 +66,8 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
     }
   };
 
-  const showEvents = async () => {
-    await Navigation.dismissModal(componentId);
-    const eventsId = await Navigation.push('MainMenu', {
-      component: {
-        name: 'CameraEvents',
-        passProps: {cameraNames: [cameraName]},
-      },
-    });
-    // Back from the events returns to this preview.
-    const subscription = Navigation.events().registerScreenPoppedListener(
-      popped => {
-        if (popped.componentId === eventsId) {
-          subscription.remove();
-          Navigation.showModal({
-            component: {
-              name: 'CameraPreview',
-              passProps: {cameraName, initialStart: start},
-            },
-          });
-        }
-      },
-    );
-  };
+  const showEvents = () =>
+    openEventsFromPreview(componentId, {cameraName, initialStart: start});
 
   return (
     <View style={styles.wrapper}>

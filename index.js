@@ -15,10 +15,10 @@ import {withRedux} from './helpers/redux';
 import {withTranslations} from './helpers/locale';
 import {Exports} from './views/exports/Exports';
 import {ExportPlayer} from './views/exports/ExportPlayer';
-import {Logs} from './views/logs/Logs';
-import {Storage} from './views/storage/Storage';
-import {System} from './views/system/System';
+import {SystemTabs} from './views/system/SystemTabs';
 import {ServerForm} from './views/settings/ServerForm';
+import {watchReturnToPreview} from './helpers/navigation';
+import {watchNetwork} from './helpers/network';
 import {handleShortcuts} from './helpers/shortcuts';
 
 const registerComponent = (name, component, decorators = []) => {
@@ -42,9 +42,7 @@ registerComponent('CameraEventClip', CameraEventClip, viewDecorators);
 registerComponent('CameraPreview', CameraPreview, viewDecorators);
 registerComponent('Exports', Exports, viewDecorators);
 registerComponent('ExportPlayer', ExportPlayer, viewDecorators);
-registerComponent('Storage', Storage, viewDecorators);
-registerComponent('System', System, viewDecorators);
-registerComponent('Logs', Logs, viewDecorators);
+registerComponent('System', SystemTabs, viewDecorators);
 registerComponent('Settings', Settings, viewDecorators);
 registerComponent('ServerForm', ServerForm, viewDecorators);
 registerComponent('Author', Author, viewDecorators);
@@ -60,7 +58,12 @@ registerComponent('EventsFilters', EventsFilters, [
 ]);
 registerComponent('TopBarButton', TopBarButton);
 
+watchReturnToPreview();
+const watchingNetwork = watchNetwork().catch(() => {});
+
 Navigation.events().registerAppLaunchedListener(async () => {
+  // The server settings depend on the current Wi-Fi.
+  await watchingNetwork;
   await Navigation.setRoot({
     root: {
       sideMenu: {

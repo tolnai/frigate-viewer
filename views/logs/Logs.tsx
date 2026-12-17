@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native-ui-lib';
 import {messages} from './messages';
-import {menuButton, useMenu} from '../menu/menuHelpers';
 import {useAppSelector} from '../../store/store';
 import {selectServer} from '../../store/settings';
 import {Log, LogPreview} from './LogPreview';
@@ -31,7 +30,6 @@ export const Logs: NavigationFunctionComponent = ({componentId}) => {
   }));
   const theme = useTheme();
 
-  useMenu(componentId, 'logs');
   const [logs, setLogs] = useState<Log[]>([]);
   const [loading, setLoading] = useState(true);
   const server = useAppSelector(selectServer);
@@ -41,10 +39,6 @@ export const Logs: NavigationFunctionComponent = ({componentId}) => {
   useEffect(() => {
     Navigation.mergeOptions(componentId, {
       topBar: {
-        title: {
-          text: intl.formatMessage(messages['topBar.title']),
-        },
-        leftButtons: [menuButton],
         rightButtons: [refreshButton(refresh)],
       },
     });

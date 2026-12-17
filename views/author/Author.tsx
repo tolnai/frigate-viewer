@@ -2,7 +2,7 @@ import React, {useEffect} from 'react';
 import {useIntl} from 'react-intl';
 import {Image, ImageStyle, Text, View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
-import {menuButton, useMenu} from '../menu/menuHelpers';
+import {useMenu} from '../menu/menuHelpers';
 import {BuyMeACoffee} from './BuyMeACoffee';
 import {messages} from './messages';
 import {UsedLibs} from './UsedLibs';
@@ -14,7 +14,7 @@ import {palette, useStyles} from '../../helpers/colors';
 const contributors = ['joshjryan', 'm2teusz', 'thenatog'];
 
 export const Author: NavigationFunctionComponent = ({componentId}) => {
-  useMenu(componentId, 'author');
+  useMenu(componentId, 'settings');
   const intl = useIntl();
   const openLink = useOpenLink();
 
@@ -73,7 +73,6 @@ export const Author: NavigationFunctionComponent = ({componentId}) => {
         title: {
           text: intl.formatMessage(messages['topBar.title']),
         },
-        leftButtons: [menuButton],
       },
     });
   }, [componentId, intl]);

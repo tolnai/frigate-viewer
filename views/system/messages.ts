@@ -2,6 +2,7 @@ import {makeMessages} from '../../helpers/locale';
 
 export const messages = makeMessages('system', {
   'topBar.title': 'System',
+  'tab.status': 'Status',
   'info.data_updated': 'Data updated',
   'info.current_version': 'Current version is {version}',
   'info.latest_version': 'Update available to {version}',

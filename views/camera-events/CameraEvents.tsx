@@ -8,6 +8,7 @@ import {
   selectFiltersLabels,
   selectFiltersRetained,
   selectFiltersZones,
+  setFiltersRetained,
 } from '../../store/events';
 import {
   selectEventsLockLandscapePlaybackOrientation,
@@ -17,8 +18,10 @@ import {
   setEventSnapshotHeight,
 } from '../../store/settings';
 import {useAppDispatch, useAppSelector} from '../../store/store';
+import {openModal} from '../../helpers/navigation';
 import {
   filterButton,
+  retainedButton,
   useEventsFilters,
 } from '../events-filters/eventsFiltersHelpers';
 import {menuButton, useMenu} from '../menu/menuHelpers';
@@ -34,12 +37,10 @@ import {View} from 'react-native-ui-lib';
 
 export interface ICameraEventsProps {
   cameraNames?: string[];
-  retained?: boolean;
 }
 
 export const CameraEvents: NavigationFunctionComponent<ICameraEventsProps> = ({
   cameraNames,
-  retained,
   componentId,
 }) => {
   const isSpecificCamera = useMemo(
@@ -47,14 +48,7 @@ export const CameraEvents: NavigationFunctionComponent<ICameraEventsProps> = ({
     [cameraNames],
   );
   useNoServer();
-  useMenu(
-    componentId,
-    !retained
-      ? isSpecificCamera
-        ? 'camerasList'
-        : 'cameraEvents'
-      : 'retained',
-  );
+  useMenu(componentId, isSpecificCamera ? 'camerasList' : 'cameraEvents');
   useEventsFilters(componentId, cameraNames);
 
   const styles = useStyles(({theme}) => ({
@@ -87,44 +81,37 @@ export const CameraEvents: NavigationFunctionComponent<ICameraEventsProps> = ({
   const {orientation, setComponentId} = useOrientation();
   const {get} = useRest();
 
-  const filterCount = useMemo(
-    () =>
-      (filtersCameras.length || 0) +
-      (filtersLabels.length || 0) +
-      (filtersZones.length || 0) +
-      (filtersRetained ? 1 : 0),
-    [filtersCameras, filtersLabels, filtersZones],
-  );
+  const filterCount =
+    filtersCameras.length + filtersLabels.length + filtersZones.length;
 
   useEffect(() => {
     Navigation.mergeOptions(componentId, {
-      topBar: retained
-        ? {
-            title: {
-              text: intl.formatMessage(messages['topBar.retained.title']),
-            },
-            leftButtons: [menuButton],
-            rightButtons: [filterButton(filterCount)],
-          }
-        : isSpecificCamera
-        ? {
-            title: {
-              text: intl.formatMessage(
-                messages['topBar.specificCamera.title'],
-                {cameraName: cameraNames![0]},
-              ),
-            },
-            rightButtons: [filterButton(filterCount)],
-          }
-        : {
-            title: {
-              text: intl.formatMessage(messages['topBar.general.title']),
-            },
-            leftButtons: [menuButton],
-            rightButtons: [filterButton(filterCount)],
-          },
+      topBar: {
+        title: {
+          text: isSpecificCamera
+            ? intl.formatMessage(messages['topBar.specificCamera.title'], {
+                cameraName: cameraNames![0],
+              })
+            : intl.formatMessage(messages['topBar.general.title']),
+        },
+        ...(isSpecificCamera ? {} : {leftButtons: [menuButton]}),
+        rightButtons: [
+          filterButton(filterCount),
+          retainedButton(filtersRetained, () =>
+            dispatch(setFiltersRetained(!filtersRetained)),
+          ),
+        ],
+      },
     });
-  }, [componentId, intl, cameraNames, filterCount]);
+  }, [
+    componentId,
+    intl,
+    cameraNames,
+    isSpecificCamera,
+    filterCount,
+    filtersRetained,
+    dispatch,
+  ]);
 
   useEffect(() => {
     Navigation.updateProps('FilterButton', {
@@ -144,7 +131,7 @@ export const CameraEvents: NavigationFunctionComponent<ICameraEventsProps> = ({
       ...(!refreshing && events.length > 0
         ? {before: `${events[events.length - 1].start_time}`}
         : {}),
-      favorites: retained || filtersRetained ? '1' : '0',
+      favorites: filtersRetained ? '1' : '0',
       limit: '100',
       include_thumbnails: '0',
     }),
@@ -230,22 +217,20 @@ export const CameraEvents: NavigationFunctionComponent<ICameraEventsProps> = ({
 
   const showEventClip = (event: ICameraEvent) => {
     if (event.has_clip) {
-      Navigation.showModal({
-        component: {
-          name: 'CameraEventClip',
-          passProps: {
-            event,
-          },
-          options: {
-            layout: {
-              orientation: [
-                lockLandscapePlaybackOrientation ? 'sensorLandscape' : 'sensor',
-              ],
-            },
+      openModal(
+        'CameraEventClip',
+        {event},
+        {
+          layout: {
+            orientation: [
+              lockLandscapePlaybackOrientation ? 'sensorLandscape' : 'sensor',
+            ],
           },
         },
-      }).then(componentId => {
-        setComponentId(componentId);
+      ).then(modalId => {
+        if (modalId) {
+          setComponentId(modalId);
+        }
       });
     } else {
       ToastAndroid.showWithGravity(

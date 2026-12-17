@@ -4,7 +4,6 @@ import {Carousel, LoaderScreen, PageControlPosition} from 'react-native-ui-lib';
 import {useAppSelector} from '../../store/store';
 import {selectServer} from '../../store/settings';
 import {useEffect, useState} from 'react';
-import {menuButton, useMenu} from '../menu/menuHelpers';
 import {messages} from './messages';
 import {useRest} from '../../helpers/rest';
 import {
@@ -29,7 +28,6 @@ const styles = StyleSheet.create({
 });
 
 export const Storage: NavigationFunctionComponent = ({componentId}) => {
-  useMenu(componentId, 'storage');
   const [storage, setStorage] =
     useState<Record<StorageShortPlace, StorageInfo>>();
   const [camerasStorage, setCamerasStorage] = useState<CamerasStorage>();
@@ -42,10 +40,6 @@ export const Storage: NavigationFunctionComponent = ({componentId}) => {
   useEffect(() => {
     Navigation.mergeOptions(componentId, {
       topBar: {
-        title: {
-          text: intl.formatMessage(messages['topBar.title']),
-        },
-        leftButtons: [menuButton],
         rightButtons: [refreshButton(refresh)],
       },
     });

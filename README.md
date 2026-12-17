@@ -18,6 +18,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Recording history in the camera preview, by day, hour and camera | this fork |
 | Image preview while dragging the player slider, larger player controls | this fork |
 | Camera list views: Frigate camera groups and your own, with order, hidden cameras and columns | this fork |
+| Other address and login on your home Wi-Fi | this fork |
 | Exports and timelapses menu | this fork |
 | Home screen shortcuts to the live view of a camera | this fork |
 | Logs work with Frigate 0.14 and newer | this fork |
@@ -30,6 +31,14 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 2. Open it on your phone and allow installation from this source.
 
 You need a 64-bit ARM device (arm64-v8a) with Android 6 or newer. To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
+
+### Server address
+
+You can paste the whole address from your browser in the **Host** field. Port 5000 of Frigate uses `http`, port 8971 uses `https` and Frigate login.
+
+### Local network
+
+Turn on **Settings → Server → Use other settings at home** to use another address, for example without login, on the Wi-Fi networks you list. Android gives the name of the Wi-Fi only to apps with location permission, and only while location is turned on. Without it the app always uses the main address.
 
 ### RTSP live view
 

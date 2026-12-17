@@ -5,26 +5,27 @@ import crashlytics from '../../helpers/crashlytics';
 export type MenuId =
   | 'camerasList'
   | 'cameraEvents'
-  | 'retained'
   | 'exports'
-  | 'storage'
   | 'system'
-  | 'logs'
-  | 'settings'
-  | 'author'
-  | 'report';
+  | 'settings';
 
-export const useSelectedMenuItem = (current?: MenuId) => {
+export const useSelectedMenuItem = (componentId: string, current?: MenuId) => {
   useEffect(() => {
-    Navigation.updateProps('Menu', {
-      current,
-    });
-  }, [current]);
+    // Also when the user returns to the screen.
+    const subscription = Navigation.events().registerComponentDidAppearListener(
+      appeared => {
+        if (appeared.componentId === componentId) {
+          Navigation.updateProps('Menu', {current});
+        }
+      },
+    );
+    return () => subscription.remove();
+  }, [componentId, current]);
 };
 
 export const useMenu = (componentId: string, current?: MenuId) => {
   crashlytics().log(`View change: ${current}`);
-  useSelectedMenuItem(current);
+  useSelectedMenuItem(componentId, current);
 
   useEffect(() => {
     Navigation.mergeOptions(componentId, {

@@ -1,4 +1,4 @@
-import {createSlice, PayloadAction} from '@reduxjs/toolkit';
+import {createSelector, createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {RootState} from './store';
 import {NativeModules} from 'react-native';
 
@@ -56,14 +56,16 @@ export interface RtspSettings {
   // Port of the go2rtc restream on the Frigate host.
   port?: number | null;
   credentials?: Partial<Credentials>;
+  // Use RTSP only on the local network.
+  localOnly?: boolean;
   // Selected go2rtc stream by camera name.
   streams?: Record<string, string>;
 }
 
-export interface Server {
+export interface ServerConnection {
   protocol: 'http' | 'https';
   host: string;
-  port: number;
+  port: number | null;
   path: string;
   auth: 'basic' | 'frigate' | 'none';
   credentials: Credentials;
@@ -71,7 +73,16 @@ export interface Server {
   allowSelfSigned?: boolean;
   // Android KeyChain alias of the client certificate (mTLS).
   clientCertAlias?: string;
+}
+
+export interface Server extends ServerConnection {
   rtsp?: RtspSettings;
+  // Connection to use on the listed Wi-Fi networks.
+  local?: {
+    enabled: boolean;
+    ssids: string[];
+    connection: ServerConnection;
+  };
 }
 
 /** Customization of a view of the camera list. See camerasViews.ts. */
@@ -111,7 +122,7 @@ export interface ISettings {
 }
 
 export const emptyServer = (): Server => ({
-  protocol: 'https',
+  protocol: 'http',
   host: '',
   port: 5000,
   path: '',
@@ -279,12 +290,27 @@ export const selectServers = (state: RootState) =>
 
 const temporaryEmptyServer = emptyServer();
 
-export const selectServer = (state: RootState) => {
-  const settings = selectSettings(state);
-  return 'servers' in settings && settings.servers.length > 0
-    ? settings.servers[0]
-    : temporaryEmptyServer;
+/** Server with the connection settings of the current network. */
+export const resolveServer = (server: Server, ssid: string | null): Server => {
+  const {local, rtsp} = server;
+  if (!local?.enabled) {
+    return server;
+  }
+  if (ssid !== null && local.ssids.includes(ssid)) {
+    return {...server, ...local.connection};
+  }
+  return rtsp?.localOnly
+    ? {...server, rtsp: {...rtsp, enabled: false}}
+    : server;
 };
+
+export const selectServer = createSelector(
+  [selectServers, (state: RootState) => state.network.ssid],
+  (servers, ssid) =>
+    servers && servers.length > 0
+      ? resolveServer(servers[0], ssid)
+      : temporaryEmptyServer,
+);
 
 /* locale */
 

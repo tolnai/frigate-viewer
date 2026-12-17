@@ -5,14 +5,12 @@ import {
   Image,
   ImageStyle,
   Text,
-  Linking,
   TouchableNativeFeedback,
   View,
 } from 'react-native';
-import {Navigation} from 'react-native-navigation';
+import {openMenuView} from '../../helpers/navigation';
 import {MenuId} from './menuHelpers';
 import {MessageKey, messages} from './messages';
-import {ICameraEventsProps} from '../camera-events/CameraEvents';
 import {ScrollView} from 'react-native-gesture-handler';
 import {useAppColorScheme, useTheme, useStyles} from '../../helpers/colors';
 
@@ -20,14 +18,11 @@ interface IMenuProps {
   current: string;
 }
 
-interface IMenuItem<P = {}> {
+interface IMenuItem {
   id: MenuId;
   icon: OutlineGlyphMapType;
   label?: string;
-  view?: string;
-  passProps?: P;
-  modal?: boolean;
-  url?: string;
+  view: string;
 }
 
 export const camerasListMenuItem: IMenuItem = {
@@ -42,25 +37,10 @@ export const cameraEventsMenuItem: IMenuItem = {
   view: 'CameraEvents',
 };
 
-export const retainedMenuItem: IMenuItem<ICameraEventsProps> = {
-  id: 'retained',
-  icon: 'star',
-  view: 'CameraEvents',
-  passProps: {
-    retained: true,
-  },
-};
-
 export const exportsMenuItem: IMenuItem = {
   id: 'exports',
   icon: 'export',
   view: 'Exports',
-};
-
-export const storageMenuItem: IMenuItem = {
-  id: 'storage',
-  icon: 'pie-chart',
-  view: 'Storage',
 };
 
 export const systemMenuItem: IMenuItem = {
@@ -69,62 +49,16 @@ export const systemMenuItem: IMenuItem = {
   view: 'System',
 };
 
-export const logsMenuItem: IMenuItem = {
-  id: 'logs',
-  icon: 'file-text',
-  view: 'Logs',
-};
-
 export const settingsMenuItem: IMenuItem = {
   id: 'settings',
   icon: 'tool',
   view: 'Settings',
-  modal: true,
-};
-
-export const authorMenuItem: IMenuItem = {
-  id: 'author',
-  icon: 'robot',
-  view: 'Author',
-};
-
-export const reportProblemMenuItem: IMenuItem = {
-  id: 'report',
-  icon: 'send',
-  url: 'https://github.com/tolnai/frigate-viewer/issues',
 };
 
 export const navigateToMenuItem =
-  ({view, modal, passProps, url}: IMenuItem) =>
-  () => {
-    if (url) {
-      Linking.openURL(url);
-    }
-    if (view) {
-      if (modal) {
-        Navigation.showModal({
-          component: {
-            name: view,
-            passProps,
-          },
-        });
-      } else {
-        Navigation.push('MainMenu', {
-          component: {
-            name: view,
-            passProps,
-            options: {
-              sideMenu: {
-                left: {
-                  visible: false,
-                },
-              },
-            },
-          },
-        });
-      }
-    }
-  };
+  ({view}: IMenuItem) =>
+  () =>
+    openMenuView(view);
 
 export const Menu: FC<IMenuProps> = ({current}) => {
   const intl = useIntl();
@@ -168,14 +102,9 @@ export const Menu: FC<IMenuProps> = ({current}) => {
       [
         camerasListMenuItem,
         cameraEventsMenuItem,
-        retainedMenuItem,
         exportsMenuItem,
-        storageMenuItem,
-        systemMenuItem,
-        logsMenuItem,
         settingsMenuItem,
-        reportProblemMenuItem,
-        authorMenuItem,
+        systemMenuItem,
       ].map(item => ({
         ...item,
         label: intl.formatMessage(

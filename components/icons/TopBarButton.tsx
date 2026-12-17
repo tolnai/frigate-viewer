@@ -30,12 +30,14 @@ const styles = StyleSheet.create({
 interface ITopBarButtonProps {
   icon: OutlineGlyphMapType;
   count?: number;
+  active?: boolean;
   onPress: () => void;
 }
 
 export const TopBarButton: FC<ITopBarButtonProps> = ({
   icon,
   count,
+  active,
   onPress,
 }) => {
   const press = useCallback(() => {
@@ -47,7 +49,7 @@ export const TopBarButton: FC<ITopBarButtonProps> = ({
   return (
     <TouchableWithoutFeedback onPress={press}>
       <View style={styles.button}>
-        <IconOutline name={icon} color="white" size={20} />
+        <IconOutline name={icon} color={active ? 'gold' : 'white'} size={20} />
         {count !== undefined && count !== 0 && (
           <View style={styles.bullet}>
             <Text style={styles.bulletText}>{`${count}`}</Text>

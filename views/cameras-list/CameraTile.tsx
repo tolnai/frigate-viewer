@@ -1,7 +1,6 @@
 import React, {FC, useEffect, useMemo, useRef, useState} from 'react';
 import type {PropsWithChildren} from 'react';
 import {Dimensions, Image, StyleSheet, Text, View} from 'react-native';
-import {Navigation} from 'react-native-navigation';
 import {Carousel} from 'react-native-ui-lib';
 import crashlytics from '../../helpers/crashlytics';
 import {useAppDispatch, useAppSelector} from '../../store/store';
@@ -15,6 +14,7 @@ import {
   selectServer,
   setCameraPreviewHeight,
 } from '../../store/settings';
+import {openModal, openScreen} from '../../helpers/navigation';
 import {CameraLabels} from './CameraLabels';
 import {setFiltersLabels, setFiltersZones} from '../../store/events';
 import {ImagePreview} from './ImagePreview';
@@ -43,16 +43,11 @@ const stylesFn = (numColumns: number) =>
   });
 
 type CameraTileProps = PropsWithChildren<{
-  componentId: string;
   cameraName: string;
   numColumns: number;
 }>;
 
-export const CameraTile: FC<CameraTileProps> = ({
-  cameraName,
-  componentId,
-  numColumns,
-}) => {
+export const CameraTile: FC<CameraTileProps> = ({cameraName, numColumns}) => {
   const [lastImageSrc, setLastImageSrc] = useState<string | undefined>(
     undefined,
   );
@@ -121,34 +116,21 @@ export const CameraTile: FC<CameraTileProps> = ({
     showBoundingBoxes,
   ]);
 
-  const showCameraEvents = () => {
-    Navigation.push(componentId, {
-      component: {
-        name: 'CameraEvents',
-        passProps: {
-          cameraNames: [cameraName],
-        },
-      },
-    });
-  };
+  const showCameraEvents = () =>
+    openScreen('CameraEvents', {cameraNames: [cameraName]});
 
-  const showCameraPreview = () => {
-    Navigation.showModal({
-      component: {
-        name: 'CameraPreview',
-        passProps: {
-          cameraName,
-        },
-        options: {
-          layout: {
-            orientation: [
-              lockLandscapePlaybackOrientation ? 'sensorLandscape' : 'sensor',
-            ],
-          },
+  const showCameraPreview = () =>
+    openModal(
+      'CameraPreview',
+      {cameraName},
+      {
+        layout: {
+          orientation: [
+            lockLandscapePlaybackOrientation ? 'sensorLandscape' : 'sensor',
+          ],
         },
       },
-    });
-  };
+    );
 
   const showCameraEventsWithLabel = (label: string) => {
     dispatch(setFiltersLabels([label]));
