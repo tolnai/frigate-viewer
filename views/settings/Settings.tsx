@@ -105,9 +105,6 @@ export const Settings: NavigationFunctionComponent = () => {
   const save = useCallback(
     (settings: ISettings) => {
       crashlytics().log(`Save settings`);
-      crashlytics().setCrashlyticsCollectionEnabled(
-        settings.app.sendCrashReports,
-      );
       dispatch(saveSettings(settings));
       Keyboard.dismiss();
       Navigation.dismissAllModals();
@@ -320,17 +317,6 @@ export const Settings: NavigationFunctionComponent = () => {
                     },
                   ]}
                   onValueChange={handleChange('app.colorScheme')}
-                />
-              </Label>
-              <Label
-                text={intl.formatMessage(
-                  messages['app.sendCrashReports.label'],
-                )}>
-                <Switch
-                  value={values.app.sendCrashReports}
-                  onValueChange={value =>
-                    setFieldValue('app.sendCrashReports', value)
-                  }
                 />
               </Label>
             </Section>

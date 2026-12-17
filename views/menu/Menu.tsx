@@ -5,6 +5,7 @@ import {
   Image,
   ImageStyle,
   Text,
+  Linking,
   TouchableNativeFeedback,
   View,
 } from 'react-native';
@@ -26,6 +27,7 @@ interface IMenuItem<P = {}> {
   view?: string;
   passProps?: P;
   modal?: boolean;
+  url?: string;
 }
 
 export const camerasListMenuItem: IMenuItem = {
@@ -83,12 +85,15 @@ export const authorMenuItem: IMenuItem = {
 export const reportProblemMenuItem: IMenuItem = {
   id: 'report',
   icon: 'send',
-  view: 'Report',
+  url: 'https://github.com/tolnai/frigate-viewer/issues',
 };
 
 export const navigateToMenuItem =
-  ({view, modal, passProps}: IMenuItem) =>
+  ({view, modal, passProps, url}: IMenuItem) =>
   () => {
+    if (url) {
+      Linking.openURL(url);
+    }
     if (view) {
       if (modal) {
         Navigation.showModal({

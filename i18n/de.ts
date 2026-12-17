@@ -5,7 +5,6 @@ export default {
     'Falsche Anmeldedaten beim Versuch, {url} zu erreichen.',
   'author.topBar.title': 'Autor',
   'author.info.authorLabel': 'Autor',
-  'author.info.contactLabel': 'Kontakt',
   'author.info.opensourceLabel': 'Diese App ist ein Open Source Projekt',
   'author.info.githubLabel': 'Auf GitHub sehen',
   'author.buyMeCoffee.nonProfitLabel':
@@ -46,15 +45,6 @@ export default {
   'menu.item.settings.label': 'Einstellungen',
   'menu.item.author.label': 'Autor',
   'menu.item.report.label': 'Problem melden',
-  'report.topBar.title': 'Problem melden',
-  'report.introduction.info':
-    'Der Bericht wird einige Protokolle darüber enthalten, wie Sie die Anwendung genutzt haben. Er wird keine Authentifizierungsinformationen enthalten.',
-  'report.issue.header': 'Problem',
-  'report.issue.description.label': 'Beschreiben Sie das Problem',
-  'report.action.send': 'Senden',
-  'report.toast.success': 'Das Problem wurde erfolgreich gemeldet',
-  'report.error.crash-report-disabled':
-    'Das Melden von Abstürzen ist deaktiviert. Gehen Sie zu den Einstellungen und aktivieren Sie es, um ein Problem zu melden. Es wird mir helfen, das Problem besser zu verstehen. Sie können es auch auf GitHub melden.',
   'settings.topBar.title': 'Einstellungen',
   'settings.error.required': 'Dieses Feld muss ausgefüllt sein.',
   'settings.error.min': 'Der Mindestwert ist {min}.',
@@ -131,7 +121,6 @@ export default {
   'settings.app.colorScheme.option.auto': 'Auto',
   'settings.app.colorScheme.option.light': 'Hell',
   'settings.app.colorScheme.option.dark': 'Dunkel',
-  'settings.app.sendCrashReports.label': 'Absturzberichte senden',
   'settings.cameras.header': 'Kameras',
   'settings.cameras.imageRefreshFrequency.label':
     'Grafik ausgetauscht (sekunden)',

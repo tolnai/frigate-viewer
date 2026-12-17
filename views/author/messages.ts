@@ -3,7 +3,6 @@ import {makeMessages} from '../../helpers/locale';
 export const messages = makeMessages('author', {
   'topBar.title': 'Author',
   'info.authorLabel': 'Author',
-  'info.contactLabel': 'Contact',
   'info.opensourceLabel': 'This is open source project.',
   'info.githubLabel': 'See on github',
   'buyMeCoffee.nonProfitLabel': 'The project was created for learning purposes and I don\'t intend to profit from granting licences.',

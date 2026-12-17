@@ -83,13 +83,9 @@ export const Author: NavigationFunctionComponent = ({componentId}) => {
           <Text style={styles.itemValue}>SP engineering</Text>
         </Text>
         <Text style={styles.item}>
-          <Text style={styles.itemLabel}>
-            {intl.formatMessage(messages['info.contactLabel'])}:{' '}
-          </Text>
-          <Text
-            style={[styles.itemValue, styles.link]}
-            onPress={openLink('mailto:szymon@piwowarczyk.net')}>
-            szymon@piwowarczyk.net
+          <Text style={styles.itemLabel}>Frigate Viewer CE: </Text>
+          <Text style={styles.itemValue}>
+            joshjryan, m2teusz, thenatog, tolnai
           </Text>
         </Text>
         <View style={[styles.item, styles.repository]}>
@@ -98,7 +94,7 @@ export const Author: NavigationFunctionComponent = ({componentId}) => {
           </Text>
           <Text
             style={[styles.itemValue, styles.link]}
-            onPress={openLink('https://github.com/sp-engineering')}>
+            onPress={openLink('https://github.com/tolnai/frigate-viewer')}>
             {intl.formatMessage(messages['info.githubLabel'])}
           </Text>
         </View>
