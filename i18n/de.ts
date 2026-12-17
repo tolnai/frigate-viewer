@@ -15,6 +15,14 @@ export default {
   'author.usedLibs.header': 'Liste der verwendeten Bibliotheken:',
   'author.error.cantOpenLink':
     'Ich kann keine App finden, um diesen Link zu öffnen.',
+  'cameraPreview.close': 'Schließen',
+  'cameraPreview.live': 'Live',
+  'cameraPreview.history': 'Verlauf',
+  'cameraPreview.events': 'Liste der Ereignisse',
+  'cameraPreview.days': 'Tage',
+  'cameraPreview.hours': 'Stunden',
+  'cameraPreview.cameras': 'Kameras',
+  'cameraPreview.noRecordings': 'Keine Aufnahmen',
   'cameraPreview.error.rtsp':
     'Der RTSP-Stream ist nicht verfügbar. Stattdessen werden aktualisierte Bilder angezeigt.',
   'camerasList.topBar.title': 'Liste der Kameras',

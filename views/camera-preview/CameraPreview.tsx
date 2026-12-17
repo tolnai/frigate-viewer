@@ -1,15 +1,16 @@
-import React, {useCallback, useMemo, useState} from 'react';
+import {IconOutline, OutlineGlyphMapType} from '@ant-design/icons-react-native';
+import React, {useMemo, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {ToastAndroid} from 'react-native';
-import {NavigationFunctionComponent} from 'react-native-navigation';
-import {useStyles} from '../../helpers/colors';
-import {LivePreview} from './LivePreview';
-import {View} from 'react-native-ui-lib';
-import {useAppDispatch, useAppSelector} from '../../store/store';
-import {selectServer, setCameraStream} from '../../store/settings';
-import {selectAvailableStreams} from '../../store/events';
-import {RtspPreview} from './RtspPreview';
-import {buildRtspUrl} from './liveStreams';
+import {Text, TouchableOpacity, View} from 'react-native';
+import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
+import {useStyles, useTheme} from '../../helpers/colors';
+import {buildVodUrl, canVlcConnect} from '../../helpers/rest';
+import {selectAvailableCameras} from '../../store/events';
+import {selectServer} from '../../store/settings';
+import {useAppSelector} from '../../store/store';
+import {VideoPlayer} from '../camera-event-clip/CameraEventClip';
+import {HistoryPanel} from './HistoryPanel';
+import {LiveView} from './LiveView';
 import {messages} from './messages';
 
 interface CameraPreviewProps {
@@ -17,57 +18,127 @@ interface CameraPreviewProps {
 }
 
 export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
-  cameraName,
+  componentId,
+  cameraName: initialCameraName,
 }) => {
   const styles = useStyles(({theme}) => ({
     wrapper: {
+      flex: 1,
       backgroundColor: theme.background,
     },
+    topBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: theme.background,
+    },
+    button: {
+      width: 48,
+      height: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    buttonActive: {
+      backgroundColor: theme.highlighted,
+    },
+    title: {
+      flex: 1,
+      color: theme.text,
+      fontSize: 16,
+    },
+    content: {
+      flex: 1,
+      overflow: 'hidden',
+    },
   }));
-
-  const server = useAppSelector(selectServer);
-  const availableStreams = useAppSelector(selectAvailableStreams);
-  const dispatch = useAppDispatch();
+  const theme = useTheme();
   const intl = useIntl();
-  const [failed, setFailed] = useState(false);
+  const server = useAppSelector(selectServer);
+  const cameras = useAppSelector(selectAvailableCameras);
+  const [cameraName, setCameraName] = useState(initialCameraName);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  // Start of the played recording. Live view when undefined.
+  const [start, setStart] = useState<number>();
 
-  const streams = useMemo(
-    () => availableStreams[cameraName] ?? [cameraName],
-    [availableStreams, cameraName],
+  const recordingUrl = useMemo(
+    () =>
+      start !== undefined
+        ? buildVodUrl(
+            server,
+            cameraName,
+            start,
+            Math.min(start + 3600, Date.now() / 1000),
+          )
+        : undefined,
+    [cameraName, server, start],
   );
-  const selectedStream = server.rtsp?.streams?.[cameraName];
-  const stream =
-    selectedStream && streams.includes(selectedStream)
-      ? selectedStream
-      : streams[0];
 
-  const nextStream = useCallback(() => {
-    const next = streams[(streams.indexOf(stream) + 1) % streams.length];
-    dispatch(setCameraStream({camera: cameraName, stream: next}));
-  }, [cameraName, dispatch, stream, streams]);
+  const showEvents = async () => {
+    await Navigation.dismissModal(componentId);
+    Navigation.push('MainMenu', {
+      component: {
+        name: 'CameraEvents',
+        passProps: {cameraNames: [cameraName]},
+      },
+    });
+  };
 
-  const onFail = useCallback(() => {
-    setFailed(true);
-    ToastAndroid.show(
-      intl.formatMessage(messages['error.rtsp']),
-      ToastAndroid.LONG,
-    );
-  }, [intl]);
-
-  if (server.rtsp?.enabled && !failed) {
-    return (
-      <RtspPreview
-        url={buildRtspUrl(server, stream)}
-        streamName={stream}
-        onNextStream={streams.length > 1 ? nextStream : undefined}
-        onFail={onFail}
-      />
-    );
-  }
+  const button = (
+    icon: OutlineGlyphMapType,
+    label: string,
+    onPress: () => void,
+    active = false,
+  ) => (
+    <TouchableOpacity
+      style={[styles.button, active && styles.buttonActive]}
+      accessibilityLabel={label}
+      onPress={onPress}>
+      <IconOutline name={icon} color={theme.text} size={24} />
+    </TouchableOpacity>
+  );
 
   return (
     <View style={styles.wrapper}>
-      <LivePreview cameraName={cameraName} />
+      <View style={styles.topBar}>
+        {button('close', intl.formatMessage(messages.close), () =>
+          Navigation.dismissModal(componentId),
+        )}
+        <Text style={styles.title} numberOfLines={1}>
+          {cameraName} ·{' '}
+          {intl.formatMessage(messages[recordingUrl ? 'history' : 'live'])}
+        </Text>
+        {canVlcConnect(server) &&
+          button(
+            'history',
+            intl.formatMessage(messages.history),
+            () => setHistoryOpen(!historyOpen),
+            historyOpen,
+          )}
+        {button(
+          'unordered-list',
+          intl.formatMessage(messages.events),
+          showEvents,
+        )}
+      </View>
+      <View style={styles.content}>
+        {recordingUrl ? (
+          <VideoPlayer
+            key={recordingUrl}
+            streamUrl={recordingUrl}
+            startTime={start!}
+          />
+        ) : (
+          <LiveView key={cameraName} cameraName={cameraName} />
+        )}
+      </View>
+      {historyOpen && (
+        <HistoryPanel
+          cameraName={cameraName}
+          cameras={cameras}
+          selected={start}
+          onSelect={setStart}
+          onSelectCamera={setCameraName}
+        />
+      )}
     </View>
   );
 };

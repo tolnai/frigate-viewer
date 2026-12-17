@@ -14,6 +14,14 @@ export default {
   'author.usedLibs.header': 'Lista över använda bibliotek:',
   'author.error.cantOpenLink':
     'Det går inte att hitta någon app för att öppna den här länken.',
+  'cameraPreview.close': 'Stäng',
+  'cameraPreview.live': 'Live',
+  'cameraPreview.history': 'Historik',
+  'cameraPreview.events': 'Lista över händelser',
+  'cameraPreview.days': 'Dagar',
+  'cameraPreview.hours': 'Timmar',
+  'cameraPreview.cameras': 'Kameror',
+  'cameraPreview.noRecordings': 'Inga inspelningar',
   'cameraPreview.error.rtsp':
     'RTSP-strömmen är inte tillgänglig. Visar uppdaterade bilder i stället.',
   'camerasList.topBar.title': 'Lista över kameror',

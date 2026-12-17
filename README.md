@@ -15,6 +15,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Better dropdown dialogs and Frigate update check | m2teusz |
 | Bounding boxes can be turned off | [thenatog](https://github.com/thenatog/frigate-viewer) |
 | RTSP live view with sound, stream selection per camera | this fork |
+| Recording history in the camera preview, by day, hour and camera | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
 | APK built by GitHub Actions | m2teusz, this fork |
 
@@ -33,6 +34,10 @@ You need a 64-bit ARM device (arm64-v8a) with Android 6 or newer. To get updates
 
 The app reads the cameras and their streams from Frigate. If a camera has more streams (for example `garden` and `garden_sub`), tap the stream name in the preview to switch. Sound is off until you tap the speaker. If the stream is not available, the app shows refreshed images.
 
+### Recording history
+
+Tap the clock icon in the camera preview, then select a day and an hour. Hours with detected objects are orange, hours with motion are blue, hours without motion are gray. Select **Live** to return to live view.
+
 ### Self-signed certificates
 
 The original app accepts any HTTPS certificate. This fork does not. If your server uses a self-signed certificate (Frigate does this by default on port 8971), turn on **Settings → Server → Allow self-signed certificate**.
@@ -41,7 +46,7 @@ The original app accepts any HTTPS certificate. This fork does not. If your serv
 
 - RTSP is used only in the camera preview. The camera list refreshes still images.
 - RTSP is not encrypted. Outside your home network, use it through a VPN.
-- With Frigate login, a self-signed certificate or a client certificate, event clips are downloaded before playback instead of being streamed.
+- With Frigate login, a self-signed certificate or a client certificate, event clips are downloaded before playback instead of being streamed, and the recording history is not available.
 - iOS code is inherited from the original and is not tested.
 
 ## Build

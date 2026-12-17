@@ -20,6 +20,7 @@ import {
   authorizationHeader,
   buildServerApiUrl,
   buildVodUrl,
+  canVlcConnect,
 } from '../../helpers/rest';
 import Share from 'react-native-share';
 import {clipFilename} from '../camera-events/eventHelpers';
@@ -38,7 +39,8 @@ interface ICameraEventClipProps {
 const WINDOW_PADDING = 5 * 60;
 
 interface IVideoPlayerProps {
-  clipUrl: string;
+  // Downloaded for sharing, and for playback when there is no streamUrl.
+  clipUrl?: string;
   fileName?: string;
   streamUrl?: string;
   startTime: number;
@@ -46,7 +48,7 @@ interface IVideoPlayerProps {
   eventRange?: {start: number; end: number};
 }
 
-const VideoPlayer: FC<IVideoPlayerProps> = ({
+export const VideoPlayer: FC<IVideoPlayerProps> = ({
   clipUrl,
   fileName = 'clip.mp4',
   streamUrl,
@@ -55,6 +57,7 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
 }) => {
   const styles = useStyles(({theme}) => ({
     wrapper: {
+      height: '100%',
       backgroundColor: theme.background,
     },
     player: {
@@ -165,6 +168,9 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
   );
 
   const download = useCallback(async () => {
+    if (!clipUrl) {
+      return;
+    }
     const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${fileName}`;
     RNFetchBlob.session('playback').dispose();
     await RNFetchBlob.config({
@@ -180,6 +186,9 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
       initialSeekDone.current = false;
       setUri(streamUrl);
       setLoading(false);
+      return;
+    }
+    if (!clipUrl) {
       return;
     }
     (async () => {
@@ -272,11 +281,13 @@ const VideoPlayer: FC<IVideoPlayerProps> = ({
           <Text style={styles.timestampText}>{timestamp}</Text>
         </View>
       )}
-      <View style={styles.tools}>
-        <TouchableHighlight onPress={share}>
-          <IconOutline name="share-alt" color="white" size={20} />
-        </TouchableHighlight>
-      </View>
+      {clipUrl && (
+        <View style={styles.tools}>
+          <TouchableHighlight onPress={share}>
+            <IconOutline name="share-alt" color="white" size={20} />
+          </TouchableHighlight>
+        </View>
+      )}
     </View>
   );
 };
@@ -293,14 +304,9 @@ export const CameraEventClip: NavigationFunctionComponent<
 
   const fileName = useMemo(() => clipFilename(event), [event]);
 
-  // VLC can't send the Frigate login cookie or a client certificate, and rejects self-signed
-  // certificates, so these servers keep the download path.
+  // Servers that VLC can't connect to keep the download path.
   const stream = useMemo(() => {
-    if (
-      server.auth === 'frigate' ||
-      (server.protocol === 'https' &&
-        (server.allowSelfSigned || server.clientCertAlias))
-    ) {
+    if (!canVlcConnect(server)) {
       return undefined;
     }
     const now = Math.floor(Date.now() / 1000);

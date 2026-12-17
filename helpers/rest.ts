@@ -54,6 +54,15 @@ export const buildServerApiUrl = (
   return `${serverUrl}api${endpointPath}${queryString}`;
 };
 
+// VLC can't send the Frigate login cookie or a client certificate, and rejects self-signed
+// certificates.
+export const canVlcConnect = (server: Server) =>
+  server.auth !== 'frigate' &&
+  !(
+    server.protocol === 'https' &&
+    (server.allowSelfSigned || server.clientCertAlias)
+  );
+
 // VLC ignores source.headers, so basic credentials go in the URL userinfo.
 export const buildVodUrl = (
   server: Server,
@@ -67,9 +76,9 @@ export const buildVodUrl = (
   }
   const userInfo =
     server.auth === 'basic'
-      ? `${encodeURIComponent(server.credentials.username)}:${encodeURIComponent(
-          server.credentials.password,
-        )}@`
+      ? `${encodeURIComponent(
+          server.credentials.username,
+        )}:${encodeURIComponent(server.credentials.password)}@`
       : '';
   const base = serverUrl.replace('://', `://${userInfo}`);
   return `${base}vod/${encodeURIComponent(camera)}/start/${Math.floor(

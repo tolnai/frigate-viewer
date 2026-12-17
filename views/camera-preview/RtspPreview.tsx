@@ -15,12 +15,7 @@ import {ZoomableView} from '../../components/ZoomableView';
 const STALL_TIMEOUT = 15000;
 
 // The native player ignores the last option, hence the trailing empty one.
-const vlcOptions = (muted: boolean) => [
-  '--rtsp-tcp',
-  '--network-caching=500',
-  ...(muted ? ['--no-audio'] : []),
-  '',
-];
+const vlcOptions = ['--rtsp-tcp', '--network-caching=500', ''];
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -74,12 +69,14 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
 }) => {
   const [active, setActive] = useState(AppState.currentState !== 'background');
   const [muted, setMuted] = useState(true);
+  const volume = muted ? 0 : 100;
+  const player = useRef<VLCPlayer>(null);
   const [playing, setPlaying] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const stallTimer = useRef<NodeJS.Timeout>();
 
   // Every change of this key opens a new connection.
-  const connection = `${url} ${muted} ${attempt}`;
+  const connection = `${url} ${attempt}`;
 
   // The player does not stop by itself in the background.
   useEffect(() => {
@@ -116,8 +113,14 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
     return () => clearTimeout(stallTimer.current);
   }, [connection, active, watchForStall]);
 
+  // The native player drops the volume set before it is created, so set it again on start.
+  const applyVolume = () => player.current?.setNativeProps({volume});
+
   const onProgress = () => {
-    setPlaying(true);
+    if (!playing) {
+      applyVolume();
+      setPlaying(true);
+    }
     watchForStall();
   };
 
@@ -127,8 +130,11 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
         <ZoomableView>
           <VLCPlayer
             key={connection}
+            ref={player}
             source={{uri: url}}
-            initOptions={vlcOptions(muted)}
+            initOptions={vlcOptions}
+            volume={volume}
+            onVideoStateChange={applyVolume}
             style={styles.player}
             onProgress={onProgress}
             onError={reconnect}

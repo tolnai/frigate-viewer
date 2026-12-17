@@ -21,6 +21,7 @@ jest.mock('../../helpers/rest', () => ({
   authorizationHeader: () => ({}),
   buildServerApiUrl: () => 'http://server/api',
   buildVodUrl: () => 'http://server/vod',
+  canVlcConnect: server => server.auth !== 'frigate',
 }));
 jest.mock('@ant-design/icons-react-native', () => ({
   IconOutline: 'IconOutline',

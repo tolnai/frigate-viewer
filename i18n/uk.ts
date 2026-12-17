@@ -15,6 +15,14 @@ export default {
   'author.usedLibs.header': 'Список використаних бібліотек:',
   'author.error.cantOpenLink':
     'Не можете знайти додаток, щоб відкрити це посилання.',
+  'cameraPreview.close': 'Закрити',
+  'cameraPreview.live': 'Наживо',
+  'cameraPreview.history': 'Історія',
+  'cameraPreview.events': 'Список подій',
+  'cameraPreview.days': 'Дні',
+  'cameraPreview.hours': 'Години',
+  'cameraPreview.cameras': 'Камери',
+  'cameraPreview.noRecordings': 'Немає записів',
   'cameraPreview.error.rtsp':
     'Потік RTSP недоступний. Натомість показуються оновлювані зображення.',
   'camerasList.topBar.title': 'Список камер',

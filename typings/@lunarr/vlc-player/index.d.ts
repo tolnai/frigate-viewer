@@ -33,7 +33,6 @@ declare module '@lunarr/vlc-player' {
 
     /* Internal events */
     // onVideoLoadStart?: (loadEvent: any) => void;
-    // onVideoStateChange?: (stateChangeEvent: any) => void;
     // onVideoProgress?: (progressEvent: any) => void;
     // onSnapshot?: (snapshotEvent: any) => void;
     // onLoadStart?: (loadStartEvent: any) => void;
@@ -44,6 +43,7 @@ declare module '@lunarr/vlc-player' {
     source: Source | number;
     play?: (paused: boolean) => void;
     snapshot?: (path: string) => void;
+    onVideoStateChange?: (event: {type: string}) => void;
     onError?: (state: State) => void;
     onSeek?: (state: State) => void;
     onProgress?: (state: State) => void;
