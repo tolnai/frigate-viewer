@@ -1,0 +1,14 @@
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- Customize your theme here. -->
+        <item name="android:forceDarkAllowed">false</item>
+        <!-- The app handles the space of the system bars, see NavigationActivity.enableEdgeToEdge -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">false</item>
+        <!-- Shown where the navigation does not paint the system bars, for example in landscape -->
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+    </style>
+
+</resources>

@@ -118,6 +118,9 @@ Navigation.setDefaultOptions({
   statusBar: {
     backgroundColor: 'black',
   },
+  navigationBar: {
+    backgroundColor: 'black',
+  },
   topBar: {
     title: {
       color: 'white',

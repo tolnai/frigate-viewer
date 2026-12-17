@@ -3,8 +3,8 @@ buildscript {
         buildToolsVersion = "36.0.0"
         minSdkVersion = 24
         compileSdkVersion = 36
-        // 35 and newer draw the app under the system bars
-        targetSdkVersion = 34
+        // 37 needs a permission request for the local network (ACCESS_LOCAL_NETWORK)
+        targetSdkVersion = 36
         ndkVersion = "27.1.12297006"
         kotlinVersion = "2.1.20"
     }
