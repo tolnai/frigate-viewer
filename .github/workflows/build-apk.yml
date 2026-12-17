@@ -33,26 +33,6 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
 
-      # Without the secrets (forks, pull requests) the APK is signed with the debug key.
-      - name: Set up the release key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::notice::No release key, signing with the debug key."
-            exit 0
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-          {
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_FILE=$RUNNER_TEMP/release.keystore"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_PASSWORD=$KEYSTORE_PASSWORD"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS=$KEY_ALIAS"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD"
-          } >> "$GITHUB_ENV"
-
       - name: Build
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon --stacktrace
@@ -65,12 +45,49 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
+          name: debug-signed-apk
+          path: dist/*.apk
+          retention-days: 7
+
+  # A separate job, so that the code of npm and Gradle packages never runs next to the key.
+  sign:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: debug-signed-apk
+          path: dist
+      - name: Sign with the release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::notice::No release key, the APK stays signed with the debug key."
+            exit 0
+          fi
+          trap 'rm -f "$RUNNER_TEMP/release.keystore"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          for apk in dist/*.apk; do
+            "$apksigner" sign --ks "$RUNNER_TEMP/release.keystore" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD "$apk"
+            "$apksigner" verify --print-certs "$apk"
+          done
+          rm -f dist/*.idsig
+      - uses: actions/upload-artifact@v7
+        with:
           name: frigate-viewer-ce-apk
           path: dist/*.apk
 
   release:
     if: github.ref_type == 'tag'
-    needs: build
+    needs: sign
     runs-on: ubuntu-latest
     permissions:
       contents: write

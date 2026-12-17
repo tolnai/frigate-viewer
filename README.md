@@ -19,11 +19,14 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Image preview while dragging the player slider, larger player controls | this fork |
 | Camera list views: Frigate camera groups and your own, with order, hidden cameras and columns | this fork |
 | Other address and login on your home Wi-Fi | this fork |
+| Login page of a proxy in front of Frigate (SSO) | this fork |
+| Frigate icons and colors, compact settings that are saved immediately | this fork |
 | Hungarian translation, separate language, date and time format settings | this fork |
 | Exports and timelapses menu | this fork |
 | Home screen shortcuts to the live view of a camera | this fork |
 | Logs work with Frigate 0.14 and newer | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
+| Event clips are streamed with every type of login and certificate | this fork |
 | APK built by GitHub Actions | m2teusz, this fork |
 
 ## Install
@@ -40,6 +43,42 @@ You can paste the whole address from your browser in the **Host** field. Port 50
 ### Local network
 
 Turn on **Settings → Server → Use other settings at home** to use another address, for example without login, on the Wi-Fi networks you list. Android gives the name of the Wi-Fi only to apps with location permission, and only while location is turned on. Without it the app always uses the main address.
+
+### Public address with a login page (SSO)
+
+If a proxy in front of Frigate has its own login page (for example Authelia, Authentik, Keycloak or Pocket ID behind Caddy, nginx or Traefik), select **Type of authorization → Login page (SSO)**. The app opens the page when a login is needed, and keeps the session. With **Use other settings at home** you can use it only for the public address. If your proxy asks for a user name and password in a browser dialog (Caddy `basic_auth`), select **BasicAuth** instead.
+
+Example for Caddy and Authelia:
+
+```caddyfile
+cam.example.com {
+	forward_auth authelia:9091 {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups
+	}
+	reverse_proxy https://frigate:8971 {
+		header_up X-Proxy-Secret {env.FRIGATE_PROXY_SECRET}
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+```
+
+```yaml
+# Frigate config
+auth:
+  enabled: false
+proxy:
+  auth_secret: <the same long random text>
+  header_map:
+    user: remote-user
+  default_role: viewer
+```
+
+- Send the proxy to port **8971**. Port 5000 gives admin rights to everyone who can reach it. Never open the ports 5000, 1984 and 8554 to the internet.
+- Google does not allow login in embedded browsers, so "Sign in with Google" does not work in the app. Passkeys may not work either.
+- RTSP needs its own port, so it is usually not available on a public address. Turn on **Only on the local network**; elsewhere the app shows refreshed images. The recording history works everywhere.
 
 ### RTSP live view
 
@@ -69,8 +108,17 @@ The original app accepts any HTTPS certificate. This fork does not. If your serv
 
 - RTSP is used only in the camera preview. The camera list refreshes still images.
 - RTSP is not encrypted. Outside your home network, use it through a VPN.
-- With Frigate login, a self-signed certificate or a client certificate, event clips are downloaded before playback instead of being streamed, and the recording history is not available.
-- iOS code is inherited from the original and is not tested.
+- Login pages (SSO) can't be used together with a client certificate or a self-signed certificate.
+- Only Android is supported. The iOS code is inherited from the original and does not work with the new native parts.
+
+## Security
+
+- Server certificates are verified. Self-signed certificates are accepted only from the server you allow.
+- The client certificate and the password are sent only to your server.
+- The password is stored in the private storage of the app, without additional encryption. Use a separate Frigate user with the viewer role.
+- Certificate authorities installed on the phone are trusted, so you can use your own.
+- VLC plays recordings through a small proxy inside the app. It listens only on the phone, needs a random token, and can reach only your server.
+- Please report vulnerabilities in a [GitHub issue](https://github.com/tolnai/frigate-viewer/issues) without details, and ask for a private contact.
 
 ## Build
 
@@ -86,7 +134,7 @@ The APK is created in `android/app/build/outputs/apk/release/`. It is signed wit
 
 ### Release
 
-Set the version with `npm version <x.y.z>`, then push the commit and the tag. GitHub Actions builds the APK and creates the release. To sign with your own key, set these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+Set the version with `npm version <x.y.z>`, then push the commit and the tag. GitHub Actions builds the APK, signs it in a separate job and creates the release. To sign with your own key, set these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 ## License
 

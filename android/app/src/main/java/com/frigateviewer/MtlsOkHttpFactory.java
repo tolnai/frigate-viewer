@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 import android.security.KeyChain;
 import android.util.Log;
 
+import androidx.annotation.Nullable;
+
 import com.facebook.react.modules.network.OkHttpClientFactory;
 import com.facebook.react.modules.network.ReactCookieJarContainer;
 
@@ -48,6 +50,7 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
     static final String PREFS = "mtls";
     static final String KEY_ALIAS = "alias";
     static final String KEY_SELF_SIGNED_HOST = "selfSignedHost";
+    static final String KEY_CERT_HOST = "certHost";
 
     // React Native creates several clients. A common pool lets TlsModule drop all open connections.
     static final ConnectionPool CONNECTION_POOL = new ConnectionPool();
@@ -58,15 +61,18 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
         this.ctx = ctx.getApplicationContext();
     }
 
-    private boolean isSelfSignedAllowed(String host) {
-        String allowed = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(KEY_SELF_SIGNED_HOST, null);
-        return allowed != null && allowed.equalsIgnoreCase(host);
+    private boolean isHost(String key, String host) {
+        String configured = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key, null);
+        return configured != null && configured.equalsIgnoreCase(host);
     }
 
-    private static SSLSocketFactory socketFactory(KeyManager km, TrustManager tm) throws Exception {
+    private boolean isSelfSignedAllowed(String host) {
+        return isHost(KEY_SELF_SIGNED_HOST, host);
+    }
+
+    private static SSLSocketFactory socketFactory(@Nullable KeyManager km, TrustManager tm) throws Exception {
         SSLContext ssl = SSLContext.getInstance("TLS");
-        ssl.init(new KeyManager[]{km}, new TrustManager[]{tm}, null);
+        ssl.init(km == null ? null : new KeyManager[]{km}, new TrustManager[]{tm}, null);
         return ssl.getSocketFactory();
     }
 
@@ -91,6 +97,7 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
                     .cookieJar(new ReactCookieJarContainer())
                     .sslSocketFactory(
                             new PerHostSocketFactory(
+                                    socketFactory(null, tm),
                                     socketFactory(km, tm),
                                     socketFactory(km, new TrustAllManager())),
                             tm)
@@ -103,20 +110,28 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
         }
     }
 
-    /** Skips certificate verification only for the host with the self-signed exception. */
+    /**
+     * Skips certificate verification only for the host with the self-signed exception, and sends
+     * the client certificate only to the configured server, not to every host that asks for it.
+     */
     private class PerHostSocketFactory extends SSLSocketFactory {
         private final SSLSocketFactory strict;
+        private final SSLSocketFactory withCertificate;
         private final SSLSocketFactory trustAll;
 
-        PerHostSocketFactory(SSLSocketFactory strict, SSLSocketFactory trustAll) {
+        PerHostSocketFactory(SSLSocketFactory strict, SSLSocketFactory withCertificate, SSLSocketFactory trustAll) {
             this.strict = strict;
+            this.withCertificate = withCertificate;
             this.trustAll = trustAll;
         }
 
         // The only overload used by OkHttp.
         @Override
         public Socket createSocket(Socket s, String host, int port, boolean autoClose) throws IOException {
-            return (isSelfSignedAllowed(host) ? trustAll : strict).createSocket(s, host, port, autoClose);
+            SSLSocketFactory factory = isSelfSignedAllowed(host)
+                    ? trustAll
+                    : isHost(KEY_CERT_HOST, host) ? withCertificate : strict;
+            return factory.createSocket(s, host, port, autoClose);
         }
 
         @Override public String[] getDefaultCipherSuites() { return strict.getDefaultCipherSuites(); }

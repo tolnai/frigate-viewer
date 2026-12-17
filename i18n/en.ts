@@ -1,4 +1,5 @@
 export default {
+  'api.error.sso': 'Login is needed. Pull down the list of cameras to log in.',
   'api.error.connection':
     "Can't connect to {url}. Check the protocol, the host and the port.",
   'api.frigateAuth.wrongCredentials':
@@ -72,6 +73,13 @@ export default {
   'menu.item.system.label': 'System',
   'menu.item.about.label': 'About',
   'menu.item.settings.label': 'Settings',
+  'settings.server.loggedOut': 'Logged out',
+  'settings.server.logOut': 'Log out',
+  'settings.server.insecure':
+    'The login is not encrypted with http on a public address. Use https.',
+  'settings.server.auth.sso.tip':
+    'For a proxy in front of Frigate with its own login page. The page opens when a login is needed.',
+  'settings.server.auth.option.sso': 'Login page (SSO)',
   'settings.server.rtsp.localOnly.label': 'Only on the local network',
   'settings.server.local.ssidUnavailable':
     'The name of the Wi-Fi is not available. Allow location access and turn on location: Android requires both.',
@@ -151,6 +159,7 @@ export default {
   'settings.events.lockLandscapePlaybackOrientation.label':
     'Lock playback in landscape orientation',
   'settings.toast.noServerData': 'You need to provide Frigate NVR server data.',
+  'sso.title': 'Log in: {host}',
   'storage.topBar.title': 'Storage',
   'storage.location.header': 'Location',
   'storage.location.recordings': 'Clips & Recordings',

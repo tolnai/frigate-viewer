@@ -1,4 +1,6 @@
 export default {
+  'api.error.sso':
+    'Be kell jelentkezni. Húzd le a kameralistát a bejelentkezéshez.',
   'api.error.connection':
     'Nem sikerült csatlakozni ide: {url}. Ellenőrizd a protokollt, a hosztot és a portot.',
   'api.frigateAuth.wrongCredentials':
@@ -72,6 +74,13 @@ export default {
   'menu.item.system.label': 'Rendszer',
   'menu.item.about.label': 'Névjegy',
   'menu.item.settings.label': 'Beállítások',
+  'settings.server.loggedOut': 'Kijelentkezve',
+  'settings.server.logOut': 'Kijelentkezés',
+  'settings.server.insecure':
+    'Nyilvános címen http-vel a bejelentkezés nem titkosított. Használj https-t.',
+  'settings.server.auth.sso.tip':
+    'Ha a Frigate előtt egy proxy saját bejelentkező oldallal véd. Az oldal magától megnyílik, amikor szükséges.',
+  'settings.server.auth.option.sso': 'Bejelentkező oldal (SSO)',
   'settings.server.rtsp.localOnly.label': 'Csak a helyi hálózaton',
   'settings.server.local.ssidUnavailable':
     'A Wi-Fi neve nem érhető el. Engedélyezd a helyhozzáférést, és kapcsold be a helymeghatározást: az Android mindkettőt megköveteli.',
@@ -150,6 +159,7 @@ export default {
   'settings.events.lockLandscapePlaybackOrientation.label':
     'Lejátszás mindig fekvő módban',
   'settings.toast.noServerData': 'Add meg a Frigate-szerver adatait.',
+  'sso.title': 'Bejelentkezés: {host}',
   'storage.topBar.title': 'Tárhely',
   'storage.location.header': 'Hely',
   'storage.location.recordings': 'Klipek és felvételek',

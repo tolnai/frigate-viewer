@@ -19,7 +19,10 @@ import {SystemTabs} from './views/system/SystemTabs';
 import {ServerForm} from './views/settings/ServerForm';
 import {watchReturnToPreview} from './helpers/navigation';
 import {watchNetwork} from './helpers/network';
+import {watchServerConnection} from './helpers/serverConnection';
 import {handleShortcuts} from './helpers/shortcuts';
+import {startStreamProxy} from './helpers/streamProxy';
+import {SsoLogin} from './views/sso/SsoLogin';
 
 const registerComponent = (name, component, decorators = []) => {
   Navigation.registerComponent(
@@ -44,6 +47,7 @@ registerComponent('Exports', Exports, viewDecorators);
 registerComponent('ExportPlayer', ExportPlayer, viewDecorators);
 registerComponent('System', SystemTabs, viewDecorators);
 registerComponent('Settings', Settings, viewDecorators);
+registerComponent('SsoLogin', SsoLogin, viewDecorators);
 registerComponent('ServerForm', ServerForm, viewDecorators);
 registerComponent('About', Author, viewDecorators);
 
@@ -59,11 +63,12 @@ registerComponent('EventsFilters', EventsFilters, [
 registerComponent('TopBarButton', TopBarButton);
 
 watchReturnToPreview();
-const watchingNetwork = watchNetwork().catch(() => {});
+watchServerConnection();
+const starting = Promise.allSettled([watchNetwork(), startStreamProxy()]);
 
 Navigation.events().registerAppLaunchedListener(async () => {
   // The server settings depend on the current Wi-Fi.
-  await watchingNetwork;
+  await starting;
   await Navigation.setRoot({
     root: {
       sideMenu: {

@@ -21,7 +21,6 @@ jest.mock('../../helpers/rest', () => ({
   authorizationHeader: () => ({}),
   buildServerApiUrl: () => 'http://server/api',
   buildVodUrl: () => 'http://server/vod',
-  canVlcConnect: server => server.auth !== 'frigate',
 }));
 jest.mock('@ant-design/icons-react-native', () => ({
   IconOutline: 'IconOutline',
@@ -68,10 +67,7 @@ const timestamp = tree =>
     .find(children => typeof children === 'string');
 
 describe('recorded video timestamps', () => {
-  it.each([
-    ['streamed video', 'none', 300],
-    ['downloaded clip', 'frigate', 0],
-  ])(
+  it.each([['streamed video', 'none', 300]])(
     'updates %s from its playback position',
     async (_, auth, initialPosition) => {
       mockServer = {auth};

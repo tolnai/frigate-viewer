@@ -27,7 +27,8 @@ export interface ServerConnection {
   host: string;
   port: number | null;
   path: string;
-  auth: 'basic' | 'frigate' | 'none';
+  // sso: login page of a proxy in front of Frigate
+  auth: 'basic' | 'frigate' | 'sso' | 'none';
   credentials: Credentials;
   // Accept any TLS certificate from this host.
   allowSelfSigned?: boolean;

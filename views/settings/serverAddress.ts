@@ -30,3 +30,13 @@ export const parseAddress = (text: string): Address | undefined => {
     path: path ?? '',
   };
 };
+
+/** Address on the local network or in a VPN, where http is acceptable. */
+export const isPrivateHost = (host: string) =>
+  !host ||
+  !/[.:]/.test(host) ||
+  /^(10|127|192\.168|169\.254|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\./.test(
+    host,
+  ) ||
+  /^\[?(f[cd]|fe80|::1)/i.test(host) ||
+  /\.(local|lan|home|internal|home\.arpa|ts\.net)$/i.test(host);

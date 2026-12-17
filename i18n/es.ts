@@ -1,4 +1,6 @@
 export default {
+  'api.error.sso':
+    'Hay que iniciar sesión. Desliza hacia abajo la lista de cámaras para hacerlo.',
   'api.error.connection':
     'No se puede conectar a {url}. Comprueba el protocolo, el host y el puerto.',
   'api.frigateAuth.wrongCredentials':
@@ -71,6 +73,13 @@ export default {
   'menu.item.system.label': 'Sistema',
   'menu.item.about.label': 'Acerca de',
   'menu.item.settings.label': 'Configuración',
+  'settings.server.loggedOut': 'Sesión cerrada',
+  'settings.server.logOut': 'Cerrar sesión',
+  'settings.server.insecure':
+    'Con http en una dirección pública el inicio de sesión no está cifrado. Usa https.',
+  'settings.server.auth.sso.tip':
+    'Para un proxy delante de Frigate con su propia página de inicio de sesión. La página se abre cuando hace falta.',
+  'settings.server.auth.option.sso': 'Página de inicio de sesión (SSO)',
   'settings.server.rtsp.localOnly.label': 'Solo en la red local',
   'settings.server.local.ssidUnavailable':
     'El nombre de la wifi no está disponible. Permite el acceso a la ubicación y actívala: Android exige ambas cosas.',
@@ -152,6 +161,7 @@ export default {
     'Bloquear la reproducción en orientación horizontal',
   'settings.toast.noServerData':
     'Debe proporcionar los datos del servidor Frigate NVR.',
+  'sso.title': 'Iniciar sesión: {host}',
   'storage.topBar.title': 'Almacenados',
   'storage.location.header': 'Ubicación',
   'storage.location.recordings': 'Videoclips y grabaciones',

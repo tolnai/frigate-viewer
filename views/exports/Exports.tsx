@@ -92,8 +92,7 @@ export const Exports: NavigationFunctionComponent = ({componentId}) => {
 
   useEffect(refresh, [refresh]);
 
-  const play = (item: IExport) =>
-    openModal('ExportPlayer', {item});
+  const play = (item: IExport) => openModal('ExportPlayer', {item});
 
   return (
     <Background>

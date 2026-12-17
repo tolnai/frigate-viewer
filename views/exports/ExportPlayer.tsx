@@ -2,7 +2,7 @@ import React from 'react';
 import {View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import {ModalTopBar} from '../../components/ModalTopBar';
-import {buildMediaUrl, canVlcConnect, withUserInfo} from '../../helpers/rest';
+import {buildMediaStreamUrl, buildMediaUrl} from '../../helpers/rest';
 import {selectServer} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
 import {VideoPlayer} from '../camera-event-clip/CameraEventClip';
@@ -17,7 +17,6 @@ export const ExportPlayer: NavigationFunctionComponent<IExportPlayerProps> = ({
   item,
 }) => {
   const server = useAppSelector(selectServer);
-  const url = buildMediaUrl(server, item.video_path);
 
   return (
     <View style={{flex: 1}}>
@@ -27,11 +26,9 @@ export const ExportPlayer: NavigationFunctionComponent<IExportPlayerProps> = ({
       />
       <View style={{flex: 1}}>
         <VideoPlayer
-          clipUrl={url}
+          clipUrl={buildMediaUrl(server, item.video_path)}
           fileName={`${item.id}.mp4`}
-          streamUrl={
-            canVlcConnect(server) ? withUserInfo(server, url) : undefined
-          }
+          streamUrl={buildMediaStreamUrl(item.video_path)}
         />
       </View>
     </View>

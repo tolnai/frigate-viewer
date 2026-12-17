@@ -1,4 +1,5 @@
 export default {
+  'api.error.sso': 'Inloggning krävs. Dra ned kameralistan för att logga in.',
   'api.error.connection':
     'Kan inte ansluta till {url}. Kontrollera protokoll, värd och port.',
   'api.frigateAuth.wrongCredentials':
@@ -69,6 +70,13 @@ export default {
   'menu.item.system.label': 'System',
   'menu.item.about.label': 'Om',
   'menu.item.settings.label': 'Inställningar',
+  'settings.server.loggedOut': 'Utloggad',
+  'settings.server.logOut': 'Logga ut',
+  'settings.server.insecure':
+    'Med http på en offentlig adress är inloggningen inte krypterad. Använd https.',
+  'settings.server.auth.sso.tip':
+    'För en proxy framför Frigate med egen inloggningssida. Sidan öppnas när inloggning behövs.',
+  'settings.server.auth.option.sso': 'Inloggningssida (SSO)',
   'settings.server.rtsp.localOnly.label': 'Endast på det lokala nätverket',
   'settings.server.local.ssidUnavailable':
     'Wifi-namnet är inte tillgängligt. Tillåt platsåtkomst och slå på plats: Android kräver båda.',
@@ -150,6 +158,7 @@ export default {
     'Lås uppspelningen i liggande riktning',
   'settings.toast.noServerData':
     'Du måste tillhandahålla Frigate NVR-serverdata.',
+  'sso.title': 'Logga in: {host}',
   'storage.topBar.title': 'Lagring',
   'storage.location.header': 'Filernas placering',
   'storage.location.recordings': 'Klipp och inspelningar',

@@ -25,11 +25,12 @@ public class TlsModule extends ReactContextBaseJavaModule {
     }
 
     @ReactMethod
-    public void configure(@Nullable String selfSignedHost, @Nullable String clientCertAlias) {
+    public void configure(@Nullable String host, boolean allowSelfSigned, @Nullable String clientCertAlias) {
         getReactApplicationContext()
                 .getSharedPreferences(MtlsOkHttpFactory.PREFS, Context.MODE_PRIVATE)
                 .edit()
-                .putString(MtlsOkHttpFactory.KEY_SELF_SIGNED_HOST, selfSignedHost)
+                .putString(MtlsOkHttpFactory.KEY_SELF_SIGNED_HOST, allowSelfSigned ? host : null)
+                .putString(MtlsOkHttpFactory.KEY_CERT_HOST, clientCertAlias == null ? null : host)
                 .putString(MtlsOkHttpFactory.KEY_ALIAS, clientCertAlias)
                 .apply();
         MtlsOkHttpFactory.CONNECTION_POOL.evictAll();

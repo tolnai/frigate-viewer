@@ -4,6 +4,8 @@ import crashlytics from './crashlytics';
 import {Server} from '../store/settings';
 import {useIntl} from 'react-intl';
 import {messages} from './rest.messages';
+import {isSsoLoginNeeded, isSsoStopped, requestSsoLogin, stopSso} from './sso';
+import {streamUrl} from './streamProxy';
 
 export const buildServerUrl = (server: Server) => {
   const {protocol, host, port, path} = server;
@@ -54,51 +56,25 @@ export const buildServerApiUrl = (
   return `${serverUrl}api${endpointPath}${queryString}`;
 };
 
-// VLC can't send the Frigate login cookie or a client certificate, and rejects self-signed
-// certificates.
-export const canVlcConnect = (server: Server) =>
-  server.auth !== 'frigate' &&
-  !(
-    server.protocol === 'https' &&
-    (server.allowSelfSigned || server.clientCertAlias)
-  );
+const encodePath = (path: string) =>
+  path.split('/').map(encodeURIComponent).join('/');
 
-// VLC ignores source.headers, so basic credentials go in the URL userinfo.
-export const withUserInfo = (server: Server, url: string) =>
-  server.auth === 'basic'
-    ? url.replace(
-        '://',
-        `://${encodeURIComponent(
-          server.credentials.username,
-        )}:${encodeURIComponent(server.credentials.password)}@`,
-      )
-    : url;
+// Path on the server of a file in the media directory of Frigate.
+const mediaPath = (path: string) =>
+  encodePath(path.replace(/^\/media\/frigate\//, ''));
 
-// URL of a file in the media directory of Frigate.
 export const buildMediaUrl = (server: Server, path: string) =>
-  `${buildServerUrl(server)}${path
-    .replace(/^\/media\/frigate\//, '')
-    .split('/')
-    .map(encodeURIComponent)
-    .join('/')}`;
+  `${buildServerUrl(server)}${mediaPath(path)}`;
 
-export const buildVodUrl = (
-  server: Server,
-  camera: string,
-  start: number,
-  end: number,
-) => {
-  const serverUrl = buildServerUrl(server);
-  if (!serverUrl) {
-    return undefined;
-  }
-  return withUserInfo(
-    server,
-    `${serverUrl}vod/${encodeURIComponent(camera)}/start/${Math.floor(
+// URLs for VLC.
+export const buildMediaStreamUrl = (path: string) => streamUrl(mediaPath(path));
+
+export const buildVodUrl = (camera: string, start: number, end: number) =>
+  streamUrl(
+    `vod/${encodeURIComponent(camera)}/start/${Math.floor(
       start,
     )}/end/${Math.ceil(end)}/index.m3u8`,
   );
-};
 
 export const authorizationHeader: (server: Server) => {
   Authorization?: string;
@@ -110,6 +86,8 @@ export const authorizationHeader: (server: Server) => {
         ).toString('base64')}`,
       }
     : {};
+
+class SsoError extends Error {}
 
 export const useRest = () => {
   const intl = useIntl();
@@ -151,6 +129,8 @@ export const useRest = () => {
     endpoint: string,
     options: QueryOptions = {},
   ): Promise<T> => {
+    // Tell it only once, not on every refresh.
+    const ssoErrorShown = isSsoStopped();
     try {
       const {queryParams, json} = options;
       const url = buildServerApiUrl(server, endpoint, queryParams);
@@ -169,6 +149,16 @@ export const useRest = () => {
           await login(server);
           loggedIn = true;
           response = await executeFetch();
+        }
+        if (isSsoLoginNeeded(server, response) && !loggedIn) {
+          loggedIn = true;
+          if (await requestSsoLogin()) {
+            response = await executeFetch();
+          }
+        }
+        if (isSsoLoginNeeded(server, response)) {
+          stopSso();
+          throw new SsoError(intl.formatMessage(messages['error.sso']));
         }
         if (response.status === 401) {
           crashlytics().log(`Unauthorized`);
@@ -217,6 +207,9 @@ export const useRest = () => {
           : error instanceof Error
           ? error.message
           : String(error);
+      if (error instanceof SsoError && ssoErrorShown) {
+        throw error;
+      }
       if (Platform.OS === 'android') {
         ToastAndroid.show(message, ToastAndroid.LONG);
       } else {

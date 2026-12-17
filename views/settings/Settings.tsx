@@ -1,7 +1,7 @@
 import {format} from 'date-fns';
 import React, {useEffect, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {Alert} from 'react-native';
+import {Alert, Pressable, Text, ToastAndroid} from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import {Button, View} from 'react-native-ui-lib';
@@ -12,6 +12,7 @@ import {Section} from '../../components/forms/Section';
 import {useStyles, useTheme} from '../../helpers/colors';
 import {dateFormats, languageCodes} from '../../helpers/dateFormat';
 import {languages} from '../../helpers/locale';
+import {clearSession, resetSso} from '../../helpers/sso';
 import {openMenuView, openModal} from '../../helpers/navigation';
 import {
   ISettings,
@@ -44,6 +45,10 @@ export const Settings: NavigationFunctionComponent = ({componentId}) => {
       textAlign: 'right',
       borderBottomWidth: 1,
       borderColor: theme.border,
+    },
+    link: {
+      paddingVertical: 8,
+      color: theme.link,
     },
     addServerButton: {
       marginVertical: 8,
@@ -121,16 +126,33 @@ export const Settings: NavigationFunctionComponent = ({componentId}) => {
         {
           text: intl.formatMessage(messages['server.remove.confirm']),
           style: 'destructive',
-          onPress: () =>
+          onPress: () => {
+            clearSession();
             dispatch(
               saveSettings({
                 ...settings,
                 servers: servers.filter((_, i) => i !== index),
               }),
-            ),
+            );
+          },
         },
       ],
     );
+
+  const usesSso = servers.some(
+    ({auth, local}) =>
+      auth === 'sso' || (local?.enabled && local.connection.auth === 'sso'),
+  );
+
+  const logOut = async () => {
+    await clearSession();
+    // The next request opens the login page.
+    resetSso();
+    ToastAndroid.show(
+      intl.formatMessage(messages['server.loggedOut']),
+      ToastAndroid.SHORT,
+    );
+  };
 
   const {locale, app, cameras, events} = settings;
   const automatic = intl.formatMessage(messages['locale.auto']);
@@ -149,6 +171,13 @@ export const Settings: NavigationFunctionComponent = ({componentId}) => {
               onRemovePress={() => removeServer(i)}
             />
           ))}
+          {usesSso && (
+            <Pressable onPress={logOut}>
+              <Text style={styles.link}>
+                {intl.formatMessage(messages['server.logOut'])}
+              </Text>
+            </Pressable>
+          )}
           {servers.length === 0 && (
             <Button
               label={intl.formatMessage(messages['action.add'])}

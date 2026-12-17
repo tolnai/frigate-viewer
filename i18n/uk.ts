@@ -1,4 +1,5 @@
 export default {
+  'api.error.sso': 'Потрібен вхід. Потягніть список камер униз, щоб увійти.',
   'api.error.connection':
     'Не вдалося підключитися до {url}. Перевірте протокол, хост і порт.',
   'api.frigateAuth.wrongCredentials':
@@ -71,6 +72,13 @@ export default {
   'menu.item.system.label': 'Система',
   'menu.item.about.label': 'Про застосунок',
   'menu.item.settings.label': 'Налаштування',
+  'settings.server.loggedOut': 'Ви вийшли',
+  'settings.server.logOut': 'Вийти',
+  'settings.server.insecure':
+    'З http на публічній адресі вхід не шифрується. Використовуйте https.',
+  'settings.server.auth.sso.tip':
+    'Для проксі перед Frigate з власною сторінкою входу. Сторінка відкривається, коли потрібен вхід.',
+  'settings.server.auth.option.sso': 'Сторінка входу (SSO)',
   'settings.server.rtsp.localOnly.label': 'Лише в локальній мережі',
   'settings.server.local.ssidUnavailable':
     'Назва Wi-Fi недоступна. Дозвольте доступ до геоданих і ввімкніть їх: Android вимагає обидва.',
@@ -153,6 +161,7 @@ export default {
     'Заблокувати відтворення в альбомній орієнтації',
   'settings.toast.noServerData':
     'Вам потрібно надати дані сервера Frigate NVR.',
+  'sso.title': 'Вхід: {host}',
   'storage.topBar.title': 'Зберігання',
   'storage.location.header': 'Розташування',
   'storage.location.recordings': 'Кліпи та записи',

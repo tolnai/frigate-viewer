@@ -16,6 +16,13 @@ export const messages = makeMessages('settings', {
   'server.path.label': 'Path',
   'server.auth.label': 'Type of authorization',
   'server.auth.option.none': 'None',
+  'server.auth.option.sso': 'Login page (SSO)',
+  'server.auth.sso.tip':
+    'For a proxy in front of Frigate with its own login page. The page opens when a login is needed.',
+  'server.insecure':
+    'The login is not encrypted with http on a public address. Use https.',
+  'server.logOut': 'Log out',
+  'server.loggedOut': 'Logged out',
   'server.username.label': 'Username',
   'server.password.label': 'Password',
   'server.rtsp.header': 'Live stream',

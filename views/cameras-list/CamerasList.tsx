@@ -3,6 +3,7 @@ import {useIntl} from 'react-intl';
 import {FlatList, Text} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import {useRest} from '../../helpers/rest';
+import {resetSso} from '../../helpers/sso';
 import {
   selectAvailableCameras,
   setAvailableCameras,
@@ -127,8 +128,14 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
       });
   };
 
+  const refreshByUser = () => {
+    resetSso();
+    refresh();
+  };
+
   useEffect(() => {
     if (server.host) {
+      resetSso();
       refresh();
     }
   }, [server]);
@@ -150,7 +157,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
       {showRecentEvents && <RecentEvents refreshKey={refreshCount} />}
       {!loading && cameras.length === 0 && (
         <View>
-          <Refresh refreshing={loading} onRefresh={refresh} />
+          <Refresh refreshing={loading} onRefresh={refreshByUser} />
           <Text style={styles.noCameras}>
             {intl.formatMessage(messages['noCameras'])}
           </Text>
@@ -164,7 +171,9 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
         key={numColumns}
         keyExtractor={cameraName => cameraName}
         numColumns={numColumns}
-        refreshControl={<Refresh refreshing={loading} onRefresh={refresh} />}
+        refreshControl={
+          <Refresh refreshing={loading} onRefresh={refreshByUser} />
+        }
       />
     </Background>
   );

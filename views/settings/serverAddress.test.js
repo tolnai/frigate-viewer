@@ -1,4 +1,4 @@
-import {parseAddress, portForProtocol} from './serverAddress';
+import {isPrivateHost, parseAddress, portForProtocol} from './serverAddress';
 
 describe('parseAddress', () => {
   it('splits a full address', () => {
@@ -28,4 +28,21 @@ describe('portForProtocol', () => {
     expect(portForProtocol('https', 443)).toBe(443);
     expect(portForProtocol('https', null)).toBeNull();
   });
+});
+
+describe('isPrivateHost', () => {
+  it.each([
+    'frigate',
+    '10.1.2.3',
+    '192.168.1.5',
+    '172.20.0.2',
+    '100.100.1.1',
+    'nvr.local',
+    'fd00::1',
+  ])('accepts %s', host => expect(isPrivateHost(host)).toBe(true));
+
+  it.each(['cam.example.com', '8.8.8.8', '172.40.0.1', '100.200.1.1'])(
+    'rejects %s',
+    host => expect(isPrivateHost(host)).toBe(false),
+  );
 });

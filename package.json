@@ -34,6 +34,7 @@
     "react-native-svg": "15.6.0",
     "react-native-svg-charts": "github:piwko28/react-native-svg-charts",
     "react-native-ui-lib": "^7.46.3",
+    "react-native-webview": "~13.16.0",
     "react-redux": "^8.1.2",
     "redux": "^4.2.1",
     "redux-persist": "^6.0.0",
@@ -63,5 +64,8 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "overrides": {
+    "lodash": "^4.18.1"
   }
 }

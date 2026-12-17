@@ -25,7 +25,6 @@ import {
   authorizationHeader,
   buildServerApiUrl,
   buildVodUrl,
-  canVlcConnect,
 } from '../../helpers/rest';
 import Share from 'react-native-share';
 import {clipFilename} from '../camera-events/eventHelpers';
@@ -44,10 +43,10 @@ interface ICameraEventClipProps {
 const WINDOW_PADDING = 5 * 60;
 
 interface IVideoPlayerProps {
-  // Downloaded for sharing, and for playback when there is no streamUrl.
+  streamUrl?: string;
+  // File to share. Sharing is not possible without it.
   clipUrl?: string;
   fileName?: string;
-  streamUrl?: string;
   // Time of the first frame, for the timestamp.
   startTime?: number;
   // Recording of this camera is previewed while dragging the slider.
@@ -72,25 +71,6 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
     player: {
       width: '100%',
       height: '100%',
-    },
-    overlayWrapper: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      width: '100%',
-      height: '100%',
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      backgroundColor: theme.background,
-    },
-    errorText: {
-      color: theme.text,
-      fontSize: 18,
-      textAlign: 'center',
-    },
-    progressText: {
-      color: theme.text,
     },
     tools: {
       position: 'absolute',
@@ -122,11 +102,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   const [progressInfo, setProgressInfo] = useState<VLCProgressEvent>();
   const player = useRef<VLCPlayerInstance>(null);
   const server = useAppSelector(selectServer);
-  const [uri, setUri] = useState<string | undefined>(streamUrl);
-  const [loading, setLoading] = useState<boolean>(!streamUrl);
   const initialSeekDone = useRef(false);
-  const [progress, setProgress] = useState(0);
-  const [error, setError] = useState<string>();
   // Position of the slider while it is dragged.
   const [scrubTime, setScrubTime] = useState<number>();
   const pausedByScrub = useRef(false);
@@ -255,7 +231,9 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
     if (!clipUrl) {
       return;
     }
-    const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${fileName}`;
+    // Names come from the server, they must not lead out of the cache.
+    const safeName = fileName.replace(/[^\p{L}\p{N}._-]/gu, '_');
+    const filePath = `${RNFetchBlob.fs.dirs.CacheDir}/${safeName}`;
     RNFetchBlob.session('playback').dispose();
     await RNFetchBlob.config({
       fileCache: true,
@@ -266,71 +244,21 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   }, [clipUrl, fileName, server]);
 
   useEffect(() => {
-    if (streamUrl) {
-      initialSeekDone.current = false;
-      setUri(streamUrl);
-      setLoading(false);
-      return;
-    }
-    if (!clipUrl) {
-      return;
-    }
-    (async () => {
-      try {
-        setLoading(true);
-        const dirs = RNFetchBlob.fs.dirs;
-        const filePath = `${dirs.CacheDir}/${fileName}`;
-        RNFetchBlob.session('playback').dispose();
-        const downloader = RNFetchBlob.config({
-          fileCache: true,
-          session: 'playback',
-          path: filePath,
-        });
-        await downloader
-          .fetch('GET', clipUrl, authorizationHeader(server))
-          .progress((received, total) => {
-            const progress = Math.round((received / total) * 100);
-            setProgress(progress);
-          });
-        setUri(filePath);
-        setLoading(false);
-      } catch (err) {
-        crashlytics().recordError(err as Error);
-        setLoading(false);
-        setError(JSON.stringify(err));
-      }
-    })();
-  }, [clipUrl, server, streamUrl]);
+    initialSeekDone.current = false;
+  }, [streamUrl]);
 
   const share = async () => {
     try {
-      const filePath = streamUrl ? await download() : uri;
+      const filePath = await download();
       await Share.open({url: `file://${filePath}`});
     } catch (err) {
       crashlytics().recordError(err as Error);
     }
   };
 
-  if (error) {
-    return (
-      <View style={styles.overlayWrapper}>
-        <Text style={styles.errorText}>{error}</Text>
-      </View>
-    );
-  }
-
-  if (loading) {
-    return (
-      <View style={styles.overlayWrapper}>
-        <ActivityIndicator size="large" color={theme.text} />
-        <Text style={styles.progressText}>{progress}%</Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.wrapper}>
-      {uri && (
+      {streamUrl && (
         <ZoomableView>
           <VideoHUD
             paused={paused}
@@ -341,7 +269,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
             <VLCPlayer
               ref={player}
               paused={paused}
-              source={{uri}}
+              source={{uri: streamUrl}}
               style={[styles.player]}
               onProgress={onProgress}
               onStopped={onStopped}
@@ -390,16 +318,12 @@ export const CameraEventClip: NavigationFunctionComponent<
 
   const fileName = useMemo(() => clipFilename(event), [event]);
 
-  // Servers that VLC can't connect to keep the download path.
   const stream = useMemo(() => {
-    if (!canVlcConnect(server)) {
-      return undefined;
-    }
     const now = Math.floor(Date.now() / 1000);
     const eventEnd = event.end_time || now;
     const windowStart = Math.floor(event.start_time - WINDOW_PADDING);
     const windowEnd = Math.min(eventEnd + WINDOW_PADDING, now);
-    const url = buildVodUrl(server, event.camera, windowStart, windowEnd);
+    const url = buildVodUrl(event.camera, windowStart, windowEnd);
     return url
       ? {
           url,
@@ -410,7 +334,7 @@ export const CameraEventClip: NavigationFunctionComponent<
           },
         }
       : undefined;
-  }, [event, server]);
+  }, [event]);
 
   return (
     <View style={{flex: 1}}>

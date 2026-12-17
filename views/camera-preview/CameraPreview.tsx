@@ -4,11 +4,10 @@ import {ToastAndroid, View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import {ModalTopBar, ModalTopBarIcon} from '../../components/ModalTopBar';
 import {useStyles} from '../../helpers/colors';
-import {buildVodUrl, canVlcConnect} from '../../helpers/rest';
+import {buildVodUrl} from '../../helpers/rest';
 import {openEventsFromPreview} from '../../helpers/navigation';
 import {pinCameraShortcut} from '../../helpers/shortcuts';
 import {selectAvailableCameras} from '../../store/events';
-import {selectServer} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
 import {VideoPlayer} from '../camera-event-clip/CameraEventClip';
 import {HistoryPanel} from './HistoryPanel';
@@ -37,7 +36,6 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
     },
   }));
   const intl = useIntl();
-  const server = useAppSelector(selectServer);
   const cameras = useAppSelector(selectAvailableCameras);
   const [cameraName, setCameraName] = useState(initialCameraName);
   const [historyOpen, setHistoryOpen] = useState(initialStart !== undefined);
@@ -48,13 +46,12 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
     () =>
       start !== undefined
         ? buildVodUrl(
-            server,
             cameraName,
             start,
             Math.min(start + 3600, Date.now() / 1000),
           )
         : undefined,
-    [cameraName, server, start],
+    [cameraName, start],
   );
 
   const addShortcut = async () => {
@@ -76,14 +73,12 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
           messages[recordingUrl ? 'history' : 'live'],
         )}`}
         onClose={() => Navigation.dismissModal(componentId)}>
-        {canVlcConnect(server) && (
-          <ModalTopBarIcon
-            icon="history"
-            label={intl.formatMessage(messages.history)}
-            active={historyOpen}
-            onPress={() => setHistoryOpen(!historyOpen)}
-          />
-        )}
+        <ModalTopBarIcon
+          icon="history"
+          label={intl.formatMessage(messages.history)}
+          active={historyOpen}
+          onPress={() => setHistoryOpen(!historyOpen)}
+        />
         <ModalTopBarIcon
           icon="pushpin"
           label={intl.formatMessage(messages.addShortcut)}

@@ -10,7 +10,10 @@ import {SwitchRow} from '../../components/forms/Row';
 import {useStyles} from '../../helpers/colors';
 import {Server, ServerConnection} from '../../store/settings';
 import {messages} from './messages';
-import {parseAddress, portForProtocol} from './serverAddress';
+import {isPrivateHost, parseAddress, portForProtocol} from './serverAddress';
+
+const hasCredentials = (auth: ServerConnection['auth']) =>
+  auth === 'basic' || auth === 'frigate';
 
 export const connectionSchema = (requiredError: string) => ({
   protocol: yup.string().required(requiredError),
@@ -18,7 +21,7 @@ export const connectionSchema = (requiredError: string) => ({
   port: yup.number().nullable(),
   auth: yup.string(),
   credentials: yup.object().when('auth', {
-    is: (auth: ServerConnection['auth']) => auth !== 'none',
+    is: hasCredentials,
     then: () =>
       yup.object().shape({
         username: yup.string().required(requiredError),
@@ -45,6 +48,11 @@ export const ConnectionFields: FC<IConnectionFieldsProps> = ({
     },
     tip: {
       color: theme.text,
+      fontSize: 12,
+    },
+    warning: {
+      color: theme.error,
+      fontSize: 12,
     },
   }));
   const intl = useIntl();
@@ -127,10 +135,26 @@ export const ConnectionFields: FC<IConnectionFieldsProps> = ({
           },
           {value: 'basic', label: 'BasicAuth'},
           {value: 'frigate', label: 'Frigate auth'},
+          {
+            value: 'sso',
+            label: intl.formatMessage(messages['server.auth.option.sso']),
+          },
         ]}
         onValueChange={set('auth')}
       />
-      {value('auth') !== 'none' && (
+      {value('auth') === 'sso' && (
+        <Text style={styles.tip}>
+          {intl.formatMessage(messages['server.auth.sso.tip'])}
+        </Text>
+      )}
+      {value('protocol') === 'http' &&
+        value('auth') !== 'none' &&
+        !isPrivateHost(value('host') ?? '') && (
+          <Text style={styles.warning}>
+            {intl.formatMessage(messages['server.insecure'])}
+          </Text>
+        )}
+      {hasCredentials(value('auth')) && (
         <>
           <Label
             text={intl.formatMessage(messages['server.username.label'])}
