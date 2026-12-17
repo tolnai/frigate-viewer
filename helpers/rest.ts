@@ -1,5 +1,5 @@
 import {Buffer} from 'buffer';
-import {Alert, Platform, ToastAndroid} from 'react-native';
+import {ToastAndroid} from 'react-native';
 import crashlytics from './crashlytics';
 import {Server} from '../store/settings';
 import {useIntl} from 'react-intl';
@@ -210,11 +210,7 @@ export const useRest = () => {
       if (error instanceof SsoError && ssoErrorShown) {
         throw error;
       }
-      if (Platform.OS === 'android') {
-        ToastAndroid.show(message, ToastAndroid.LONG);
-      } else {
-        Alert.alert(message);
-      }
+      ToastAndroid.show(message, ToastAndroid.LONG);
       throw error;
     }
   };

@@ -1,4 +1,4 @@
-import {Alert, Platform, ToastAndroid} from 'react-native';
+import {Platform, ToastAndroid} from 'react-native';
 import {useRest} from './rest';
 
 jest.mock('react-intl', () => ({
@@ -222,21 +222,6 @@ describe('REST requests', () => {
     await jest.advanceTimersByTimeAsync(300);
     await expect(result).resolves.toBe('logs');
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(toast).not.toHaveBeenCalled();
-  });
-
-  it('shows errors on iOS', async () => {
-    jest.replaceProperty(Platform, 'OS', 'ios');
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    fetchMock.mockResolvedValue(response('<html>', 503));
-
-    const result = useRest().get(server, 'config');
-    const rejection = result.catch(error => error);
-    await jest.advanceTimersByTimeAsync(300);
-    expect(await rejection).toBeInstanceOf(Error);
-    expect(alert).toHaveBeenCalledWith(
-      'The server returned an error (HTTP 503).',
-    );
     expect(toast).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,6 @@
 # Frigate Viewer CE
 
-Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-engineering/frigate-viewer](https://github.com/sp-engineering/frigate-viewer), which has received no public code changes since v14.3.0 (October 2024). The app installs next to the Play Store version.
+Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-engineering/frigate-viewer](https://github.com/sp-engineering/frigate-viewer), which has received no public code changes since v14.3.0 (October 2024). The app installs next to the Play Store version. Only Android is supported.
 
 ## Changes compared to the original
 
@@ -110,7 +110,7 @@ The original app accepts any HTTPS certificate. This fork does not. If your serv
 - RTSP is used only in the camera preview. The camera list refreshes still images.
 - RTSP is not encrypted. Outside your home network, use it through a VPN.
 - Login pages (SSO) can't be used together with a client certificate or a self-signed certificate.
-- Only Android is supported. The iOS code is inherited from the original and does not work with the new native parts.
+- Only Android is supported. The iOS version of the original was removed, because the new features need native code that exists only for Android, and the fork has no way to test and distribute an iOS app.
 
 ## Security
 
