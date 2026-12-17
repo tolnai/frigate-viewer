@@ -37,6 +37,8 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 
 You need a 64-bit ARM device (arm64-v8a) with Android 7 or newer. To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
 
+The version numbers of this fork are independent of the Play Store version. Version 15.0.0 follows 14.4.0, the first release of the fork.
+
 ### Server address
 
 You can paste the whole address from your browser in the **Host** field. Port 5000 of Frigate uses `http`, port 8971 uses `https` and Frigate login.
