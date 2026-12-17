@@ -7,6 +7,7 @@ import {
   selectAvailableCameras,
   setAvailableCameras,
   setAvailableLabels,
+  setAvailableStreams,
   setAvailableZones,
 } from '../../store/events';
 import {selectCamerasNumColumns, selectServer} from '../../store/settings';
@@ -20,11 +21,15 @@ import {useStyles} from '../../helpers/colors';
 import {View} from 'react-native-ui-lib';
 import {Refresh} from '../../components/Refresh';
 import {RecentEvents} from './RecentEvents';
+import {
+  getCameraStreams,
+  ILiveStreamsConfig,
+} from '../camera-preview/liveStreams';
 
-interface IConfigResponse {
+interface IConfigResponse extends ILiveStreamsConfig {
   cameras: Record<
     string,
-    {
+    ILiveStreamsConfig['cameras'][string] & {
       zones: Record<string, unknown>;
     }
   >;
@@ -83,6 +88,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
         dispatch(setAvailableCameras(availableCameras));
         dispatch(setAvailableLabels(availableLabels));
         dispatch(setAvailableZones(availableZones));
+        dispatch(setAvailableStreams(getCameraStreams(config)));
       })
       .catch(() => {
         dispatch(setAvailableCameras([]));

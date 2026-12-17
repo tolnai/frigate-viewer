@@ -51,6 +51,15 @@ export interface Credentials {
   password: string;
 }
 
+export interface RtspSettings {
+  enabled: boolean;
+  // Port of the go2rtc restream on the Frigate host.
+  port?: number | null;
+  credentials?: Partial<Credentials>;
+  // Selected go2rtc stream by camera name.
+  streams?: Record<string, string>;
+}
+
 export interface Server {
   protocol: 'http' | 'https';
   host: string;
@@ -62,6 +71,7 @@ export interface Server {
   allowSelfSigned?: boolean;
   // Android KeyChain alias of the client certificate (mTLS).
   clientCertAlias?: string;
+  rtsp?: RtspSettings;
 }
 
 export interface ISettings {
@@ -100,6 +110,10 @@ export const emptyServer = (): Server => ({
     password: '',
   },
   allowSelfSigned: false,
+  rtsp: {
+    enabled: false,
+    port: 8554,
+  },
 });
 
 export const initialSettings: ISettings = {
@@ -190,6 +204,16 @@ export const settingsStore = createSlice({
     setCameraPreviewHeight: (state, action: PayloadAction<number>) => {
       state.v1.cameras.previewHeight = action.payload;
     },
+    setCameraStream: (
+      state,
+      action: PayloadAction<{camera: string; stream: string}>,
+    ) => {
+      const rtsp = state.v1.servers[0]?.rtsp;
+      if (rtsp) {
+        const {camera, stream} = action.payload;
+        rtsp.streams = {...rtsp.streams, [camera]: stream};
+      }
+    },
     setEventSnapshotHeight: (state, action: PayloadAction<number>) => {
       state.v1.events.snapshotHeight = action.payload;
     },
@@ -200,8 +224,12 @@ export const settingsStore = createSlice({
  * ACTIONS
  **/
 
-export const {saveSettings, setCameraPreviewHeight, setEventSnapshotHeight} =
-  settingsStore.actions;
+export const {
+  saveSettings,
+  setCameraPreviewHeight,
+  setCameraStream,
+  setEventSnapshotHeight,
+} = settingsStore.actions;
 
 /**
  * SELECTORS

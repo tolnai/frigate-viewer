@@ -38,6 +38,9 @@ declare module '@lunarr/vlc-player' {
     // onSnapshot?: (snapshotEvent: any) => void;
     // onLoadStart?: (loadStartEvent: any) => void;
 
+    /* LibVLC options. The last one is ignored by the native code. */
+    initOptions?: string[];
+
     source: Source | number;
     play?: (paused: boolean) => void;
     snapshot?: (path: string) => void;

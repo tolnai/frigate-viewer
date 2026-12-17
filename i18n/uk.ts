@@ -15,6 +15,8 @@ export default {
   'author.usedLibs.header': 'Список використаних бібліотек:',
   'author.error.cantOpenLink':
     'Не можете знайти додаток, щоб відкрити це посилання.',
+  'cameraPreview.error.rtsp':
+    'Потік RTSP недоступний. Натомість показуються оновлювані зображення.',
   'camerasList.topBar.title': 'Список камер',
   'camerasList.noCameras': 'Без камер',
   'cameraEvents.topBar.general.title': 'Події',
@@ -65,6 +67,13 @@ export default {
   'settings.server.auth.option.none': 'Немає',
   'settings.server.username.label': "Ім'я користувача",
   'settings.server.password.label': 'Пароль',
+  'settings.server.rtsp.header': 'Пряма трансляція',
+  'settings.server.rtsp.enabled.label': 'Перегляд камери через RTSP',
+  'settings.server.rtsp.enabled.tip':
+    'Відео зі звуком у перегляді камери. Камері потрібен потік go2rtc у Frigate, а порт має бути доступним із телефона.',
+  'settings.server.rtsp.port.label': 'Порт RTSP',
+  'settings.server.rtsp.username.label': 'Ім’я користувача RTSP (необов’язково)',
+  'settings.server.rtsp.password.label': 'Пароль RTSP (необов’язково)',
   'settings.server.tls.header': 'Безпека',
   'settings.server.allowSelfSigned.label': 'Дозволити самопідписаний сертифікат',
   'settings.server.allowSelfSigned.tip':

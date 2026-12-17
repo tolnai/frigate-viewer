@@ -15,6 +15,8 @@ export default {
   'author.usedLibs.header': 'Liste der verwendeten Bibliotheken:',
   'author.error.cantOpenLink':
     'Ich kann keine App finden, um diesen Link zu öffnen.',
+  'cameraPreview.error.rtsp':
+    'Der RTSP-Stream ist nicht verfügbar. Stattdessen werden aktualisierte Bilder angezeigt.',
   'camerasList.topBar.title': 'Liste der Kameras',
   'camerasList.noCameras': 'Keine Kameras',
   'cameraEvents.topBar.general.title': 'Ereignisse',
@@ -65,6 +67,13 @@ export default {
   'settings.server.auth.option.none': 'Keine',
   'settings.server.username.label': 'Benutzername',
   'settings.server.password.label': 'Passwort',
+  'settings.server.rtsp.header': 'Livestream',
+  'settings.server.rtsp.enabled.label': 'RTSP-Kameravorschau',
+  'settings.server.rtsp.enabled.tip':
+    'Video mit Ton in der Kameravorschau. Die Kamera braucht einen go2rtc-Stream in Frigate, und der Port muss vom Telefon erreichbar sein.',
+  'settings.server.rtsp.port.label': 'RTSP-Port',
+  'settings.server.rtsp.username.label': 'RTSP-Benutzername (optional)',
+  'settings.server.rtsp.password.label': 'RTSP-Passwort (optional)',
   'settings.server.tls.header': 'Sicherheit',
   'settings.server.allowSelfSigned.label': 'Selbstsigniertes Zertifikat zulassen',
   'settings.server.allowSelfSigned.tip':

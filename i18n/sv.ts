@@ -14,6 +14,8 @@ export default {
   'author.usedLibs.header': 'Lista över använda bibliotek:',
   'author.error.cantOpenLink':
     'Det går inte att hitta någon app för att öppna den här länken.',
+  'cameraPreview.error.rtsp':
+    'RTSP-strömmen är inte tillgänglig. Visar uppdaterade bilder i stället.',
   'camerasList.topBar.title': 'Lista över kameror',
   'camerasList.noCameras': 'Inga kameror',
   'cameraEvents.topBar.general.title': 'Händelser',
@@ -64,6 +66,13 @@ export default {
   'settings.server.auth.option.none': 'Ingen',
   'settings.server.username.label': 'Användarnamn',
   'settings.server.password.label': 'Lösenord',
+  'settings.server.rtsp.header': 'Direktsändning',
+  'settings.server.rtsp.enabled.label': 'Kameraförhandsvisning via RTSP',
+  'settings.server.rtsp.enabled.tip':
+    'Video med ljud i kameraförhandsvisningen. Kameran behöver en go2rtc-ström i Frigate och porten måste kunna nås från telefonen.',
+  'settings.server.rtsp.port.label': 'RTSP-port',
+  'settings.server.rtsp.username.label': 'RTSP-användarnamn (valfritt)',
+  'settings.server.rtsp.password.label': 'RTSP-lösenord (valfritt)',
   'settings.server.tls.header': 'Säkerhet',
   'settings.server.allowSelfSigned.label': 'Tillåt självsignerat certifikat',
   'settings.server.allowSelfSigned.tip':

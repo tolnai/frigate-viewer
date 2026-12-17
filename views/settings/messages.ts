@@ -22,6 +22,13 @@ export const messages = makeMessages('settings', {
   'server.auth.option.none': 'None',
   'server.username.label': 'Username',
   'server.password.label': 'Password',
+  'server.rtsp.header': 'Live stream',
+  'server.rtsp.enabled.label': 'RTSP camera preview',
+  'server.rtsp.enabled.tip':
+    'Video with sound in the camera preview. The camera needs a go2rtc stream in Frigate, and the port must be reachable from your phone.',
+  'server.rtsp.port.label': 'RTSP port',
+  'server.rtsp.username.label': 'RTSP username (optional)',
+  'server.rtsp.password.label': 'RTSP password (optional)',
   'server.tls.header': 'Security',
   'server.allowSelfSigned.label': 'Allow self-signed certificate',
   'server.allowSelfSigned.tip':

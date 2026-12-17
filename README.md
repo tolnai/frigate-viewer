@@ -14,6 +14,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Client certificates (mTLS), for example behind Cloudflare | [m2teusz](https://github.com/m2teusz/frigate-viewer) |
 | Better dropdown dialogs and Frigate update check | m2teusz |
 | Bounding boxes can be turned off | [thenatog](https://github.com/thenatog/frigate-viewer) |
+| RTSP live view with sound, stream selection per camera | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
 | APK built by GitHub Actions | m2teusz, this fork |
 
@@ -24,13 +25,22 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 
 You need a 64-bit ARM device (arm64-v8a) with Android 6 or newer. To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
 
+### RTSP live view
+
+1. Configure [go2rtc streams](https://docs.frigate.video/configuration/live) in Frigate, and make port 8554 reachable from your phone.
+2. Turn on **Settings → Server → RTSP camera preview**.
+3. Set **Settings → Cameras → Action on press** to **Camera preview**, then tap a camera.
+
+The app reads the cameras and their streams from Frigate. If a camera has more streams (for example `garden` and `garden_sub`), tap the stream name in the preview to switch. Sound is off until you tap the speaker. If the stream is not available, the app shows refreshed images.
+
 ### Self-signed certificates
 
 The original app accepts any HTTPS certificate. This fork does not. If your server uses a self-signed certificate (Frigate does this by default on port 8971), turn on **Settings → Server → Allow self-signed certificate**.
 
 ## Known limitations
 
-- Live view refreshes a still image. There is no RTSP live view yet.
+- RTSP is used only in the camera preview. The camera list refreshes still images.
+- RTSP is not encrypted. Outside your home network, use it through a VPN.
 - With Frigate login, a self-signed certificate or a client certificate, event clips are downloaded before playback instead of being streamed.
 - iOS code is inherited from the original and is not tested.
 

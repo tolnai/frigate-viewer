@@ -11,6 +11,7 @@ import {Section} from '../../components/forms/Section';
 import {emptyServer, Server} from '../../store/settings';
 import {useAppDispatch} from '../../store/store';
 import {messages} from './messages';
+import {defaultRtspPort} from '../camera-preview/liveStreams';
 import {ActionBar, Switch, View} from 'react-native-ui-lib';
 import {ScrollView} from 'react-native-gesture-handler';
 import {useTheme, useStyles} from '../../helpers/colors';
@@ -241,6 +242,58 @@ export const ServerForm: NavigationFunctionComponent<ServerProps> = ({
                       onBlur={handleBlur('password')}
                       onChangeText={handleChange('credentials.password')}
                       keyboardType="default"
+                      secureTextEntry={true}
+                    />
+                  </Label>
+                </>
+              )}
+            </Section>
+            <Section
+              header={intl.formatMessage(messages['server.rtsp.header'])}>
+              <Label
+                text={intl.formatMessage(
+                  messages['server.rtsp.enabled.label'],
+                )}>
+                <Switch
+                  value={!!values.rtsp?.enabled}
+                  onValueChange={value => setFieldValue('rtsp.enabled', value)}
+                />
+                <Text style={styles.tip}>
+                  {intl.formatMessage(messages['server.rtsp.enabled.tip'])}
+                </Text>
+              </Label>
+              {values.rtsp?.enabled && (
+                <>
+                  <Label
+                    text={intl.formatMessage(
+                      messages['server.rtsp.port.label'],
+                    )}>
+                    <Input
+                      value={`${values.rtsp.port || ''}`}
+                      onChangeText={value =>
+                        setFieldValue('rtsp.port', parseInt(value, 10) || null)
+                      }
+                      placeholder={`${defaultRtspPort}`}
+                      keyboardType="numeric"
+                    />
+                  </Label>
+                  <Label
+                    text={intl.formatMessage(
+                      messages['server.rtsp.username.label'],
+                    )}>
+                    <Input
+                      value={values.rtsp.credentials?.username}
+                      onChangeText={handleChange('rtsp.credentials.username')}
+                      autoCapitalize="none"
+                    />
+                  </Label>
+                  <Label
+                    text={intl.formatMessage(
+                      messages['server.rtsp.password.label'],
+                    )}>
+                    <Input
+                      value={values.rtsp.credentials?.password}
+                      onChangeText={handleChange('rtsp.credentials.password')}
                       secureTextEntry={true}
                     />
                   </Label>

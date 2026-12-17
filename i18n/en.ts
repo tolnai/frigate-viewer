@@ -16,6 +16,8 @@ export default {
   'author.buyMeCoffee.buttonText': 'Buy me a coffee',
   'author.usedLibs.header': 'Used libraries:',
   'author.error.cantOpenLink': "Can't find any app to open this link.",
+  'cameraPreview.error.rtsp':
+    'The RTSP stream is not available. Showing refreshed images instead.',
   'camerasList.topBar.title': 'List of cameras',
   'camerasList.noCameras': 'No cameras',
   'cameraEvents.topBar.general.title': 'Events',
@@ -66,6 +68,13 @@ export default {
   'settings.server.auth.option.none': 'None',
   'settings.server.username.label': 'Username',
   'settings.server.password.label': 'Password',
+  'settings.server.rtsp.header': 'Live stream',
+  'settings.server.rtsp.enabled.label': 'RTSP camera preview',
+  'settings.server.rtsp.enabled.tip':
+    'Video with sound in the camera preview. The camera needs a go2rtc stream in Frigate, and the port must be reachable from your phone.',
+  'settings.server.rtsp.port.label': 'RTSP port',
+  'settings.server.rtsp.username.label': 'RTSP username (optional)',
+  'settings.server.rtsp.password.label': 'RTSP password (optional)',
   'settings.server.tls.header': 'Security',
   'settings.server.allowSelfSigned.label': 'Allow self-signed certificate',
   'settings.server.allowSelfSigned.tip':
