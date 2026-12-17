@@ -13,6 +13,8 @@ interface IProgressBarProps {
   duration: number;
   marker?: {start: number; end: number};
   onPausePress?: (paused: boolean) => void;
+  muted?: boolean;
+  onMutePress?: (muted: boolean) => void;
   // Position while dragging, undefined when the dragging ends.
   onScrub?: (pos?: number) => void;
   onSeek?: (pos: number) => void;
@@ -24,6 +26,8 @@ export const ProgressBar: FC<IProgressBarProps> = ({
   duration,
   marker,
   onPausePress,
+  muted,
+  onMutePress,
   onScrub,
   onSeek,
 }) => {
@@ -42,6 +46,13 @@ export const ProgressBar: FC<IProgressBarProps> = ({
     button: {
       width: 56,
       height: 52,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    muteButton: {
+      width: 44,
+      height: 52,
+      marginRight: -12,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -148,6 +159,17 @@ export const ProgressBar: FC<IProgressBarProps> = ({
         </View>
       </GestureDetector>
       <Text style={styles.text}>{formatVideoTime(duration)}</Text>
+      {onMutePress && (
+        <TouchableOpacity
+          style={styles.muteButton}
+          onPress={() => onMutePress(!muted)}>
+          <Icon
+            name={muted ? 'volume-x' : 'volume-2'}
+            color={theme.text}
+            size={24}
+          />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

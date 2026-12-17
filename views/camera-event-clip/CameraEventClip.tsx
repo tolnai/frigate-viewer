@@ -39,6 +39,9 @@ interface ICameraEventClipProps {
 // Seconds of footage shown before and after the event.
 const WINDOW_PADDING = 5 * 60;
 
+// Kept for the next video until the app is closed.
+let playbackMuted = false;
+
 interface IVideoPlayerProps {
   streamUrl?: string;
   // File to share. Sharing is not possible without it.
@@ -95,6 +98,11 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   const dateLocale = useDateLocale();
 
   const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(playbackMuted);
+  const onMuted = (value: boolean) => {
+    playbackMuted = value;
+    setMuted(value);
+  };
   const [ended, setEnded] = useState(false);
   // A player that reached the end can't seek or play, a new one replaces it.
   const [playerKey, setPlayerKey] = useState(0);
@@ -250,6 +258,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
               ref={player}
               paused={paused}
               source={{uri: streamUrl}}
+              volume={muted ? 0 : 100}
               style={[styles.player]}
               onProgress={onProgress}
               continueAudioInBackground={false}
@@ -267,6 +276,8 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
           duration={progressInfo.duration}
           marker={eventRange}
           onPausePress={onPaused}
+          muted={muted}
+          onMutePress={onMuted}
           onScrub={scrub}
           onSeek={seek}
         />
