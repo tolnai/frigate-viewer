@@ -74,6 +74,13 @@ export default {
   'settings.server.auth.option.none': 'Nenhuma',
   'settings.server.username.label': 'Nome de usuário',
   'settings.server.password.label': 'Senha',
+  'settings.server.tls.header': 'Segurança',
+  'settings.server.allowSelfSigned.label': 'Permitir certificado autoassinado',
+  'settings.server.allowSelfSigned.tip':
+    'Desativa a verificação do certificado deste servidor. Use apenas em uma rede confiável.',
+  'settings.server.clientCert.label': 'Certificado de cliente (mTLS)',
+  'settings.server.clientCert.choose': 'Escolher certificado',
+  'settings.server.clientCert.remove': 'Remover',
   'settings.server.useDemoServerButton': 'Usar servidor de demonstração',
   'settings.locale.header': 'Local',
   'settings.locale.region.label': 'Região',

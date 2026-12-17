@@ -74,6 +74,13 @@ export default {
   'settings.server.auth.option.none': 'Ingen',
   'settings.server.username.label': 'Användarnamn',
   'settings.server.password.label': 'Lösenord',
+  'settings.server.tls.header': 'Säkerhet',
+  'settings.server.allowSelfSigned.label': 'Tillåt självsignerat certifikat',
+  'settings.server.allowSelfSigned.tip':
+    'Stänger av certifikatkontrollen för den här servern. Använd bara på ett nätverk du litar på.',
+  'settings.server.clientCert.label': 'Klientcertifikat (mTLS)',
+  'settings.server.clientCert.choose': 'Välj certifikat',
+  'settings.server.clientCert.remove': 'Ta bort',
   'settings.server.useDemoServerButton': 'Använd demoserver',
   'settings.locale.header': 'Språkinställning',
   'settings.locale.region.label': 'Region',

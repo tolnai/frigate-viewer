@@ -75,6 +75,13 @@ export default {
   'settings.server.auth.option.none': 'Немає',
   'settings.server.username.label': "Ім'я користувача",
   'settings.server.password.label': 'Пароль',
+  'settings.server.tls.header': 'Безпека',
+  'settings.server.allowSelfSigned.label': 'Дозволити самопідписаний сертифікат',
+  'settings.server.allowSelfSigned.tip':
+    'Вимикає перевірку сертифіката цього сервера. Використовуйте лише в надійній мережі.',
+  'settings.server.clientCert.label': 'Клієнтський сертифікат (mTLS)',
+  'settings.server.clientCert.choose': 'Вибрати сертифікат',
+  'settings.server.clientCert.remove': 'Видалити',
   'settings.server.useDemoServerButton': 'Використовувати демо-сервер',
   'settings.locale.header': 'Локаль',
   'settings.locale.region.label': 'Регіон',

@@ -22,6 +22,13 @@ export const messages = makeMessages('settings', {
   'server.auth.option.none': 'None',
   'server.username.label': 'Username',
   'server.password.label': 'Password',
+  'server.tls.header': 'Security',
+  'server.allowSelfSigned.label': 'Allow self-signed certificate',
+  'server.allowSelfSigned.tip':
+    'Turns off certificate verification for this server. Use it only on a network you trust.',
+  'server.clientCert.label': 'Client certificate (mTLS)',
+  'server.clientCert.choose': 'Choose certificate',
+  'server.clientCert.remove': 'Remove',
   'server.useCredentials.label': 'Use credentials',
   'server.useDemoServerButton': 'Use demo server',
   'locale.header': 'Locale',

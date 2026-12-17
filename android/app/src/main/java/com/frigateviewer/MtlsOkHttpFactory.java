@@ -1,5 +1,6 @@
 package com.frigateviewer;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.security.KeyChain;
@@ -8,6 +9,8 @@ import android.util.Log;
 import com.facebook.react.modules.network.OkHttpClientFactory;
 import com.facebook.react.modules.network.ReactCookieJarContainer;
 
+import java.io.IOException;
+import java.net.InetAddress;
 import java.net.Socket;
 import java.security.KeyStore;
 import java.security.Principal;
@@ -17,25 +20,36 @@ import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509KeyManager;
 import javax.net.ssl.X509TrustManager;
 
+import okhttp3.ConnectionPool;
 import okhttp3.OkHttpClient;
+import okhttp3.internal.tls.OkHostnameVerifier;
 
 /**
- * Zastępuje IgnoreSSLFactory. Jeden OkHttpClient dla fetch(), <Image> (Fresco)
- * i rn-fetch-blob (klipy, share) — wszystkie biorą klienta z OkHttpClientProvider.
+ * OkHttpClient setup shared by fetch(), <Image> (Fresco) and rn-fetch-blob (clips, share):
+ * all of them get their client from OkHttpClientProvider.
  *
- * Certyfikat klienta pochodzi z Android KeyChain (alias wybrany raz w MainActivity).
- * Wysyłany jest tylko wtedy, gdy serwer o niego poprosi (CertificateRequest),
- * więc serwer LAN bez mTLS działa jak dotąd, a host za Cloudflare dostaje cert.
+ * Server certificates are verified (system + user CAs, see network_security_config.xml), except
+ * for the one host the user explicitly allowed to use a self-signed certificate.
+ *
+ * The client certificate comes from the Android KeyChain. It is sent only when the server asks
+ * for it (CertificateRequest), so servers without mTLS are not affected.
+ *
+ * Settings are written by TlsModule and read on every handshake, so changes apply immediately.
  */
 public class MtlsOkHttpFactory implements OkHttpClientFactory {
     private static final String TAG = "MtlsOkHttpFactory";
     static final String PREFS = "mtls";
     static final String KEY_ALIAS = "alias";
+    static final String KEY_SELF_SIGNED_HOST = "selfSignedHost";
+
+    // React Native creates several clients. A common pool lets TlsModule drop all open connections.
+    static final ConnectionPool CONNECTION_POOL = new ConnectionPool();
 
     private final Context ctx;
 
@@ -43,23 +57,39 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
         this.ctx = ctx.getApplicationContext();
     }
 
+    private boolean isSelfSignedAllowed(String host) {
+        String allowed = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_SELF_SIGNED_HOST, null);
+        return allowed != null && allowed.equalsIgnoreCase(host);
+    }
+
+    private static SSLSocketFactory socketFactory(KeyManager km, TrustManager tm) throws Exception {
+        SSLContext ssl = SSLContext.getInstance("TLS");
+        ssl.init(new KeyManager[]{km}, new TrustManager[]{tm}, null);
+        return ssl.getSocketFactory();
+    }
+
     @Override
     public OkHttpClient createNewNetworkModuleClient() {
         try {
-            // Normalna weryfikacja serwera (system + user CA wg network_security_config.xml)
             TrustManagerFactory tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
             tmf.init((KeyStore) null);
             X509TrustManager tm = (X509TrustManager) tmf.getTrustManagers()[0];
-
-            SSLContext ssl = SSLContext.getInstance("TLS");
-            ssl.init(new KeyManager[]{new KeyChainKeyManager(ctx)}, new TrustManager[]{tm}, null);
+            KeyManager km = new KeyChainKeyManager(ctx);
 
             return new OkHttpClient.Builder()
                     .connectTimeout(0, TimeUnit.MILLISECONDS)
                     .readTimeout(0, TimeUnit.MILLISECONDS)
                     .writeTimeout(0, TimeUnit.MILLISECONDS)
+                    .connectionPool(CONNECTION_POOL)
                     .cookieJar(new ReactCookieJarContainer())
-                    .sslSocketFactory(ssl.getSocketFactory(), tm)
+                    .sslSocketFactory(
+                            new PerHostSocketFactory(
+                                    socketFactory(km, tm),
+                                    socketFactory(km, new TrustAllManager())),
+                            tm)
+                    .hostnameVerifier((host, session) ->
+                            isSelfSignedAllowed(host) || OkHostnameVerifier.INSTANCE.verify(host, session))
                     .build();
         } catch (Exception e) {
             Log.e(TAG, "init failed", e);
@@ -67,7 +97,38 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
         }
     }
 
-    /** KeyManager czytający alias z SharedPreferences przy każdym handshake'u. */
+    /** Skips certificate verification only for the host with the self-signed exception. */
+    private class PerHostSocketFactory extends SSLSocketFactory {
+        private final SSLSocketFactory strict;
+        private final SSLSocketFactory trustAll;
+
+        PerHostSocketFactory(SSLSocketFactory strict, SSLSocketFactory trustAll) {
+            this.strict = strict;
+            this.trustAll = trustAll;
+        }
+
+        // The only overload used by OkHttp.
+        @Override
+        public Socket createSocket(Socket s, String host, int port, boolean autoClose) throws IOException {
+            return (isSelfSignedAllowed(host) ? trustAll : strict).createSocket(s, host, port, autoClose);
+        }
+
+        @Override public String[] getDefaultCipherSuites() { return strict.getDefaultCipherSuites(); }
+        @Override public String[] getSupportedCipherSuites() { return strict.getSupportedCipherSuites(); }
+        @Override public Socket createSocket(String host, int port) throws IOException { return strict.createSocket(host, port); }
+        @Override public Socket createSocket(String host, int port, InetAddress localHost, int localPort) throws IOException { return strict.createSocket(host, port, localHost, localPort); }
+        @Override public Socket createSocket(InetAddress host, int port) throws IOException { return strict.createSocket(host, port); }
+        @Override public Socket createSocket(InetAddress host, int port, InetAddress localHost, int localPort) throws IOException { return strict.createSocket(host, port, localHost, localPort); }
+    }
+
+    @SuppressLint({"CustomX509TrustManager", "TrustAllX509TrustManager"})
+    private static class TrustAllManager implements X509TrustManager {
+        @Override public void checkClientTrusted(X509Certificate[] chain, String authType) {}
+        @Override public void checkServerTrusted(X509Certificate[] chain, String authType) {}
+        @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+    }
+
+    /** KeyManager that reads the alias from SharedPreferences on every handshake. */
     static class KeyChainKeyManager implements X509KeyManager {
         private final Context ctx;
         private volatile String cachedAlias;
@@ -84,7 +145,7 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
 
         @Override
         public String chooseClientAlias(String[] keyType, Principal[] issuers, Socket socket) {
-            return alias(); // null => nie wysyłamy certu
+            return alias(); // null: no client certificate is sent
         }
 
         @Override
@@ -99,7 +160,7 @@ public class MtlsOkHttpFactory implements OkHttpClientFactory {
             return cachedKey;
         }
 
-        // Handshake idzie na wątku OkHttp, więc blokujące KeyChain.* jest tu OK
+        // Handshakes run on an OkHttp thread, so the blocking KeyChain calls are fine here.
         private synchronized void load(String alias) {
             if (alias == null || alias.equals(cachedAlias)) return;
             try {

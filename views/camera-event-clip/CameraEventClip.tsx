@@ -293,9 +293,14 @@ export const CameraEventClip: NavigationFunctionComponent<
 
   const fileName = useMemo(() => clipFilename(event), [event]);
 
-  // Frigate-login auth is cookie based, which VLC can't send, so it keeps the download path.
+  // VLC can't send the Frigate login cookie or a client certificate, and rejects self-signed
+  // certificates, so these servers keep the download path.
   const stream = useMemo(() => {
-    if (server.auth === 'frigate') {
+    if (
+      server.auth === 'frigate' ||
+      (server.protocol === 'https' &&
+        (server.allowSelfSigned || server.clientCertAlias))
+    ) {
       return undefined;
     }
     const now = Math.floor(Date.now() / 1000);

@@ -1,7 +1,7 @@
 import {Formik, FormikProps} from 'formik';
 import React, {useCallback, useMemo, useRef} from 'react';
 import {useIntl} from 'react-intl';
-import {Keyboard, Pressable, Text} from 'react-native';
+import {Keyboard, NativeModules, Pressable, Text} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import * as yup from 'yup';
 import {Dropdown} from '../../components/forms/Dropdown';
@@ -11,7 +11,7 @@ import {Section} from '../../components/forms/Section';
 import {emptyServer, Server} from '../../store/settings';
 import {useAppDispatch} from '../../store/store';
 import {messages} from './messages';
-import {ActionBar, View} from 'react-native-ui-lib';
+import {ActionBar, Switch, View} from 'react-native-ui-lib';
 import {ScrollView} from 'react-native-gesture-handler';
 import {useTheme, useStyles} from '../../helpers/colors';
 
@@ -44,6 +44,10 @@ export const ServerForm: NavigationFunctionComponent<ServerProps> = ({
     },
     demoServerButton: {
       color: theme.link,
+    },
+    link: {
+      color: theme.link,
+      paddingVertical: 8,
     },
     tip: {
       color: theme.text,
@@ -96,6 +100,14 @@ export const ServerForm: NavigationFunctionComponent<ServerProps> = ({
       formRef.current.setFieldValue('auth', 'none');
       formRef.current.setFieldValue('credentials.username', '');
       formRef.current.setFieldValue('credentials.password', '');
+    }
+  }, []);
+
+  const chooseClientCertificate = useCallback(async () => {
+    const alias: string | null =
+      await NativeModules.Tls.chooseClientCertificate();
+    if (alias) {
+      formRef.current?.setFieldValue('clientCertAlias', alias);
     }
   }, []);
 
@@ -235,6 +247,50 @@ export const ServerForm: NavigationFunctionComponent<ServerProps> = ({
                 </>
               )}
             </Section>
+            {values.protocol === 'https' && (
+              <Section
+                header={intl.formatMessage(messages['server.tls.header'])}>
+                <Label
+                  text={intl.formatMessage(
+                    messages['server.allowSelfSigned.label'],
+                  )}>
+                  <Switch
+                    value={!!values.allowSelfSigned}
+                    onValueChange={value =>
+                      setFieldValue('allowSelfSigned', value)
+                    }
+                  />
+                  <Text style={styles.tip}>
+                    {intl.formatMessage(messages['server.allowSelfSigned.tip'])}
+                  </Text>
+                </Label>
+                <Label
+                  text={intl.formatMessage(
+                    messages['server.clientCert.label'],
+                  )}>
+                  {values.clientCertAlias && (
+                    <Text style={styles.tip}>{values.clientCertAlias}</Text>
+                  )}
+                  <Pressable onPress={chooseClientCertificate}>
+                    <Text style={styles.link}>
+                      {intl.formatMessage(messages['server.clientCert.choose'])}
+                    </Text>
+                  </Pressable>
+                  {values.clientCertAlias && (
+                    <Pressable
+                      onPress={() =>
+                        setFieldValue('clientCertAlias', undefined)
+                      }>
+                      <Text style={styles.link}>
+                        {intl.formatMessage(
+                          messages['server.clientCert.remove'],
+                        )}
+                      </Text>
+                    </Pressable>
+                  )}
+                </Label>
+              </Section>
+            )}
           </ScrollView>
           <ActionBar
             backgroundColor={theme.background}

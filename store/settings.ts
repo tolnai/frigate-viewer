@@ -58,6 +58,10 @@ export interface Server {
   path: string;
   auth: 'basic' | 'frigate' | 'none';
   credentials: Credentials;
+  // Accept any TLS certificate from this host.
+  allowSelfSigned?: boolean;
+  // Android KeyChain alias of the client certificate (mTLS).
+  clientCertAlias?: string;
 }
 
 export interface ISettings {
@@ -96,6 +100,7 @@ export const emptyServer = (): Server => ({
     username: '',
     password: '',
   },
+  allowSelfSigned: false,
 });
 
 export const initialSettings: ISettings = {
