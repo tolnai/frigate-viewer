@@ -110,42 +110,55 @@ export const usePinchZoom = ({
       }
     });
 
+  // The finger that moves the image. Its own position is used, because the translation of
+  // the pan gesture is the average of all fingers, and that jumps when a second finger lands.
+  const panTouch = useSharedValue({id: -1, x: 0, y: 0});
+
   const pan = Gesture.Pan()
     .manualActivation(true)
     .maxPointers(1)
     .onTouchesDown((event, manager) => {
-      if (scale.value > 1 && event.numberOfTouches === 1) {
+      if (event.numberOfTouches > 1) {
+        // A pinch takes over, the image must not follow this finger any more.
+        if (mode.value === PANNING) {
+          mode.value = IDLE;
+        }
+        panTouch.value = {id: -1, x: 0, y: 0};
+        return;
+      }
+      if (scale.value > 1 && mode.value === IDLE) {
+        const touch = event.changedTouches[0];
+        panTouch.value = {id: touch.id, x: touch.absoluteX, y: touch.absoluteY};
+        savedX.value = translateX.value;
+        savedY.value = translateY.value;
+        mode.value = PANNING;
         manager.activate();
       }
     })
-    .onStart(() => {
-      if (mode.value === IDLE) {
-        mode.value = PANNING;
-        savedX.value = translateX.value;
-        savedY.value = translateY.value;
+    .onTouchesMove(event => {
+      if (mode.value !== PANNING || event.numberOfTouches !== 1) {
+        return;
       }
-    })
-    .onUpdate(event => {
-      if (mode.value !== PANNING || event.numberOfPointers !== 1) {
+      const touch = event.allTouches.find(t => t.id === panTouch.value.id);
+      if (!touch) {
         return;
       }
       const maxX = ((scale.value - 1) * size.value.width) / 2;
       const maxY = ((scale.value - 1) * size.value.height) / 2;
       translateX.value = Math.min(
-        Math.max(savedX.value + event.translationX, -maxX),
+        Math.max(savedX.value + touch.absoluteX - panTouch.value.x, -maxX),
         maxX,
       );
       translateY.value = Math.min(
-        Math.max(savedY.value + event.translationY, -maxY),
+        Math.max(savedY.value + touch.absoluteY - panTouch.value.y, -maxY),
         maxY,
       );
     })
-    .onEnd(() => {
+    .onFinalize(() => {
       if (mode.value === PANNING) {
         mode.value = IDLE;
-        savedX.value = translateX.value;
-        savedY.value = translateY.value;
       }
+      panTouch.value = {id: -1, x: 0, y: 0};
     });
 
   const animatedStyle = useAnimatedStyle(() => ({
