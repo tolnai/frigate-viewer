@@ -17,7 +17,16 @@ const START_TIMEOUT = 30000;
 // No picture for this long means that the stream is down.
 const STALL_TIMEOUT = 15000;
 
-const vlcOptions = ['--rtsp-tcp', '--network-caching=500'];
+const vlcOptions = ['--rtsp-tcp'];
+// Options of the stream. Options of the player (vlcOptions) can't change these, the player
+// sets 1.5 s caching for every stream.
+const streamOptions = [
+  // Buffer before the playback starts.
+  ':network-caching=500',
+  // Must hold a whole keyframe. A keyframe that does not fit is dropped, and the video starts
+  // only with the next one. Daylight keyframes of a 2560x1440 camera are around 500 KB.
+  ':rtsp-frame-buffer-size=2000000',
+];
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -136,7 +145,11 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
       <ZoomableView>
         <VLCPlayer
           key={connection}
-          source={{uri: url, initOptions: vlcOptions}}
+          source={{
+            uri: url,
+            initOptions: vlcOptions,
+            mediaOptions: streamOptions,
+          }}
           continueAudioInBackground={false}
           showNowPlaying={false}
           volume={volume}
