@@ -14,9 +14,14 @@ import {useStyles} from '../../helpers/colors';
 
 type LivePreviewProps = PropsWithChildren<{
   cameraName: string;
+  // False when a parent view zooms the image.
+  zoomable?: boolean;
 }>;
 
-export const LivePreview: FC<LivePreviewProps> = ({cameraName}) => {
+export const LivePreview: FC<LivePreviewProps> = ({
+  cameraName,
+  zoomable = true,
+}) => {
   const styles = useStyles(() => ({
     image: {
       width: '100%',
@@ -66,10 +71,12 @@ export const LivePreview: FC<LivePreviewProps> = ({cameraName}) => {
     showBoundingBoxes,
   ]);
 
+  const ImageComponent = zoomable ? ZoomableImage : Image;
+
   return (
     <View>
       {lastImageSrc && (
-        <ZoomableImage
+        <ImageComponent
           source={{
             uri: lastImageSrc,
             headers: authorizationHeader(server),

@@ -159,18 +159,15 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
           onError={reconnect}
           onEnd={reconnect}
         />
+        {/* Zoomed together with the video, so the zoom stays when the video starts. */}
+        {!pictureShown && (
+          <View style={styles.stillImage}>
+            <LivePreview cameraName={cameraName} zoomable={false} />
+          </View>
+        )}
       </ZoomableView>
       {!pictureShown && (
-        <>
-          <View style={styles.stillImage}>
-            <LivePreview cameraName={cameraName} />
-          </View>
-          <ActivityIndicator
-            style={styles.loading}
-            size="large"
-            color="white"
-          />
-        </>
+        <ActivityIndicator style={styles.loading} size="large" color="white" />
       )}
       <View style={styles.tools}>
         <TouchableOpacity
