@@ -13,15 +13,20 @@ export const askNotificationPermission = () => {
   ).catch(() => undefined);
 };
 
+// Notification channels: users can set their sound and importance in the Android settings.
+export type AlarmChannel = 'live_stopped' | 'live_activity';
+
+// `tag` identifies the notification: a new one with the same tag replaces it.
 export const showLiveAlarm = (
-  camera: string,
+  tag: string,
+  channel: AlarmChannel,
   channelName: string,
   title: string,
   text: string,
-) => NativeModules.LiveAlarm?.show(camera, channelName, title, text);
+) => NativeModules.LiveAlarm?.show(tag, channel, channelName, title, text);
 
-export const hideLiveAlarm = (camera: string) =>
-  NativeModules.LiveAlarm?.hide(camera);
+export const hideLiveAlarm = (tag: string) =>
+  NativeModules.LiveAlarm?.hide(tag);
 
 export const keepScreenOn = (on: boolean) =>
   NativeModules.LiveAlarm?.keepScreenOn(on);

@@ -20,4 +20,11 @@ export const messages = makeMessages('cameraPreview', {
   'alarm.channel': 'Stopped live view',
   'alarm.title': 'The live view of {camera} stopped',
   'alarm.text': 'No picture since {time}.',
+  more: 'More',
+  'alert.motionSwitch': 'Notify on motion',
+  'alert.audioSwitch': 'Notify on sound',
+  'alert.channel': 'Motion and sound',
+  'alert.motion': 'Motion on {camera}',
+  'alert.audio': 'Sound on {camera}: {label}',
+  'alert.text': 'Detected at {time}.',
 });

@@ -46,6 +46,11 @@ export interface Server extends ServerConnection {
   };
 }
 
+export interface LiveAlerts {
+  motion?: boolean;
+  audio?: boolean;
+}
+
 /** Customization of a view of the camera list. See camerasViews.ts. */
 export interface ICamerasView {
   id: string;
@@ -66,6 +71,8 @@ export interface ISettings {
   app: {
     colorScheme: 'auto' | 'light' | 'dark';
   };
+  // Notifications while the live view of a camera is open, by camera name.
+  liveAlerts?: Record<string, LiveAlerts>;
   cameras: {
     refreshFrequency: number;
     liveView: boolean;
@@ -223,6 +230,19 @@ export const settingsStore = createSlice({
         rtsp.streams = {...rtsp.streams, [camera]: stream};
       }
     },
+    setLiveAlert: (
+      state,
+      action: PayloadAction<{
+        camera: string;
+        kind: keyof LiveAlerts;
+        on: boolean;
+      }>,
+    ) => {
+      const {camera, kind, on} = action.payload;
+      const alerts = state.v1.liveAlerts ?? {};
+      alerts[camera] = {...alerts[camera], [kind]: on};
+      state.v1.liveAlerts = alerts;
+    },
     setEventSnapshotHeight: (state, action: PayloadAction<number>) => {
       state.v1.events.snapshotHeight = action.payload;
     },
@@ -241,6 +261,7 @@ export const {
   setCameraPreviewHeight,
   setCameraStream,
   setEventSnapshotHeight,
+  setLiveAlert,
 } = settingsStore.actions;
 
 /**
@@ -281,6 +302,11 @@ export const selectServer = createSelector(
 );
 
 /* locale */
+
+const noAlerts: LiveAlerts = {};
+
+export const selectLiveAlerts = (camera: string) => (state: RootState) =>
+  selectSettings(state).liveAlerts?.[camera] ?? noAlerts;
 
 export const selectLocale = (state: RootState) => selectSettings(state).locale;
 

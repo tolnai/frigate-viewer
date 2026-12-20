@@ -24,7 +24,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Hungarian translation, separate language, date and time format settings | this fork |
 | Exports and timelapses menu | this fork |
 | Home screen shortcuts to the live view of a camera | this fork |
-| Live view status, reconnection and an alarm when the picture stops | this fork |
+| Live view status, reconnection and an alarm when the picture stops; motion and sound notifications | this fork |
 | Logs work with Frigate 0.14 and newer | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
 | Event clips are streamed with every type of login and certificate | this fork |
@@ -94,6 +94,8 @@ The app reads the cameras and their streams from Frigate. If a camera has more s
 
 The badge in the corner shows if the picture is live. It turns yellow after 5 seconds without a new picture and red after 10 seconds. The app reconnects every 15 seconds while there is no picture. After 30 seconds it sends a notification, and again every minute until the picture returns: the phone plays the notification sound or only vibrates, as set by its ringer mode. The screen stays on while the live view is open. The app watches the picture only while it is open on the screen.
 
+The ⋮ menu of the camera preview can also turn on notifications for motion and, on cameras with audio detection, for detected sounds such as speech. They come from Frigate while the live view of that camera is open, at most once a minute of each kind. Frigate detects only the sounds listed in its audio configuration.
+
 ### Recording history
 
 Tap the clock icon in the camera preview, then select a day and an hour. Hours with detected objects have an orange mark, hours with motion a gray one. Hours without recordings are disabled. Select **Live** to return to live view.
@@ -104,7 +106,7 @@ The camera groups of Frigate appear as tabs above the camera list. Tap the penci
 
 ### Home screen shortcuts
 
-Tap the pin icon in the camera preview to add a shortcut to your home screen. It opens the live view of that camera.
+Open the ⋮ menu in the camera preview and select **Add to home screen**. The shortcut opens the live view of that camera.
 
 ### Self-signed certificates
 

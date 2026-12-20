@@ -17,12 +17,11 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 
 /**
- * Alarm when the live view stops, and keeping the screen on while the live view is open.
- * The alarm is a notification, so Android plays the sound or only vibrates by the ringer mode
- * of the phone, and keeps quiet when Do Not Disturb is on.
+ * Alarms of the live view (stopped picture, motion, sound), and keeping the screen on while the
+ * live view is open. An alarm is a notification, so Android plays the sound or only vibrates by
+ * the ringer mode of the phone, and keeps quiet when Do Not Disturb is on.
  */
 public class LiveAlarmModule extends ReactContextBaseJavaModule {
-    private static final String CHANNEL = "live_stopped";
     private static final int ID = 1;
 
     LiveAlarmModule(ReactApplicationContext context) {
@@ -35,9 +34,9 @@ public class LiveAlarmModule extends ReactContextBaseJavaModule {
         return "LiveAlarm";
     }
 
-    /** Shows the notification of the camera, or alerts again if it is shown. */
+    /** Shows the notification with the tag, or alerts again if it is shown. */
     @ReactMethod
-    public void show(String camera, String channelName, String title, String text) {
+    public void show(String tag, String channelId, String channelName, String title, String text) {
         ReactApplicationContext context = getReactApplicationContext();
         NotificationManagerCompat manager = NotificationManagerCompat.from(context);
         if (!manager.areNotificationsEnabled()) {
@@ -45,7 +44,7 @@ public class LiveAlarmModule extends ReactContextBaseJavaModule {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
-                    CHANNEL, channelName, NotificationManager.IMPORTANCE_HIGH);
+                    channelId, channelName, NotificationManager.IMPORTANCE_HIGH);
             channel.enableVibration(true);
             context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
         }
@@ -54,7 +53,7 @@ public class LiveAlarmModule extends ReactContextBaseJavaModule {
                 .addCategory(Intent.CATEGORY_LAUNCHER);
         PendingIntent open = PendingIntent.getActivity(
                 context, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        NotificationCompat.Builder notification = new NotificationCompat.Builder(context, CHANNEL)
+        NotificationCompat.Builder notification = new NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_live_alarm)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -63,15 +62,15 @@ public class LiveAlarmModule extends ReactContextBaseJavaModule {
                 .setContentIntent(open)
                 .setAutoCancel(true);
         try {
-            manager.notify(camera, ID, notification.build());
+            manager.notify(tag, ID, notification.build());
         } catch (SecurityException e) {
             // The permission was taken away meanwhile.
         }
     }
 
     @ReactMethod
-    public void hide(String camera) {
-        NotificationManagerCompat.from(getReactApplicationContext()).cancel(camera, ID);
+    public void hide(String tag) {
+        NotificationManagerCompat.from(getReactApplicationContext()).cancel(tag, ID);
     }
 
     @ReactMethod

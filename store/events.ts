@@ -13,6 +13,8 @@ export interface IEventsState {
     // go2rtc stream names by camera name
     streams: Record<string, string[]>;
     groups: {name: string; icon?: string; cameras: string[]}[];
+    // Cameras with audio detection.
+    audioCameras: string[];
   };
   filters: {
     cameras: string[];
@@ -29,6 +31,7 @@ export const initialState: IEventsState = {
     zones: [],
     streams: {},
     groups: [],
+    audioCameras: [],
   },
   filters: {
     cameras: [],
@@ -61,6 +64,9 @@ export const eventsStore = createSlice({
     ) => {
       state.available.streams = action.payload;
     },
+    setAvailableAudioCameras: (state, action: PayloadAction<string[]>) => {
+      state.available.audioCameras = action.payload;
+    },
     setAvailableGroups: (
       state,
       action: PayloadAction<IEventsState['available']['groups']>,
@@ -87,6 +93,7 @@ export const eventsStore = createSlice({
  **/
 
 export const {
+  setAvailableAudioCameras,
   setAvailableCameras,
   setAvailableLabels,
   setAvailableZones,
@@ -120,6 +127,9 @@ export const selectAvailableZones = (state: RootState) =>
 
 export const selectAvailableStreams = (state: RootState) =>
   selectAvailable(state).streams;
+
+export const selectAvailableAudioCameras = (state: RootState) =>
+  selectAvailable(state).audioCameras ?? [];
 
 export const selectAvailableGroups = (state: RootState) =>
   selectAvailable(state).groups;

@@ -3,12 +3,18 @@ import {useIntl} from 'react-intl';
 import {ToastAndroid, View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import {ModalTopBar, ModalTopBarIcon} from '../../components/ModalTopBar';
+import {IPopupMenuItem, PopupMenu} from '../../components/PopupMenu';
+import {askNotificationPermission} from '../../helpers/liveAlarm';
 import {useStyles} from '../../helpers/colors';
 import {buildVodUrl} from '../../helpers/rest';
 import {openEventsFromPreview} from '../../helpers/navigation';
 import {pinCameraShortcut} from '../../helpers/shortcuts';
-import {selectAvailableCameras} from '../../store/events';
-import {useAppSelector} from '../../store/store';
+import {
+  selectAvailableAudioCameras,
+  selectAvailableCameras,
+} from '../../store/events';
+import {LiveAlerts, selectLiveAlerts, setLiveAlert} from '../../store/settings';
+import {useAppDispatch, useAppSelector} from '../../store/store';
 import {VideoPlayer} from '../camera-event-clip/CameraEventClip';
 import {HistoryPanel} from './HistoryPanel';
 import {LiveView} from './LiveView';
@@ -36,8 +42,12 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
     },
   }));
   const intl = useIntl();
+  const dispatch = useAppDispatch();
   const cameras = useAppSelector(selectAvailableCameras);
+  const audioCameras = useAppSelector(selectAvailableAudioCameras);
   const [cameraName, setCameraName] = useState(initialCameraName);
+  const alerts = useAppSelector(selectLiveAlerts(cameraName));
+  const [menuOpen, setMenuOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(initialStart !== undefined);
   // Start of the played recording. Live view when undefined.
   const [start, setStart] = useState(initialStart);
@@ -66,6 +76,38 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   const showEvents = () =>
     openEventsFromPreview(componentId, {cameraName, initialStart: start});
 
+  const switchAlert = (kind: keyof LiveAlerts) => {
+    const on = !alerts[kind];
+    if (on) {
+      askNotificationPermission();
+    }
+    dispatch(setLiveAlert({camera: cameraName, kind, on}));
+  };
+
+  const menuItems: IPopupMenuItem[] = [
+    {
+      icon: 'house-plus',
+      label: intl.formatMessage(messages.addShortcut),
+      onPress: addShortcut,
+    },
+    {
+      icon: 'move',
+      label: intl.formatMessage(messages['alert.motionSwitch']),
+      checked: !!alerts.motion,
+      onPress: () => switchAlert('motion'),
+    },
+    ...(audioCameras.includes(cameraName)
+      ? [
+          {
+            icon: 'ear',
+            label: intl.formatMessage(messages['alert.audioSwitch']),
+            checked: !!alerts.audio,
+            onPress: () => switchAlert('audio'),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <View style={styles.wrapper}>
       <ModalTopBar
@@ -80,14 +122,15 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
           onPress={() => setHistoryOpen(!historyOpen)}
         />
         <ModalTopBarIcon
-          icon="pin"
-          label={intl.formatMessage(messages.addShortcut)}
-          onPress={addShortcut}
-        />
-        <ModalTopBarIcon
-          icon="list"
+          icon="video-library"
           label={intl.formatMessage(messages.events)}
           onPress={showEvents}
+        />
+        <ModalTopBarIcon
+          icon="ellipsis-vertical"
+          label={intl.formatMessage(messages.more)}
+          active={menuOpen}
+          onPress={() => setMenuOpen(!menuOpen)}
         />
       </ModalTopBar>
       <View style={styles.content}>
@@ -109,6 +152,13 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
           selected={start}
           onSelect={setStart}
           onSelectCamera={setCameraName}
+        />
+      )}
+      {menuOpen && (
+        <PopupMenu
+          items={menuItems}
+          top={48}
+          onClose={() => setMenuOpen(false)}
         />
       )}
     </View>

@@ -6,6 +6,7 @@ import {useRest} from '../../helpers/rest';
 import {resetSso} from '../../helpers/sso';
 import {
   selectAvailableCameras,
+  setAvailableAudioCameras,
   setAvailableCameras,
   setAvailableGroups,
   setAvailableLabels,
@@ -42,6 +43,7 @@ interface IConfigResponse extends ILiveStreamsConfig {
     ILiveStreamsConfig['cameras'][string] & {
       zones: Record<string, unknown>;
       ui?: {order?: number};
+      audio?: {enabled?: boolean};
     }
   >;
   camera_groups?: Record<
@@ -118,6 +120,13 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
         dispatch(setAvailableLabels(availableLabels));
         dispatch(setAvailableZones(availableZones));
         dispatch(setAvailableStreams(getCameraStreams(config)));
+        dispatch(
+          setAvailableAudioCameras(
+            availableCameras.filter(
+              camera => config.cameras[camera].audio?.enabled,
+            ),
+          ),
+        );
       })
       .catch(() => {
         dispatch(setAvailableCameras([]));

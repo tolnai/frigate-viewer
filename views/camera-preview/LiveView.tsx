@@ -10,6 +10,7 @@ import {buildRtspUrl} from './liveStreams';
 import {messages} from './messages';
 import {StatusBadge} from './StatusBadge';
 import {keepScreenOn} from '../../helpers/liveAlarm';
+import {useActivityAlerts} from './useActivityAlerts';
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -29,6 +30,8 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
   const dispatch = useAppDispatch();
   const intl = useIntl();
   const [failed, setFailed] = useState(false);
+
+  useActivityAlerts(cameraName);
 
   // The screen stays on while the live view is open, also when the picture stops.
   useEffect(() => {

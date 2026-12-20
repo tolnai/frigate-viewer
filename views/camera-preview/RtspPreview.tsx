@@ -1,6 +1,7 @@
 import VLCPlayer, {VLCStateChangeEvent} from '@lunarr/vlc-player';
 import React, {FC, useEffect, useRef, useState} from 'react';
 import {useIntl} from 'react-intl';
+import {format} from 'date-fns';
 import {
   ActivityIndicator,
   AppState,
@@ -24,6 +25,7 @@ import {
   shouldReconnect,
 } from './liveStatus';
 import {messages} from './messages';
+import {useDateLocale} from '../../helpers/locale';
 import {StatusBadge} from './StatusBadge';
 
 const vlcOptions = ['--rtsp-tcp'];
@@ -94,6 +96,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   onFail,
 }) => {
   const intl = useIntl();
+  const dateLocale = useDateLocale();
   const [active, setActive] = useState(AppState.currentState !== 'background');
   const [muted, setMuted] = useState(true);
   const volume = muted ? 0 : 100;
@@ -153,14 +156,11 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
       alarmAt.current = time;
       showLiveAlarm(
         cameraName,
+        'live_stopped',
         intl.formatMessage(messages['alarm.channel']),
         intl.formatMessage(messages['alarm.title'], {camera: cameraName}),
         intl.formatMessage(messages['alarm.text'], {
-          time: intl.formatTime(lastPictureAt.current, {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-          }),
+          time: format(lastPictureAt.current, 'pp', {locale: dateLocale}),
         }),
       );
     }
