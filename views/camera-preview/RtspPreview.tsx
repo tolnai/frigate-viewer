@@ -1,5 +1,6 @@
 import VLCPlayer, {VLCStateChangeEvent} from '@lunarr/vlc-player';
-import React, {FC, useCallback, useEffect, useRef, useState} from 'react';
+import React, {FC, useEffect, useRef, useState} from 'react';
+import {useIntl} from 'react-intl';
 import {
   ActivityIndicator,
   AppState,
@@ -11,11 +12,19 @@ import {
 import {ZoomableView} from '../../components/ZoomableView';
 import {LivePreview} from './LivePreview';
 import {Icon} from '../../components/icons/Icon';
-
-// The picture appears with the first keyframe. Some cameras send one only every 10 seconds.
-const START_TIMEOUT = 30000;
-// No picture for this long means that the stream is down.
-const STALL_TIMEOUT = 15000;
+import {
+  askNotificationPermission,
+  hideLiveAlarm,
+  showLiveAlarm,
+} from '../../helpers/liveAlarm';
+import {
+  liveStatus,
+  shouldAlarm,
+  shouldGiveUp,
+  shouldReconnect,
+} from './liveStatus';
+import {messages} from './messages';
+import {StatusBadge} from './StatusBadge';
 
 const vlcOptions = ['--rtsp-tcp'];
 // Options of the stream. Options of the player (vlcOptions) can't change these, the player
@@ -45,7 +54,7 @@ const styles = StyleSheet.create({
   loading: {
     position: 'absolute',
     right: 12,
-    top: 12,
+    top: 56,
   },
   tools: {
     position: 'absolute',
@@ -73,7 +82,7 @@ interface IRtspPreviewProps {
   url: string;
   streamName: string;
   onNextStream?: () => void;
-  // The stream can't be opened, or it stopped and can't be reopened.
+  // The stream showed no picture after some attempts.
   onFail: () => void;
 }
 
@@ -84,13 +93,18 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   onNextStream,
   onFail,
 }) => {
+  const intl = useIntl();
   const [active, setActive] = useState(AppState.currentState !== 'background');
   const [muted, setMuted] = useState(true);
   const volume = muted ? 0 : 100;
-  const [playing, setPlaying] = useState(false);
   const [pictureShown, setPictureShown] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const stallTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [now, setNow] = useState(Date.now());
+  // Time of the last picture, or of the opening while there was none.
+  const lastPictureAt = useRef(Date.now());
+  const lastAttemptAt = useRef(Date.now());
+  const hadPicture = useRef(false);
+  const alarmAt = useRef<number>(undefined);
 
   // Every change of this key opens a new connection.
   const connection = `${url} ${attempt}`;
@@ -103,42 +117,100 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
     return () => subscription.remove();
   }, []);
 
-  const reconnect = useCallback(() => {
-    if (playing) {
-      setAttempt(count => count + 1);
-    } else {
-      onFail();
+  // Time in the background is not counted.
+  useEffect(() => {
+    if (active) {
+      lastPictureAt.current = Date.now();
+      lastAttemptAt.current = Date.now();
     }
-  }, [playing, onFail]);
-
-  const reconnectRef = useRef(reconnect);
-  reconnectRef.current = reconnect;
-
-  const watchForStall = useCallback((timeout: number) => {
-    clearTimeout(stallTimer.current);
-    stallTimer.current = setTimeout(() => reconnectRef.current(), timeout);
-  }, []);
+  }, [active]);
 
   useEffect(() => {
-    setPlaying(false);
     setPictureShown(false);
-    if (active) {
-      watchForStall(START_TIMEOUT);
-    }
-    return () => clearTimeout(stallTimer.current);
-  }, [connection, active, watchForStall]);
+  }, [connection, active]);
 
-  const onProgress = () => {
-    setPlaying(true);
-    watchForStall(STALL_TIMEOUT);
+  useEffect(() => () => hideLiveAlarm(cameraName), [cameraName]);
+
+  const reconnect = () => {
+    lastAttemptAt.current = Date.now();
+    setAttempt(count => count + 1);
+  };
+
+  const check = () => {
+    const time = Date.now();
+    const age = time - lastPictureAt.current;
+    setNow(time);
+    if (shouldGiveUp(age, hadPicture.current)) {
+      onFail();
+      return;
+    }
+    if (shouldReconnect(age, time - lastAttemptAt.current)) {
+      reconnect();
+    }
+    const sinceAlarm =
+      alarmAt.current === undefined ? undefined : time - alarmAt.current;
+    if (shouldAlarm(age, hadPicture.current, sinceAlarm)) {
+      alarmAt.current = time;
+      showLiveAlarm(
+        cameraName,
+        intl.formatMessage(messages['alarm.channel']),
+        intl.formatMessage(messages['alarm.title'], {camera: cameraName}),
+        intl.formatMessage(messages['alarm.text'], {
+          time: intl.formatTime(lastPictureAt.current, {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          }),
+        }),
+      );
+    }
+  };
+  const checkRef = useRef(check);
+  checkRef.current = check;
+
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+    const timer = setInterval(() => checkRef.current(), 1000);
+    return () => clearInterval(timer);
+  }, [active]);
+
+  const onPicture = () => {
+    lastPictureAt.current = Date.now();
+    setNow(lastPictureAt.current);
+    if (!hadPicture.current) {
+      hadPicture.current = true;
+      askNotificationPermission();
+    }
+    if (alarmAt.current !== undefined) {
+      alarmAt.current = undefined;
+      hideLiveAlarm(cameraName);
+    }
   };
 
   const onBuffer = ({type}: VLCStateChangeEvent) => {
-    // Sent by our patch of the player.
+    // Sent by our patch of the player: the first picture, then once a second while new frames
+    // are decoded.
     if (type === 'FirstFrame') {
       setPictureShown(true);
+      onPicture();
+    } else if (type === 'Frame') {
+      onPicture();
     }
   };
+
+  // A stream that fails before its first picture is given up. One that ended or failed after
+  // showing a picture is opened again at once, otherwise the next attempt comes with the timer.
+  const onStreamEnd = () => {
+    if (!hadPicture.current) {
+      onFail();
+    } else if (pictureShown) {
+      reconnect();
+    }
+  };
+
+  const age = now - lastPictureAt.current;
 
   return (
     <View style={styles.wrapper}>
@@ -155,9 +227,8 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
           volume={volume}
           onBuffer={onBuffer}
           style={styles.player}
-          onProgress={onProgress}
-          onError={reconnect}
-          onEnd={reconnect}
+          onError={onStreamEnd}
+          onEnd={onStreamEnd}
         />
         {/* Zoomed together with the video, so the zoom stays when the video starts. */}
         {!pictureShown && (
@@ -169,6 +240,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
       {!pictureShown && (
         <ActivityIndicator style={styles.loading} size="large" color="white" />
       )}
+      <StatusBadge status={liveStatus(age, hadPicture.current)} age={age} />
       <View style={styles.tools}>
         <TouchableOpacity
           style={styles.button}

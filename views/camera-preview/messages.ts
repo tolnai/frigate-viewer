@@ -12,4 +12,12 @@ export const messages = makeMessages('cameraPreview', {
   'error.shortcut': 'Your home screen does not support adding shortcuts.',
   'error.rtsp':
     'The RTSP stream is not available. Showing refreshed images instead.',
+  'status.live': 'Live',
+  'status.connecting': 'Connecting',
+  'status.noPictureSeconds': 'No picture · {seconds} s',
+  'status.noPictureMinutes': 'No picture · {minutes} min',
+  'status.images': 'Refreshed images',
+  'alarm.channel': 'Stopped live view',
+  'alarm.title': 'The live view of {camera} stopped',
+  'alarm.text': 'No picture since {time}.',
 });

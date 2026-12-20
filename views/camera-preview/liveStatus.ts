@@ -1,0 +1,36 @@
+// Times in milliseconds since the last picture of the live video.
+export const SLOW_AFTER = 5000;
+export const STOPPED_AFTER = 10000;
+export const RECONNECT_EVERY = 15000;
+// A stream that never showed a picture is given up after this, and refreshed images are shown.
+export const GIVE_UP_AFTER = 30000;
+export const ALARM_AFTER = 30000;
+export const ALARM_REPEAT = 60000;
+
+export type LiveStatus = 'connecting' | 'live' | 'slow' | 'stopped' | 'images';
+
+// `age` is the time since the last picture, or since opening when there was none yet.
+export const liveStatus = (age: number, hadPicture: boolean): LiveStatus =>
+  age >= STOPPED_AFTER
+    ? 'stopped'
+    : age >= SLOW_AFTER
+    ? 'slow'
+    : hadPicture
+    ? 'live'
+    : 'connecting';
+
+export const shouldReconnect = (age: number, sinceAttempt: number) =>
+  age >= RECONNECT_EVERY && sinceAttempt >= RECONNECT_EVERY;
+
+export const shouldGiveUp = (age: number, hadPicture: boolean) =>
+  !hadPicture && age >= GIVE_UP_AFTER;
+
+// `sinceAlarm` is undefined when there was no alarm in this stop.
+export const shouldAlarm = (
+  age: number,
+  hadPicture: boolean,
+  sinceAlarm: number | undefined,
+) =>
+  hadPicture &&
+  age >= ALARM_AFTER &&
+  (sinceAlarm === undefined || sinceAlarm >= ALARM_REPEAT);

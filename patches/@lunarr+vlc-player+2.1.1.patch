@@ -1,18 +1,19 @@
 diff --git a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
-index 63c19ea..37c48a4 100644
+index 63c19ea..c27dab3 100644
 --- a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
 +++ b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
-@@ -59,6 +59,9 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -59,6 +59,10 @@ class VLCPlayerView(context: ThemedReactContext) :
      private var frameWidth = 0
      private var frameHeight = 0
      private var preVolume = 100
 +    private var volumeProp = 100
 +    private var firstFrameShown = false
++    private var decodedFrames = -1
 +    private var shouldReconnect = false
      private var autoAspectRatio = false
      private var repeat = false
      private var resizeMode = "contain"
-@@ -177,11 +180,14 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -177,11 +181,14 @@ class VLCPlayerView(context: ThemedReactContext) :
                      mediaPlayer?.let { it.time = 0L; it.play() }
                  } else {
                      stopProgress()
@@ -27,7 +28,7 @@ index 63c19ea..37c48a4 100644
                  requestAudioFocus()
                  scheduleProgress()
                  updateFrameSizeFromMedia()
-@@ -202,6 +208,7 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -202,6 +209,7 @@ class VLCPlayerView(context: ThemedReactContext) :
              }
              MediaPlayer.Event.Paused -> {
                  stopProgress()
@@ -35,7 +36,7 @@ index 63c19ea..37c48a4 100644
                  pushNowPlaying()
                  emitState("onPaused", "Paused")
              }
-@@ -218,10 +225,12 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -218,10 +226,12 @@ class VLCPlayerView(context: ThemedReactContext) :
              }
              MediaPlayer.Event.Stopped -> {
                  stopProgress()
@@ -48,7 +49,7 @@ index 63c19ea..37c48a4 100644
                  emitState("onError", "Error")
              }
          }
-@@ -266,6 +275,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -266,6 +276,8 @@ class VLCPlayerView(context: ThemedReactContext) :
      private fun createPlayer(autoplay: Boolean) {
          releasePlayer()
          val surfaceTexture = surfaceTexture ?: return
@@ -57,7 +58,7 @@ index 63c19ea..37c48a4 100644
          val src = srcMap ?: return
          try {
              val uriString = if (src.hasKey("uri")) src.getString("uri") else null
-@@ -291,6 +302,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -291,6 +303,8 @@ class VLCPlayerView(context: ThemedReactContext) :
              libvlc = if (opts.isEmpty()) LibVLC(context) else LibVLC(context, opts)
              val player = MediaPlayer(libvlc)
              mediaPlayer = player
@@ -66,7 +67,7 @@ index 63c19ea..37c48a4 100644
              player.setEventListener(eventListener)
  
              val vout = player.vlcVout
-@@ -332,6 +345,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -332,6 +346,8 @@ class VLCPlayerView(context: ThemedReactContext) :
              }
  
              player.media = media
@@ -75,10 +76,11 @@ index 63c19ea..37c48a4 100644
              player.scale = 0f
  
              if (!vout.areViewsAttached()) {
-@@ -355,15 +370,19 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -355,15 +371,20 @@ class VLCPlayerView(context: ThemedReactContext) :
  
      fun releasePlayer() {
          stopProgress()
++        mainHandler.removeCallbacks(frameWatch)
 +        keepScreenOn = false
          abandonAudioFocus()
          stopNowPlaying()
@@ -95,7 +97,7 @@ index 63c19ea..37c48a4 100644
          }
          mediaPlayer = null
          lib.release()
-@@ -445,6 +464,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -445,6 +466,8 @@ class VLCPlayerView(context: ThemedReactContext) :
      }
  
      fun setVolume(volume: Int) {
@@ -104,7 +106,7 @@ index 63c19ea..37c48a4 100644
          mediaPlayer?.let { if (volume >= 0) it.volume = volume }
      }
  
-@@ -827,13 +848,22 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -827,13 +850,22 @@ class VLCPlayerView(context: ThemedReactContext) :
      }
  
      override fun onHostPause() {
@@ -128,21 +130,48 @@ index 63c19ea..37c48a4 100644
          if (shouldResumePlaying) {
              shouldResumePlaying = false
              play()
-@@ -903,6 +933,13 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -903,6 +935,40 @@ class VLCPlayerView(context: ThemedReactContext) :
      override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean = true
  
      override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
-+        if (!firstFrameShown && mediaPlayer != null) {
++        if (mediaPlayer == null) {
++            return
++        }
++        if (!firstFrameShown) {
 +            firstFrameShown = true
 +            Arguments.createMap().apply {
 +                putString("type", "FirstFrame")
 +                emit("onBuffer", this)
 +            }
++            decodedFrames = -1
++            mainHandler.removeCallbacks(frameWatch)
++            mainHandler.postDelayed(frameWatch, 1000)
++        }
++    }
++
++    // Tells once a second if new frames were decoded, so a frozen picture can be noticed.
++    // The surface is no sign of that: the player draws the last picture again while it waits.
++    private val frameWatch = object : Runnable {
++        override fun run() {
++            val media = mediaPlayer?.media ?: return
++            val decoded = try {
++                media.stats?.decodedVideo
++            } finally {
++                media.release()
++            }
++            if (decoded != null && decoded != decodedFrames) {
++                decodedFrames = decoded
++                Arguments.createMap().apply {
++                    putString("type", "Frame")
++                    emit("onBuffer", this)
++                }
++            }
++            mainHandler.postDelayed(this, 1000)
 +        }
      }
  
      // ---- AudioManager.OnAudioFocusChangeListener ----
-@@ -979,4 +1016,8 @@ private class VLCPlayerEvent(
+@@ -979,4 +1045,8 @@ private class VLCPlayerEvent(
      override fun getEventName(): String = eventType
  
      override fun getEventData(): WritableMap = data

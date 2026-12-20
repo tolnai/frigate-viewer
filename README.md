@@ -24,6 +24,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Hungarian translation, separate language, date and time format settings | this fork |
 | Exports and timelapses menu | this fork |
 | Home screen shortcuts to the live view of a camera | this fork |
+| Live view status, reconnection and an alarm when the picture stops | this fork |
 | Logs work with Frigate 0.14 and newer | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
 | Event clips are streamed with every type of login and certificate | this fork |
@@ -90,6 +91,8 @@ proxy:
 3. Set **Settings → Cameras → Action when pressed** to **Camera preview**, then tap a camera.
 
 The app reads the cameras and their streams from Frigate. If a camera has more streams (for example `garden` and `garden_sub`), tap the stream name in the preview to switch. Sound is off until you tap the speaker. Refreshed images are shown until the video starts, or when the stream is not available. The video starts with the next keyframe: if that takes long, set a shorter keyframe (I-frame) interval in the camera.
+
+The badge in the corner shows if the picture is live. It turns yellow after 5 seconds without a new picture and red after 10 seconds. The app reconnects every 15 seconds while there is no picture. After 30 seconds it sends a notification, and again every minute until the picture returns: the phone plays the notification sound or only vibrates, as set by its ringer mode. The screen stays on while the live view is open. The app watches the picture only while it is open on the screen.
 
 ### Recording history
 

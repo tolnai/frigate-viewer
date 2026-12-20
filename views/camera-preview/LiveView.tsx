@@ -1,6 +1,6 @@
-import React, {FC, useCallback, useState} from 'react';
+import React, {FC, useCallback, useEffect, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {ToastAndroid} from 'react-native';
+import {StyleSheet, ToastAndroid, View} from 'react-native';
 import {useAppDispatch, useAppSelector} from '../../store/store';
 import {selectServer, setCameraStream} from '../../store/settings';
 import {selectAvailableStreams} from '../../store/events';
@@ -8,6 +8,15 @@ import {LivePreview} from './LivePreview';
 import {RtspPreview} from './RtspPreview';
 import {buildRtspUrl} from './liveStreams';
 import {messages} from './messages';
+import {StatusBadge} from './StatusBadge';
+import {keepScreenOn} from '../../helpers/liveAlarm';
+
+const styles = StyleSheet.create({
+  wrapper: {
+    width: '100%',
+    height: '100%',
+  },
+});
 
 interface ILiveViewProps {
   cameraName: string;
@@ -20,6 +29,12 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
   const dispatch = useAppDispatch();
   const intl = useIntl();
   const [failed, setFailed] = useState(false);
+
+  // The screen stays on while the live view is open, also when the picture stops.
+  useEffect(() => {
+    keepScreenOn(true);
+    return () => keepScreenOn(false);
+  }, []);
 
   // Unknown until the Frigate config is loaded, for example after start from a shortcut.
   const streams = availableStreams[cameraName];
@@ -51,6 +66,9 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
       onFail={onFail}
     />
   ) : (
-    <LivePreview cameraName={cameraName} />
+    <View style={styles.wrapper}>
+      <LivePreview cameraName={cameraName} />
+      <StatusBadge status="images" />
+    </View>
   );
 };
