@@ -1,5 +1,5 @@
 diff --git a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
-index 63c19ea..782bb48 100644
+index 63c19ea..37c48a4 100644
 --- a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
 +++ b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
 @@ -59,6 +59,9 @@ class VLCPlayerView(context: ThemedReactContext) :
@@ -12,7 +12,43 @@ index 63c19ea..782bb48 100644
      private var autoAspectRatio = false
      private var repeat = false
      private var resizeMode = "contain"
-@@ -266,6 +269,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -177,11 +180,14 @@ class VLCPlayerView(context: ThemedReactContext) :
+                     mediaPlayer?.let { it.time = 0L; it.play() }
+                 } else {
+                     stopProgress()
++                    keepScreenOn = false
+                     pushNowPlaying()
+                     emitState("onEnd", "Ended")
+                 }
+             }
+             MediaPlayer.Event.Playing -> {
++                // The screen must not turn off while a video plays.
++                keepScreenOn = true
+                 requestAudioFocus()
+                 scheduleProgress()
+                 updateFrameSizeFromMedia()
+@@ -202,6 +208,7 @@ class VLCPlayerView(context: ThemedReactContext) :
+             }
+             MediaPlayer.Event.Paused -> {
+                 stopProgress()
++                keepScreenOn = false
+                 pushNowPlaying()
+                 emitState("onPaused", "Paused")
+             }
+@@ -218,10 +225,12 @@ class VLCPlayerView(context: ThemedReactContext) :
+             }
+             MediaPlayer.Event.Stopped -> {
+                 stopProgress()
++                keepScreenOn = false
+                 emitState("onStopped", "Stopped")
+             }
+             MediaPlayer.Event.EncounteredError -> {
+                 stopProgress()
++                keepScreenOn = false
+                 emitState("onError", "Error")
+             }
+         }
+@@ -266,6 +275,8 @@ class VLCPlayerView(context: ThemedReactContext) :
      private fun createPlayer(autoplay: Boolean) {
          releasePlayer()
          val surfaceTexture = surfaceTexture ?: return
@@ -21,7 +57,7 @@ index 63c19ea..782bb48 100644
          val src = srcMap ?: return
          try {
              val uriString = if (src.hasKey("uri")) src.getString("uri") else null
-@@ -291,6 +296,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -291,6 +302,8 @@ class VLCPlayerView(context: ThemedReactContext) :
              libvlc = if (opts.isEmpty()) LibVLC(context) else LibVLC(context, opts)
              val player = MediaPlayer(libvlc)
              mediaPlayer = player
@@ -30,7 +66,7 @@ index 63c19ea..782bb48 100644
              player.setEventListener(eventListener)
  
              val vout = player.vlcVout
-@@ -332,6 +339,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -332,6 +345,8 @@ class VLCPlayerView(context: ThemedReactContext) :
              }
  
              player.media = media
@@ -39,8 +75,11 @@ index 63c19ea..782bb48 100644
              player.scale = 0f
  
              if (!vout.areViewsAttached()) {
-@@ -357,13 +366,16 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -355,15 +370,19 @@ class VLCPlayerView(context: ThemedReactContext) :
+ 
+     fun releasePlayer() {
          stopProgress()
++        keepScreenOn = false
          abandonAudioFocus()
          stopNowPlaying()
 +        shouldReconnect = false
@@ -56,7 +95,7 @@ index 63c19ea..782bb48 100644
          }
          mediaPlayer = null
          lib.release()
-@@ -445,6 +457,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -445,6 +464,8 @@ class VLCPlayerView(context: ThemedReactContext) :
      }
  
      fun setVolume(volume: Int) {
@@ -65,7 +104,7 @@ index 63c19ea..782bb48 100644
          mediaPlayer?.let { if (volume >= 0) it.volume = volume }
      }
  
-@@ -827,13 +841,22 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -827,13 +848,22 @@ class VLCPlayerView(context: ThemedReactContext) :
      }
  
      override fun onHostPause() {
@@ -89,7 +128,7 @@ index 63c19ea..782bb48 100644
          if (shouldResumePlaying) {
              shouldResumePlaying = false
              play()
-@@ -903,6 +926,13 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -903,6 +933,13 @@ class VLCPlayerView(context: ThemedReactContext) :
      override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean = true
  
      override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
@@ -103,7 +142,7 @@ index 63c19ea..782bb48 100644
      }
  
      // ---- AudioManager.OnAudioFocusChangeListener ----
-@@ -979,4 +1009,8 @@ private class VLCPlayerEvent(
+@@ -979,4 +1016,8 @@ private class VLCPlayerEvent(
      override fun getEventName(): String = eventType
  
      override fun getEventData(): WritableMap = data
