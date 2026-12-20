@@ -1,5 +1,5 @@
 import {Platform, ToastAndroid} from 'react-native';
-import {useRest} from './rest';
+import {forgetShownErrors, useRest} from './rest';
 
 jest.mock('react-intl', () => ({
   useIntl: () => ({
@@ -47,6 +47,7 @@ describe('REST requests', () => {
     fetchMock = jest.fn();
     global.fetch = fetchMock;
     toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
+    forgetShownErrors();
   });
 
   afterEach(() => {
@@ -223,5 +224,38 @@ describe('REST requests', () => {
     await expect(result).resolves.toBe('logs');
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('shows the same read error once until a request succeeds', async () => {
+    fetchMock.mockRejectedValue(new Error('Network failed'));
+    for (let i = 0; i < 3; i++) {
+      const rejection = useRest()
+        .get(server, 'config')
+        .catch(error => error);
+      await jest.advanceTimersByTimeAsync(300);
+      await rejection;
+    }
+    expect(toast).toHaveBeenCalledTimes(1);
+
+    fetchMock.mockResolvedValueOnce(response('{}'));
+    await useRest().get(server, 'config');
+    fetchMock.mockRejectedValue(new Error('Network failed'));
+    const rejection = useRest()
+      .get(server, 'config')
+      .catch(error => error);
+    await jest.advanceTimersByTimeAsync(300);
+    await rejection;
+    expect(toast).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows every error of a write', async () => {
+    fetchMock.mockRejectedValue(new Error('Network failed'));
+    await useRest()
+      .post(server, 'events/1/retain')
+      .catch(() => undefined);
+    await useRest()
+      .post(server, 'events/1/retain')
+      .catch(() => undefined);
+    expect(toast).toHaveBeenCalledTimes(2);
   });
 });

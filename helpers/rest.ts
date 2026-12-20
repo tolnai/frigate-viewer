@@ -89,6 +89,11 @@ export const authorizationHeader: (server: Server) => {
 
 class SsoError extends Error {}
 
+// Errors of reading are shown once, not on every refresh, until a request succeeds again.
+const shownErrors = new Set<string>();
+
+export const forgetShownErrors = () => shownErrors.clear();
+
 export const useRest = () => {
   const intl = useIntl();
 
@@ -185,14 +190,18 @@ export const useRest = () => {
         return await response.json();
       };
       try {
-        return await readResponse();
+        const result = await readResponse();
+        shownErrors.clear();
+        return result;
       } catch (error) {
         if (method !== 'GET') {
           throw error;
         }
         crashlytics().log(`Retrying ${method} ${url}`);
         await new Promise(resolve => setTimeout(resolve, 300));
-        return await readResponse();
+        const result = await readResponse();
+        shownErrors.clear();
+        return result;
       }
     } catch (error) {
       crashlytics().recordError(error as Error);
@@ -209,6 +218,12 @@ export const useRest = () => {
           : String(error);
       if (error instanceof SsoError && ssoErrorShown) {
         throw error;
+      }
+      if (method === 'GET' && shownErrors.has(message)) {
+        throw error;
+      }
+      if (method === 'GET') {
+        shownErrors.add(message);
       }
       ToastAndroid.show(message, ToastAndroid.LONG);
       throw error;
