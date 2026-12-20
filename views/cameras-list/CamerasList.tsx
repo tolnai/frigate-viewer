@@ -1,18 +1,10 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {FlatList, Text} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
-import {useRest} from '../../helpers/rest';
+import {isNetworkError} from '../../helpers/rest';
 import {resetSso} from '../../helpers/sso';
-import {
-  selectAvailableCameras,
-  setAvailableAudioCameras,
-  setAvailableCameras,
-  setAvailableGroups,
-  setAvailableLabels,
-  setAvailableStreams,
-  setAvailableZones,
-} from '../../store/events';
+import {selectAvailableCameras, setAvailableCameras} from '../../store/events';
 import {
   selectCamerasShowRecentEvents,
   selectServer,
@@ -32,28 +24,10 @@ import {editButton} from '../../helpers/buttonts';
 import {openModal} from '../../helpers/navigation';
 import {RecentEvents} from './RecentEvents';
 import {useCamerasViews} from './useCamerasViews';
-import {
-  getCameraStreams,
-  ILiveStreamsConfig,
-} from '../camera-preview/liveStreams';
+import {useLoadConfig} from './useLoadConfig';
 
-interface IConfigResponse extends ILiveStreamsConfig {
-  cameras: Record<
-    string,
-    ILiveStreamsConfig['cameras'][string] & {
-      zones: Record<string, unknown>;
-      ui?: {order?: number};
-      audio?: {enabled?: boolean};
-    }
-  >;
-  camera_groups?: Record<
-    string,
-    {cameras: string[]; icon?: string; order: number}
-  >;
-  objects: {
-    track: string[];
-  };
-}
+// Wait before reading the config again after it failed.
+const RETRY_DELAY = 15000;
 
 export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
   const styles = useStyles(({theme}) => ({
@@ -75,7 +49,8 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
   const {numColumns} = activeView;
   const dispatch = useAppDispatch();
   const intl = useIntl();
-  const {get} = useRest();
+  const loadConfig = useLoadConfig();
+  const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     Navigation.mergeOptions(componentId, {
@@ -89,53 +64,38 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
     });
   }, [componentId, intl]);
 
+  // Without network the config is read again until it works, for example when the app
+  // started offline. Other errors wait for the user.
+  const retryLater = (error: unknown) => {
+    clearTimeout(retry.current);
+    if (isNetworkError(error)) {
+      retry.current = setTimeout(
+        () =>
+          loadConfig()
+            .then(() => setRefreshCount(count => count + 1))
+            .catch(retryLaterRef.current),
+        RETRY_DELAY,
+      );
+    }
+  };
+  const retryLaterRef = useRef(retryLater);
+  retryLaterRef.current = retryLater;
+
   const refresh = () => {
+    clearTimeout(retry.current);
     setLoading(true);
     setRefreshCount(count => count + 1);
-    get<IConfigResponse>(server, `config`)
-      .then(config => {
-        const order = (camera: string) => config.cameras[camera].ui?.order ?? 0;
-        const availableCameras = Object.keys(config.cameras).sort(
-          (a, b) => order(a) - order(b),
-        );
-        const availableGroups = Object.entries(config.camera_groups ?? {})
-          .sort(([, a], [, b]) => a.order - b.order)
-          .map(([name, group]) => ({
-            name,
-            icon: group.icon,
-            cameras: group.cameras,
-          }));
-        const availableLabels = config.objects.track;
-        const availableZones = availableCameras.reduce(
-          (zones, cameraName) => [
-            ...zones,
-            ...Object.keys(config.cameras[cameraName].zones).filter(
-              zoneName => !zones.includes(zoneName),
-            ),
-          ],
-          [] as string[],
-        );
-        dispatch(setAvailableCameras(availableCameras));
-        dispatch(setAvailableGroups(availableGroups));
-        dispatch(setAvailableLabels(availableLabels));
-        dispatch(setAvailableZones(availableZones));
-        dispatch(setAvailableStreams(getCameraStreams(config)));
-        dispatch(
-          setAvailableAudioCameras(
-            availableCameras.filter(
-              camera => config.cameras[camera].audio?.enabled,
-            ),
-          ),
-        );
-      })
-      .catch(() => {
+    loadConfig()
+      .catch(error => {
         dispatch(setAvailableCameras([]));
-        return [];
+        retryLater(error);
       })
       .finally(() => {
         setLoading(false);
       });
   };
+
+  useEffect(() => () => clearTimeout(retry.current), []);
 
   const refreshByUser = () => {
     resetSso();

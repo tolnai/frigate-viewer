@@ -89,6 +89,10 @@ export const authorizationHeader: (server: Server) => {
 
 class SsoError extends Error {}
 
+// The server could not be reached.
+export const isNetworkError = (error: unknown) =>
+  error instanceof TypeError && error.message === 'Network request failed';
+
 // Errors of reading are shown once, not on every refresh, until a request succeeds again.
 const shownErrors = new Set<string>();
 
@@ -208,8 +212,7 @@ export const useRest = () => {
       const message =
         error instanceof SyntaxError
           ? intl.formatMessage(messages['error.invalidResponse'])
-          : error instanceof TypeError &&
-            error.message === 'Network request failed'
+          : isNetworkError(error)
           ? intl.formatMessage(messages['error.connection'], {
               url: buildServerUrl(server),
             })

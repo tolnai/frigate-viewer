@@ -84,7 +84,7 @@ interface IRtspPreviewProps {
   url: string;
   streamName: string;
   onNextStream?: () => void;
-  // The stream showed no picture after some attempts.
+  // The stream showed no picture for some time. Called once, the stream is still tried again.
   onFail: () => void;
 }
 
@@ -108,6 +108,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   const lastAttemptAt = useRef(Date.now());
   const hadPicture = useRef(false);
   const alarmAt = useRef<number>(undefined);
+  const failReported = useRef(false);
 
   // Every change of this key opens a new connection.
   const connection = `${url} ${attempt}`;
@@ -143,9 +144,9 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
     const time = Date.now();
     const age = time - lastPictureAt.current;
     setNow(time);
-    if (shouldGiveUp(age, hadPicture.current)) {
+    if (!failReported.current && shouldGiveUp(age, hadPicture.current)) {
+      failReported.current = true;
       onFail();
-      return;
     }
     if (shouldReconnect(age, time - lastAttemptAt.current)) {
       reconnect();
@@ -200,17 +201,16 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
     }
   };
 
-  // A stream that fails before its first picture is given up. One that ended or failed after
-  // showing a picture is opened again at once, otherwise the next attempt comes with the timer.
+  // A stream that ended or failed after showing a picture is opened again at once, otherwise
+  // the next attempt comes with the timer.
   const onStreamEnd = () => {
-    if (!hadPicture.current) {
-      onFail();
-    } else if (pictureShown) {
+    if (pictureShown) {
       reconnect();
     }
   };
 
   const age = now - lastPictureAt.current;
+  const status = liveStatus(age, hadPicture.current);
 
   return (
     <View style={styles.wrapper}>
@@ -237,10 +237,10 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
           </View>
         )}
       </ZoomableView>
-      {!pictureShown && (
+      {!pictureShown && status !== 'images' && (
         <ActivityIndicator style={styles.loading} size="large" color="white" />
       )}
-      <StatusBadge status={liveStatus(age, hadPicture.current)} age={age} />
+      <StatusBadge status={status} age={age} />
       <View style={styles.tools}>
         <TouchableOpacity
           style={styles.button}

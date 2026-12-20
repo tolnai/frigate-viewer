@@ -1,4 +1,4 @@
-import React, {FC, useCallback, useEffect, useState} from 'react';
+import React, {FC, useCallback, useEffect} from 'react';
 import {useIntl} from 'react-intl';
 import {StyleSheet, ToastAndroid, View} from 'react-native';
 import {useAppDispatch, useAppSelector} from '../../store/store';
@@ -11,6 +11,11 @@ import {messages} from './messages';
 import {StatusBadge} from './StatusBadge';
 import {keepScreenOn} from '../../helpers/liveAlarm';
 import {useActivityAlerts} from './useActivityAlerts';
+import {useLoadConfig} from '../cameras-list/useLoadConfig';
+import {isNetworkError} from '../../helpers/rest';
+
+// Wait before reading the config again after it failed.
+const CONFIG_RETRY_DELAY = 15000;
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -29,7 +34,7 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
   const availableStreams = useAppSelector(selectAvailableStreams);
   const dispatch = useAppDispatch();
   const intl = useIntl();
-  const [failed, setFailed] = useState(false);
+  const loadConfig = useLoadConfig();
 
   useActivityAlerts(cameraName);
 
@@ -47,20 +52,42 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
       ? selectedStream
       : streams?.[0];
 
+  // The streams are read from the config. Without network it is read again until it works,
+  // for example when the app started offline.
+  const rtspEnabled = !!server.rtsp?.enabled;
+  const configLoaded = streams !== undefined;
+  useEffect(() => {
+    if (!rtspEnabled || configLoaded) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    const load = () =>
+      loadConfig().catch(error => {
+        if (!stopped && isNetworkError(error)) {
+          timer = setTimeout(load, CONFIG_RETRY_DELAY);
+        }
+      });
+    load();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [rtspEnabled, configLoaded, loadConfig]);
+
   const nextStream = () => {
     const next = streams[(streams.indexOf(stream) + 1) % streams.length];
     dispatch(setCameraStream({camera: cameraName, stream: next}));
   };
 
   const onFail = useCallback(() => {
-    setFailed(true);
     ToastAndroid.show(
       intl.formatMessage(messages['error.rtsp']),
       ToastAndroid.LONG,
     );
   }, [intl]);
 
-  return server.rtsp?.enabled && stream && !failed ? (
+  return rtspEnabled && stream ? (
     <RtspPreview
       cameraName={cameraName}
       url={buildRtspUrl(server, stream)}

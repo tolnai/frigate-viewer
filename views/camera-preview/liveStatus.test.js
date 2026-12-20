@@ -24,6 +24,14 @@ describe('liveStatus', () => {
   });
 });
 
+describe('liveStatus without a picture', () => {
+  it('shows refreshed images after 30 seconds', () => {
+    expect(liveStatus(29000, false)).toBe('stopped');
+    expect(liveStatus(30000, false)).toBe('images');
+    expect(liveStatus(60000, true)).toBe('stopped');
+  });
+});
+
 describe('shouldReconnect', () => {
   it('reconnects every 15 seconds without a picture', () => {
     expect(shouldReconnect(14000, 14000)).toBe(false);
