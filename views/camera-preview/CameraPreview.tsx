@@ -1,10 +1,12 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {ToastAndroid, View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {ModalTopBar, ModalTopBarIcon} from '../../components/ModalTopBar';
 import {IPopupMenuItem, PopupMenu} from '../../components/PopupMenu';
 import {askNotificationPermission} from '../../helpers/liveAlarm';
+import {setAutoPip, usePipMode} from '../../helpers/pip';
 import {useStyles} from '../../helpers/colors';
 import {buildVodUrl} from '../../helpers/rest';
 import {openEventsFromPreview} from '../../helpers/navigation';
@@ -13,7 +15,12 @@ import {
   selectAvailableAudioCameras,
   selectAvailableCameras,
 } from '../../store/events';
-import {LiveAlerts, selectLiveAlerts, setLiveAlert} from '../../store/settings';
+import {
+  LiveAlerts,
+  selectCamerasAutoPip,
+  selectLiveAlerts,
+  setLiveAlert,
+} from '../../store/settings';
 import {useAppDispatch, useAppSelector} from '../../store/store';
 import {VideoPlayer} from '../camera-event-clip/CameraEventClip';
 import {HistoryPanel} from './HistoryPanel';
@@ -32,6 +39,10 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   initialStart,
 }) => {
   const styles = useStyles(({theme}) => ({
+    statusBar: {
+      flex: 1,
+      backgroundColor: 'black',
+    },
     wrapper: {
       flex: 1,
       backgroundColor: theme.background,
@@ -48,6 +59,14 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   const [cameraName, setCameraName] = useState(initialCameraName);
   const alerts = useAppSelector(selectLiveAlerts(cameraName));
   const [menuOpen, setMenuOpen] = useState(false);
+  const pip = usePipMode();
+  const autoPip = useAppSelector(selectCamerasAutoPip);
+
+  // Leaving the app while the camera is shown continues it in picture-in-picture.
+  useEffect(() => {
+    setAutoPip(autoPip);
+    return () => setAutoPip(false);
+  }, [autoPip]);
   const [historyOpen, setHistoryOpen] = useState(initialStart !== undefined);
   // Start of the played recording. Live view when undefined.
   const [start, setStart] = useState(initialStart);
@@ -106,59 +125,69 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   ];
 
   return (
-    <View style={styles.wrapper}>
-      <ModalTopBar
-        title={`${cameraName} · ${intl.formatMessage(
-          messages[recordingUrl ? 'history' : 'live'],
-        )}`}
-        onClose={() => Navigation.dismissModal(componentId)}>
-        <ModalTopBarIcon
-          icon="history"
-          label={intl.formatMessage(messages.history)}
-          active={historyOpen}
-          onPress={() => setHistoryOpen(!historyOpen)}
-        />
-        <ModalTopBarIcon
-          icon="video-library"
-          label={intl.formatMessage(messages.events)}
-          onPress={showEvents}
-        />
-        <ModalTopBarIcon
-          icon="ellipsis-vertical"
-          label={intl.formatMessage(messages.more)}
-          active={menuOpen}
-          onPress={() => setMenuOpen(!menuOpen)}
-        />
-      </ModalTopBar>
-      <View style={styles.content}>
-        {recordingUrl ? (
-          <VideoPlayer
-            key={recordingUrl}
-            streamUrl={recordingUrl}
-            startTime={start!}
-            endTime={recording!.end}
+    // Room for the status bar, but not in the picture-in-picture window.
+    // Android reports the status bar also to the small window, so it is ignored there.
+    <SafeAreaView edges={pip ? [] : ['top']} style={styles.statusBar}>
+      <View style={styles.wrapper}>
+        {!pip && (
+          <ModalTopBar
+            title={`${cameraName} · ${intl.formatMessage(
+              messages[recordingUrl ? 'history' : 'live'],
+            )}`}
+            onClose={() => Navigation.dismissModal(componentId)}>
+            <ModalTopBarIcon
+              icon="history"
+              label={intl.formatMessage(messages.history)}
+              active={historyOpen}
+              onPress={() => setHistoryOpen(!historyOpen)}
+            />
+            <ModalTopBarIcon
+              icon="video-library"
+              label={intl.formatMessage(messages.events)}
+              onPress={showEvents}
+            />
+            <ModalTopBarIcon
+              icon="ellipsis-vertical"
+              label={intl.formatMessage(messages.more)}
+              active={menuOpen}
+              onPress={() => setMenuOpen(!menuOpen)}
+            />
+          </ModalTopBar>
+        )}
+        <View style={styles.content}>
+          {recordingUrl ? (
+            <VideoPlayer
+              key={recordingUrl}
+              streamUrl={recordingUrl}
+              startTime={start!}
+              endTime={recording!.end}
+              cameraName={cameraName}
+            />
+          ) : (
+            <LiveView key={cameraName} cameraName={cameraName} />
+          )}
+        </View>
+        {historyOpen && !pip && (
+          <HistoryPanel
             cameraName={cameraName}
+            cameras={cameras}
+            selected={start}
+            onSelect={setStart}
+            onSelectCamera={setCameraName}
           />
-        ) : (
-          <LiveView key={cameraName} cameraName={cameraName} />
+        )}
+        {menuOpen && !pip && (
+          <PopupMenu
+            items={menuItems}
+            top={48}
+            onClose={() => setMenuOpen(false)}
+          />
         )}
       </View>
-      {historyOpen && (
-        <HistoryPanel
-          cameraName={cameraName}
-          cameras={cameras}
-          selected={start}
-          onSelect={setStart}
-          onSelectCamera={setCameraName}
-        />
-      )}
-      {menuOpen && (
-        <PopupMenu
-          items={menuItems}
-          top={48}
-          onClose={() => setMenuOpen(false)}
-        />
-      )}
-    </View>
+    </SafeAreaView>
   );
 };
+
+// The status bar is left to SafeAreaView, the navigation library can't remove its room in
+// picture-in-picture.
+CameraPreview.options = {statusBar: {drawBehind: true}};

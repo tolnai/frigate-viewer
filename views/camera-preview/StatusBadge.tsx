@@ -1,6 +1,6 @@
 import React, {FC} from 'react';
 import {useIntl} from 'react-intl';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleProp, StyleSheet, Text, View, ViewStyle} from 'react-native';
 import {LiveStatus} from './liveStatus';
 import {messages} from './messages';
 
@@ -39,9 +39,14 @@ interface IStatusBadgeProps {
   status: LiveStatus;
   // Time since the last picture.
   age?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
-export const StatusBadge: FC<IStatusBadgeProps> = ({status, age = 0}) => {
+export const StatusBadge: FC<IStatusBadgeProps> = ({
+  status,
+  age = 0,
+  style,
+}) => {
   const intl = useIntl();
   const seconds = Math.floor(age / 1000);
   const label =
@@ -61,7 +66,7 @@ export const StatusBadge: FC<IStatusBadgeProps> = ({status, age = 0}) => {
   const {background, text} = colors[status];
 
   return (
-    <View style={[styles.badge, {backgroundColor: background}]}>
+    <View style={[styles.badge, {backgroundColor: background}, style]}>
       <View style={[styles.dot, {backgroundColor: text}]} />
       <Text style={[styles.text, {color: text}]}>{label}</Text>
     </View>

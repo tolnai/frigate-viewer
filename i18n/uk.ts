@@ -47,6 +47,7 @@ export default {
   'cameraPreview.alarm.title': 'Перегляд наживо {camera} зупинився',
   'cameraPreview.alarm.text': 'Немає зображення з {time}.',
   'cameraPreview.more': 'Більше',
+  'cameraPreview.pip': 'Картинка в картинці',
   'cameraPreview.alert.motionSwitch': 'Сповіщати про рух',
   'cameraPreview.alert.audioSwitch': 'Сповіщати про звук',
   'cameraPreview.alert.channel': 'Рух і звук',
@@ -162,6 +163,10 @@ export default {
     'Майте на увазі, що частота оновлення залежить від затримки мережі',
   'settings.cameras.showRecentEvents.label': 'Показувати останні події',
   'settings.cameras.showBoundingBoxes.label': 'Показувати рамки об’єктів',
+  'settings.cameras.autoPip.label':
+    'Картинка в картинці при виході з застосунку',
+  'settings.cameras.autoPip.tip':
+    'Перегляд наживо або запис продовжується в маленькому вікні, коли ви виходите з застосунку з перегляду камери.',
   'settings.cameras.numberOfColumns.label': 'Кількість стовпців',
   'settings.cameras.actionWhenPressed.label': 'Дія при натисканні',
   'settings.cameras.actionWhenPressed.option.events': 'Список подій',

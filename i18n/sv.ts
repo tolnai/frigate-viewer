@@ -45,6 +45,7 @@ export default {
   'cameraPreview.alarm.title': 'Livevyn för {camera} har stoppat',
   'cameraPreview.alarm.text': 'Ingen bild sedan {time}.',
   'cameraPreview.more': 'Mer',
+  'cameraPreview.pip': 'Bild-i-bild',
   'cameraPreview.alert.motionSwitch': 'Avisera vid rörelse',
   'cameraPreview.alert.audioSwitch': 'Avisera vid ljud',
   'cameraPreview.alert.channel': 'Rörelse och ljud',
@@ -159,6 +160,9 @@ export default {
     'Tänk på att uppdateringsfrekvensen beror på nätverkets latens',
   'settings.cameras.showRecentEvents.label': 'Visa senaste händelser',
   'settings.cameras.showBoundingBoxes.label': 'Visa avgränsningsrutor',
+  'settings.cameras.autoPip.label': 'Bild-i-bild när du lämnar appen',
+  'settings.cameras.autoPip.tip':
+    'Livevyn eller inspelningen fortsätter i ett litet fönster när du lämnar appen från kameravyn.',
   'settings.cameras.numberOfColumns.label': 'Antal kolumner',
   'settings.cameras.actionWhenPressed.label': 'Åtgärd när du trycker',
   'settings.cameras.actionWhenPressed.option.events': 'Lista över händelser',

@@ -48,6 +48,7 @@ export default {
   'cameraPreview.alarm.title': 'La vista dal vivo di {camera} si è fermata',
   'cameraPreview.alarm.text': 'Nessuna immagine dalle {time}.',
   'cameraPreview.more': 'Altro',
+  'cameraPreview.pip': 'Picture-in-picture',
   'cameraPreview.alert.motionSwitch': 'Avvisa in caso di movimento',
   'cameraPreview.alert.audioSwitch': 'Avvisa in caso di suono',
   'cameraPreview.alert.channel': 'Movimento e suono',
@@ -163,6 +164,9 @@ export default {
   'settings.cameras.showRecentEvents.label': 'Mostra eventi recenti',
   'settings.cameras.showBoundingBoxes.label':
     'Mostra riquadri di delimitazione',
+  'settings.cameras.autoPip.label': 'Picture-in-picture all’uscita dall’app',
+  'settings.cameras.autoPip.tip':
+    'La vista dal vivo o la registrazione continua in una piccola finestra quando esci dall’app dall’anteprima della telecamera.',
   'settings.cameras.numberOfColumns.label': 'Numero di colonne',
   'settings.cameras.actionWhenPressed.label': 'Azione quando premuto',
   'settings.cameras.actionWhenPressed.option.events': 'Elenco degli eventi',

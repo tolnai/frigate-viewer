@@ -75,6 +75,9 @@ export const messages = makeMessages('settings', {
     'Keep in mind that refresh frequency depends on your network latency',
   'cameras.showRecentEvents.label': 'Show recent events',
   'cameras.showBoundingBoxes.label': 'Show bounding boxes',
+  'cameras.autoPip.label': 'Picture-in-picture when leaving the app',
+  'cameras.autoPip.tip':
+    'The live view or the recording goes on in a small window when you leave the app from the camera preview.',
   'cameras.numberOfColumns.label': 'Number of columns',
   'cameras.actionWhenPressed.label': 'Action on press',
   'cameras.actionWhenPressed.option.events': 'List of events',

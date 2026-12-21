@@ -48,6 +48,7 @@ export default {
   'cameraPreview.alarm.title': 'The live view of {camera} stopped',
   'cameraPreview.alarm.text': 'No picture since {time}.',
   'cameraPreview.more': 'More',
+  'cameraPreview.pip': 'Picture-in-picture',
   'cameraPreview.alert.motionSwitch': 'Notify on motion',
   'cameraPreview.alert.audioSwitch': 'Notify on sound',
   'cameraPreview.alert.channel': 'Motion and sound',
@@ -162,6 +163,9 @@ export default {
     'Keep in mind that refresh frequency depends on your network latency',
   'settings.cameras.showRecentEvents.label': 'Show recent events',
   'settings.cameras.showBoundingBoxes.label': 'Show bounding boxes',
+  'settings.cameras.autoPip.label': 'Picture-in-picture when leaving the app',
+  'settings.cameras.autoPip.tip':
+    'The live view or the recording goes on in a small window when you leave the app from the camera preview.',
   'settings.cameras.numberOfColumns.label': 'Number of columns',
   'settings.cameras.actionWhenPressed.label': 'Action when pressed',
   'settings.cameras.actionWhenPressed.option.events': 'List of events',

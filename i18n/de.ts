@@ -48,6 +48,7 @@ export default {
   'cameraPreview.alarm.title': 'Die Live-Ansicht von {camera} ist angehalten',
   'cameraPreview.alarm.text': 'Kein Bild seit {time}.',
   'cameraPreview.more': 'Mehr',
+  'cameraPreview.pip': 'Bild-im-Bild',
   'cameraPreview.alert.motionSwitch': 'Bei Bewegung benachrichtigen',
   'cameraPreview.alert.audioSwitch': 'Bei Geräusch benachrichtigen',
   'cameraPreview.alert.channel': 'Bewegung und Geräusch',
@@ -164,6 +165,9 @@ export default {
     'Beachten Sie, dass die Aktualisierungsfrequenz von Ihrer Netzwerklatenz abhängt',
   'settings.cameras.showRecentEvents.label': 'Letzte Ereignisse anzeigen',
   'settings.cameras.showBoundingBoxes.label': 'Begrenzungsrahmen anzeigen',
+  'settings.cameras.autoPip.label': 'Bild-im-Bild beim Verlassen der App',
+  'settings.cameras.autoPip.tip':
+    'Die Live-Ansicht oder die Aufnahme läuft in einem kleinen Fenster weiter, wenn du die App aus der Kameravorschau verlässt.',
   'settings.cameras.numberOfColumns.label': 'Anzahl der Spalten',
   'settings.cameras.actionWhenPressed.label': 'Aktion beim Drücken',
   'settings.cameras.actionWhenPressed.option.events': 'Ereignisliste',

@@ -1,8 +1,8 @@
 import {useEffect, useRef} from 'react';
 import {useIntl} from 'react-intl';
 import {format} from 'date-fns';
-import {AppState} from 'react-native';
 import {showLiveAlarm} from '../../helpers/liveAlarm';
+import {useAppVisible} from '../../helpers/pip';
 import {useDateLocale} from '../../helpers/locale';
 import {authorizationHeader, buildServerUrl} from '../../helpers/rest';
 import {selectLiveAlerts, selectServer} from '../../store/settings';
@@ -15,7 +15,7 @@ const RECONNECT_DELAY = 10000;
 
 /**
  * Notifications for motion and detected sounds of the camera, from the websocket of Frigate,
- * while the live view is open and the app is on the screen.
+ * while the live view is open and the app is on the screen or in picture-in-picture.
  */
 export const useActivityAlerts = (cameraName: string) => {
   const intl = useIntl();
@@ -23,10 +23,12 @@ export const useActivityAlerts = (cameraName: string) => {
   const server = useAppSelector(selectServer);
   const alerts = useAppSelector(selectLiveAlerts(cameraName));
   const lastAlerts = useRef<Record<string, number>>({});
+  const visible = useAppVisible();
 
   useEffect(() => {
     const serverUrl = buildServerUrl(server);
-    if (!serverUrl || (!alerts.motion && !alerts.audio)) {
+    // Closed in the background, like the video. Open in picture-in-picture.
+    if (!visible || !serverUrl || (!alerts.motion && !alerts.audio)) {
       return;
     }
     let socket: WebSocket | undefined;
@@ -51,7 +53,7 @@ export const useActivityAlerts = (cameraName: string) => {
     };
 
     const connect = () => {
-      if (stopped || AppState.currentState === 'background') {
+      if (stopped) {
         return;
       }
       socket = new WebSocket(websocketUrl(serverUrl), undefined, {
@@ -96,23 +98,12 @@ export const useActivityAlerts = (cameraName: string) => {
       };
     };
 
-    // Closed in the background, like the video.
-    const subscription = AppState.addEventListener('change', state => {
-      if (state === 'background') {
-        clearTimeout(retry);
-        socket?.close();
-      } else if (!socket) {
-        clearTimeout(retry);
-        connect();
-      }
-    });
     connect();
 
     return () => {
       stopped = true;
       clearTimeout(retry);
-      subscription.remove();
       socket?.close();
     };
-  }, [server, cameraName, alerts, intl, dateLocale]);
+  }, [visible, server, cameraName, alerts, intl, dateLocale]);
 };

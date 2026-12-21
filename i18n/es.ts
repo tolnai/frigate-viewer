@@ -48,6 +48,7 @@ export default {
   'cameraPreview.alarm.title': 'La vista en directo de {camera} se ha detenido',
   'cameraPreview.alarm.text': 'Sin imagen desde las {time}.',
   'cameraPreview.more': 'Más',
+  'cameraPreview.pip': 'Imagen en imagen',
   'cameraPreview.alert.motionSwitch': 'Avisar al detectar movimiento',
   'cameraPreview.alert.audioSwitch': 'Avisar al detectar sonido',
   'cameraPreview.alert.channel': 'Movimiento y sonido',
@@ -162,6 +163,9 @@ export default {
     'Tenga en cuenta que la frecuencia de actualización depende de la latencia de su red',
   'settings.cameras.showRecentEvents.label': 'Mostrar eventos recientes',
   'settings.cameras.showBoundingBoxes.label': 'Mostrar cuadros delimitadores',
+  'settings.cameras.autoPip.label': 'Imagen en imagen al salir de la app',
+  'settings.cameras.autoPip.tip':
+    'La vista en directo o la grabación sigue en una ventana pequeña cuando sales de la app desde la vista de la cámara.',
   'settings.cameras.numberOfColumns.label': 'Número de columnas',
   'settings.cameras.actionWhenPressed.label': 'Acción al presionar',
   'settings.cameras.actionWhenPressed.option.events': 'Lista de eventos',

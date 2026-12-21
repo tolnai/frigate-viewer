@@ -16,7 +16,7 @@ public class AppPackage implements ReactPackage {
     @Override
     public List<NativeModule> createNativeModules(@NonNull ReactApplicationContext context) {
         return Arrays.asList(new TlsModule(context), new ShortcutModule(context), new NetworkModule(context),
-                new StreamProxyModule(context), new LiveAlarmModule(context));
+                new StreamProxyModule(context), new LiveAlarmModule(context), new PipModule(context));
     }
 
     @NonNull

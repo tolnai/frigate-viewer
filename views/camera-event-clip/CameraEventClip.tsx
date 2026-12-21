@@ -41,6 +41,9 @@ import {
   withVideoLength,
 } from './recordingTimeline';
 import {Icon} from '../../components/icons/Icon';
+import {enterPip, pipSupported, usePipMode} from '../../helpers/pip';
+import {messages as previewMessages} from '../camera-preview/messages';
+import {useIntl} from 'react-intl';
 
 interface ICameraEventClipProps {
   event: ICameraEvent;
@@ -90,6 +93,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
       position: 'absolute',
       left: 0,
       top: 0,
+      flexDirection: 'row',
     },
     tool: {
       padding: 12,
@@ -110,6 +114,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   }));
   const theme = useTheme();
   const dateLocale = useDateLocale();
+  const intl = useIntl();
 
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(playbackMuted);
@@ -118,6 +123,25 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
     setMuted(value);
   };
   const [ended, setEnded] = useState(false);
+  const pip = usePipMode();
+  // Closing the picture-in-picture window leaves the app in the background: stop there.
+  const wasPip = useRef(false);
+  useEffect(() => {
+    if (pip) {
+      wasPip.current = true;
+      return;
+    }
+    if (!wasPip.current) {
+      return;
+    }
+    wasPip.current = false;
+    const timer = setTimeout(() => {
+      if (AppState.currentState === 'background') {
+        setPaused(true);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [pip]);
   // A player that reached the end can't seek or play, a new one replaces it.
   const [playerKey, setPlayerKey] = useState(0);
   const [progressInfo, setProgressInfo] = useState<VLCProgressEvent>();
@@ -352,7 +376,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
           </VideoHUD>
         </ZoomableView>
       )}
-      {progressInfo && (
+      {progressInfo && !pip && (
         <ProgressBar
           paused={paused && !pausedByScrub.current}
           currentTime={scrubTime ?? shownTime!}
@@ -371,11 +395,21 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
           <Text style={styles.timestampText}>{timestamp}</Text>
         </View>
       )}
-      {clipUrl && (
+      {!pip && (clipUrl || (pipSupported && streamUrl)) && (
         <View style={styles.tools}>
-          <TouchableHighlight style={styles.tool} onPress={share}>
-            <Icon name="share-2" color="white" size={20} />
-          </TouchableHighlight>
+          {clipUrl && (
+            <TouchableHighlight style={styles.tool} onPress={share}>
+              <Icon name="share-2" color="white" size={20} />
+            </TouchableHighlight>
+          )}
+          {pipSupported && streamUrl && (
+            <TouchableHighlight
+              style={styles.tool}
+              accessibilityLabel={intl.formatMessage(previewMessages.pip)}
+              onPress={enterPip}>
+              <Icon name="picture-in-picture-2" color="white" size={20} />
+            </TouchableHighlight>
+          )}
         </View>
       )}
     </View>

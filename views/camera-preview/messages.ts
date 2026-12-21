@@ -21,6 +21,7 @@ export const messages = makeMessages('cameraPreview', {
   'alarm.title': 'The live view of {camera} stopped',
   'alarm.text': 'No picture since {time}.',
   more: 'More',
+  pip: 'Picture-in-picture',
   'alert.motionSwitch': 'Notify on motion',
   'alert.audioSwitch': 'Notify on sound',
   'alert.channel': 'Motion and sound',

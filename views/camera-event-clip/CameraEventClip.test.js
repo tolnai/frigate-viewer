@@ -16,6 +16,15 @@ jest.mock('../../helpers/colors', () => ({
 }));
 jest.mock('../../helpers/locale', () => ({
   useDateLocale: () => require('date-fns/locale').enGB,
+  makeMessages: (scope, messages) => messages,
+}));
+jest.mock('react-intl', () => ({
+  useIntl: () => ({formatMessage: message => String(message)}),
+}));
+jest.mock('../../helpers/pip', () => ({
+  enterPip: jest.fn(),
+  pipSupported: false,
+  usePipMode: () => false,
 }));
 let mockRecordings = (after, before) => [{start_time: after, end_time: before}];
 jest.mock('../../helpers/rest', () => ({

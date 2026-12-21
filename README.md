@@ -25,6 +25,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Exports and timelapses menu | this fork |
 | Home screen shortcuts to the live view of a camera | this fork |
 | Live view status, reconnection and an alarm when the picture stops; motion and sound notifications | this fork |
+| Picture-in-picture for the live view and recordings | this fork |
 | Logs work with Frigate 0.14 and newer | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
 | Event clips are streamed with every type of login and certificate | this fork |
@@ -100,6 +101,11 @@ The ⋮ menu of the camera preview can also turn on notifications for motion and
 
 Tap the clock icon in the camera preview, then select a day and an hour. Hours with detected objects have an orange mark, hours with motion a gray one. Hours without recordings are disabled. Select **Live** to return to live view.
 
+The slider shows the real time of the hour. Where the camera recorded nothing, the playback jumps forward, and longer missing parts are shown as holes in the slider.
+
+### Picture-in-picture
+
+Tap the picture-in-picture button next to the speaker in the live view, or at the top of a recording, to continue in a small window over other apps. With **Settings → Cameras → Picture-in-picture when leaving the app**, it starts when you leave the app from the camera preview. The alarms of the live view work in the small window too. Closing the window stops the live view and pauses a recording.
 ### Camera list views
 
 The camera groups of Frigate appear as tabs above the camera list. Tap the pencil icon to set the order, the hidden cameras and the number of columns of the selected view. Tap **+** there to create your own view. These settings are stored on your phone and do not change Frigate.

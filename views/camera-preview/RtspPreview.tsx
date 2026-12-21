@@ -4,7 +4,6 @@ import {useIntl} from 'react-intl';
 import {format} from 'date-fns';
 import {
   ActivityIndicator,
-  AppState,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -27,6 +26,12 @@ import {
 import {messages} from './messages';
 import {useDateLocale} from '../../helpers/locale';
 import {StatusBadge} from './StatusBadge';
+import {
+  enterPip,
+  pipSupported,
+  useAppVisible,
+  usePipMode,
+} from '../../helpers/pip';
 
 const vlcOptions = ['--rtsp-tcp'];
 // Options of the stream. Options of the player (vlcOptions) can't change these, the player
@@ -52,6 +57,10 @@ const styles = StyleSheet.create({
   stillImage: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'black',
+  },
+  pipBadge: {
+    top: 'auto',
+    bottom: 8,
   },
   loading: {
     position: 'absolute',
@@ -97,7 +106,8 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
 }) => {
   const intl = useIntl();
   const dateLocale = useDateLocale();
-  const [active, setActive] = useState(AppState.currentState !== 'background');
+  const active = useAppVisible();
+  const pip = usePipMode();
   const [muted, setMuted] = useState(true);
   const volume = muted ? 0 : 100;
   const [pictureShown, setPictureShown] = useState(false);
@@ -113,14 +123,8 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   // Every change of this key opens a new connection.
   const connection = `${url} ${attempt}`;
 
-  // The player closes the connection in the background and opens it again on return.
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', state =>
-      setActive(state !== 'background'),
-    );
-    return () => subscription.remove();
-  }, []);
-
+  // Without a player in the background the connection is closed, it is opened on return.
+  // In picture-in-picture the video goes on.
   // Time in the background is not counted.
   useEffect(() => {
     if (active) {
@@ -215,21 +219,23 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   return (
     <View style={styles.wrapper}>
       <ZoomableView>
-        <VLCPlayer
-          key={connection}
-          source={{
-            uri: url,
-            initOptions: vlcOptions,
-            mediaOptions: streamOptions,
-          }}
-          continueAudioInBackground={false}
-          showNowPlaying={false}
-          volume={volume}
-          onBuffer={onBuffer}
-          style={styles.player}
-          onError={onStreamEnd}
-          onEnd={onStreamEnd}
-        />
+        {active && (
+          <VLCPlayer
+            key={connection}
+            source={{
+              uri: url,
+              initOptions: vlcOptions,
+              mediaOptions: streamOptions,
+            }}
+            continueAudioInBackground={false}
+            showNowPlaying={false}
+            volume={volume}
+            onBuffer={onBuffer}
+            style={styles.player}
+            onError={onStreamEnd}
+            onEnd={onStreamEnd}
+          />
+        )}
         {/* Zoomed together with the video, so the zoom stays when the video starts. */}
         {!pictureShown && (
           <View style={styles.stillImage}>
@@ -240,23 +246,38 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
       {!pictureShown && status !== 'images' && (
         <ActivityIndicator style={styles.loading} size="large" color="white" />
       )}
-      <StatusBadge status={status} age={age} />
-      <View style={styles.tools}>
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => setMuted(!muted)}>
-          <Icon
-            name={muted ? 'volume-x' : 'volume-2'}
-            color="white"
-            size={20}
-          />
-        </TouchableOpacity>
-        {onNextStream && (
-          <TouchableOpacity style={styles.button} onPress={onNextStream}>
-            <Text style={styles.buttonText}>{streamName}</Text>
+      <StatusBadge
+        status={status}
+        age={age}
+        // The buttons of the picture-in-picture window are at the top.
+        style={pip && styles.pipBadge}
+      />
+      {!pip && (
+        <View style={styles.tools}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => setMuted(!muted)}>
+            <Icon
+              name={muted ? 'volume-x' : 'volume-2'}
+              color="white"
+              size={20}
+            />
           </TouchableOpacity>
-        )}
-      </View>
+          {pipSupported && (
+            <TouchableOpacity
+              style={styles.button}
+              accessibilityLabel={intl.formatMessage(messages.pip)}
+              onPress={enterPip}>
+              <Icon name="picture-in-picture-2" color="white" size={20} />
+            </TouchableOpacity>
+          )}
+          {onNextStream && (
+            <TouchableOpacity style={styles.button} onPress={onNextStream}>
+              <Text style={styles.buttonText}>{streamName}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
     </View>
   );
 };

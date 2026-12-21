@@ -48,6 +48,7 @@ export default {
   'cameraPreview.alarm.title': 'Podgląd na żywo z {camera} zatrzymał się',
   'cameraPreview.alarm.text': 'Brak obrazu od {time}.',
   'cameraPreview.more': 'Więcej',
+  'cameraPreview.pip': 'Obraz w obrazie',
   'cameraPreview.alert.motionSwitch': 'Powiadamiaj o ruchu',
   'cameraPreview.alert.audioSwitch': 'Powiadamiaj o dźwięku',
   'cameraPreview.alert.channel': 'Ruch i dźwięk',
@@ -162,6 +163,9 @@ export default {
     'Weź pod uwagę, że częstotliwość odświeżania zależy od opóźnień w twojej sieci',
   'settings.cameras.showRecentEvents.label': 'Pokaż ostatnie zdarzenia',
   'settings.cameras.showBoundingBoxes.label': 'Pokaż ramki ograniczające',
+  'settings.cameras.autoPip.label': 'Obraz w obrazie po wyjściu z aplikacji',
+  'settings.cameras.autoPip.tip':
+    'Podgląd na żywo lub nagranie jest odtwarzane dalej w małym oknie, gdy wyjdziesz z aplikacji z podglądu kamery.',
   'settings.cameras.numberOfColumns.label': 'Liczba kolumn',
   'settings.cameras.actionWhenPressed.label': 'Akcja po naciśnięciu',
   'settings.cameras.actionWhenPressed.option.events': 'Lista zdarzeń',

@@ -1,4 +1,5 @@
 import {format} from 'date-fns';
+import {pipSupported} from '../../helpers/pip';
 import React, {useEffect, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {Alert, Pressable, Text, ToastAndroid} from 'react-native';
@@ -232,6 +233,14 @@ export const Settings: NavigationFunctionComponent = ({componentId}) => {
               update('cameras', {showBoundingBoxes})
             }
           />
+          {pipSupported && (
+            <SwitchRow
+              text={intl.formatMessage(messages['cameras.autoPip.label'])}
+              tip={intl.formatMessage(messages['cameras.autoPip.tip'])}
+              value={!!cameras.autoPip}
+              onValueChange={autoPip => update('cameras', {autoPip})}
+            />
+          )}
           <Dropdown
             label={intl.formatMessage(
               messages['cameras.numberOfColumns.label'],

@@ -82,6 +82,8 @@ export interface ISettings {
     numColumns: number;
     previewHeight: number;
     actionWhenPressed: 'events' | 'preview';
+    // Picture-in-picture when leaving the app from the camera preview.
+    autoPip?: boolean;
     views: ICamerasView[];
     activeView: string;
   };
@@ -333,6 +335,9 @@ export const selectCamerasLiveView = (state: RootState) =>
 
 export const selectCamerasShowBoundingBoxes = (state: RootState) =>
   selectCameras(state).showBoundingBoxes;
+
+export const selectCamerasAutoPip = (state: RootState) =>
+  !!selectCameras(state).autoPip;
 
 export const selectCamerasShowRecentEvents = (state: RootState) =>
   selectCameras(state).showRecentEvents;

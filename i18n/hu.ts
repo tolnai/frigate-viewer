@@ -49,6 +49,7 @@ export default {
   'cameraPreview.alarm.title': 'Megállt a(z) {camera} élőképe',
   'cameraPreview.alarm.text': 'Nincs kép {time} óta.',
   'cameraPreview.more': 'Továbbiak',
+  'cameraPreview.pip': 'Kép a képben',
   'cameraPreview.alert.motionSwitch': 'Értesítés mozgásnál',
   'cameraPreview.alert.audioSwitch': 'Értesítés hangnál',
   'cameraPreview.alert.channel': 'Mozgás és hang',
@@ -162,6 +163,9 @@ export default {
     'A frissítés gyakorisága a hálózat késleltetésétől függ',
   'settings.cameras.showRecentEvents.label': 'Legutóbbi események sávja',
   'settings.cameras.showBoundingBoxes.label': 'Keretek az objektumok körül',
+  'settings.cameras.autoPip.label': 'Kép a képben az appból kilépéskor',
+  'settings.cameras.autoPip.tip':
+    'Ha a kameranézetből kilépsz az appból, az élőkép vagy a felvétel kis ablakban megy tovább.',
   'settings.cameras.numberOfColumns.label': 'Oszlopok száma',
   'settings.cameras.actionWhenPressed.label': 'Koppintásra',
   'settings.cameras.actionWhenPressed.option.events': 'Események listája',
