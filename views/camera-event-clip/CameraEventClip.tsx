@@ -22,6 +22,7 @@ import {
   authorizationHeader,
   buildServerApiUrl,
   buildVodUrl,
+  useRest,
 } from '../../helpers/rest';
 import Share from 'react-native-share';
 import {clipFilename} from '../camera-events/eventHelpers';
@@ -30,6 +31,15 @@ import {TouchableHighlight} from 'react-native-gesture-handler';
 import {useTheme, useStyles} from '../../helpers/colors';
 import {useDateLocale} from '../../helpers/locale';
 import {formatPlaybackTimestamp} from './playbackTime';
+import {
+  buildTimeline,
+  IRecording,
+  ITimeline,
+  timelineGaps,
+  toPlayerTime,
+  toWindowTime,
+  withVideoLength,
+} from './recordingTimeline';
 import {Icon} from '../../components/icons/Icon';
 
 interface ICameraEventClipProps {
@@ -49,6 +59,9 @@ interface IVideoPlayerProps {
   fileName?: string;
   // Time of the first frame, for the timestamp.
   startTime?: number;
+  // End of the recordings of the camera in the stream. With the start time and the camera,
+  // the slider shows the time of the recordings, also where they are missing.
+  endTime?: number;
   // Recording of this camera is previewed while dragging the slider.
   cameraName?: string;
   // Offsets in seconds from the start of the stream.
@@ -60,6 +73,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   fileName = 'clip.mp4',
   streamUrl,
   startTime,
+  endTime,
   cameraName,
   eventRange,
 }) => {
@@ -111,6 +125,67 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   const server = useAppSelector(selectServer);
   // Position to seek to when the new player starts.
   const pendingSeek = useRef<number>(undefined);
+  // Undefined while it is read, null when the stream has no timeline.
+  const [timeline, setTimeline] = useState<ITimeline | null>();
+  const {get} = useRest();
+
+  const timelineWindow =
+    cameraName && startTime !== undefined && endTime !== undefined
+      ? {cameraName, startTime, endTime}
+      : undefined;
+  const timelineKey = timelineWindow && JSON.stringify(timelineWindow);
+  useEffect(() => {
+    if (!timelineWindow) {
+      setTimeline(null);
+      return;
+    }
+    setTimeline(undefined);
+    let current = true;
+    get<IRecording[]>(server, `${timelineWindow.cameraName}/recordings`, {
+      queryParams: {
+        after: `${timelineWindow.startTime}`,
+        before: `${timelineWindow.endTime}`,
+      },
+    })
+      .then(recordings => {
+        if (current) {
+          setTimeline(
+            buildTimeline(
+              recordings,
+              timelineWindow.startTime,
+              timelineWindow.endTime,
+            ),
+          );
+        }
+      })
+      .catch(() => current && setTimeline(null));
+    return () => {
+      current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timelineKey, server]);
+
+  const videoLength = progressInfo?.duration;
+  const activeTimeline = useMemo(
+    () =>
+      timeline && videoLength
+        ? withVideoLength(timeline, videoLength)
+        : timeline ?? undefined,
+    [timeline, videoLength],
+  );
+  // The slider, the timestamp and the seeking use the time of the recordings (shown time).
+  const toShown = (playerTime: number) =>
+    activeTimeline ? toWindowTime(activeTimeline, playerTime) : playerTime;
+  const toPlayer = (shownTime: number, active = activeTimeline) =>
+    active ? toPlayerTime(active, shownTime) : shownTime;
+  const shownDuration = activeTimeline?.duration ?? progressInfo?.duration;
+  const shownTime = progressInfo && toShown(progressInfo.currentTime);
+  const gaps = useMemo(
+    () =>
+      activeTimeline &&
+      timelineGaps(activeTimeline, Math.max(3, activeTimeline.duration / 200)),
+    [activeTimeline],
+  );
   // Position of the slider while it is dragged.
   const [scrubTime, setScrubTime] = useState<number>();
   const pausedByScrub = useRef(false);
@@ -118,11 +193,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   const timestamp =
     progressInfo &&
     startTime !== undefined &&
-    formatPlaybackTimestamp(
-      startTime,
-      scrubTime ?? progressInfo.currentTime,
-      dateLocale,
-    );
+    formatPlaybackTimestamp(startTime, scrubTime ?? shownTime!, dateLocale);
   const scrubPreviewUrl =
     scrubTime !== undefined && cameraName && startTime !== undefined
       ? buildServerApiUrl(
@@ -154,9 +225,18 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
   );
 
   const onProgress = (info: VLCProgressEvent) => {
-    if (pendingSeek.current !== undefined && info.duration > 0) {
-      player.current?.seek(pendingSeek.current);
-      setProgressInfo({...info, currentTime: pendingSeek.current});
+    // Waits for the timeline, the position is in shown time.
+    if (
+      pendingSeek.current !== undefined &&
+      info.duration > 0 &&
+      timeline !== undefined
+    ) {
+      const target = toPlayer(
+        pendingSeek.current,
+        timeline ? withVideoLength(timeline, info.duration) : undefined,
+      );
+      player.current?.seek(target);
+      setProgressInfo({...info, currentTime: target});
       pendingSeek.current = undefined;
       return;
     }
@@ -169,15 +249,17 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
     setProgressInfo(info => info && {...info, currentTime: info.duration});
   };
 
+  // `pos` is shown time.
   const seek = (pos: number) => {
+    const playerPos = toPlayer(pos);
     if (ended) {
       restart(pos);
       setPaused(false);
     } else {
-      player.current?.seek(pos);
+      player.current?.seek(playerPos);
     }
     // A paused player does not report its new position.
-    setProgressInfo(info => info && {...info, currentTime: pos});
+    setProgressInfo(info => info && {...info, currentTime: playerPos});
   };
 
   // Without preview images the video itself follows the slider.
@@ -208,6 +290,7 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
       : undefined;
   useEffect(() => {
     if (followedTime !== undefined) {
+      // Only without a timeline, the shown time is the player time.
       const timer = setTimeout(() => player.current?.seek(followedTime), 150);
       return () => clearTimeout(timer);
     }
@@ -249,8 +332,8 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
         <ZoomableView>
           <VideoHUD
             paused={paused}
-            currentTime={progressInfo?.currentTime}
-            duration={progressInfo?.duration}
+            currentTime={shownTime}
+            duration={shownDuration}
             onPaused={onPaused}
             onSeek={seek}>
             <VLCPlayer
@@ -272,9 +355,10 @@ export const VideoPlayer: FC<IVideoPlayerProps> = ({
       {progressInfo && (
         <ProgressBar
           paused={paused && !pausedByScrub.current}
-          currentTime={scrubTime ?? progressInfo.currentTime}
-          duration={progressInfo.duration}
+          currentTime={scrubTime ?? shownTime!}
+          duration={shownDuration!}
           marker={eventRange}
+          gaps={gaps}
           onPausePress={onPaused}
           muted={muted}
           onMutePress={onMuted}
@@ -320,6 +404,7 @@ export const CameraEventClip: NavigationFunctionComponent<
       ? {
           url,
           startTime: windowStart,
+          endTime: windowEnd,
           eventRange: {
             start: event.start_time - windowStart,
             end: eventEnd - windowStart,
@@ -340,6 +425,7 @@ export const CameraEventClip: NavigationFunctionComponent<
           fileName={fileName}
           streamUrl={stream?.url}
           startTime={stream?.startTime ?? event.start_time}
+          endTime={stream?.endTime}
           cameraName={event.camera}
           eventRange={stream?.eventRange}
         />

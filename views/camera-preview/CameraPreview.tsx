@@ -52,17 +52,14 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   // Start of the played recording. Live view when undefined.
   const [start, setStart] = useState(initialStart);
 
-  const recordingUrl = useMemo(
-    () =>
-      start !== undefined
-        ? buildVodUrl(
-            cameraName,
-            start,
-            Math.min(start + 3600, Date.now() / 1000),
-          )
-        : undefined,
-    [cameraName, start],
-  );
+  const recording = useMemo(() => {
+    if (start === undefined) {
+      return undefined;
+    }
+    const end = Math.min(start + 3600, Math.floor(Date.now() / 1000));
+    return {url: buildVodUrl(cameraName, start, end), end};
+  }, [cameraName, start]);
+  const recordingUrl = recording?.url;
 
   const addShortcut = async () => {
     if (!(await pinCameraShortcut(cameraName))) {
@@ -139,6 +136,7 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
             key={recordingUrl}
             streamUrl={recordingUrl}
             startTime={start!}
+            endTime={recording!.end}
             cameraName={cameraName}
           />
         ) : (

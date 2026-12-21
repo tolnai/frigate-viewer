@@ -17,7 +17,14 @@ jest.mock('../../helpers/colors', () => ({
 jest.mock('../../helpers/locale', () => ({
   useDateLocale: () => require('date-fns/locale').enGB,
 }));
+let mockRecordings = (after, before) => [{start_time: after, end_time: before}];
 jest.mock('../../helpers/rest', () => ({
+  useRest: () => ({
+    get: (server, endpoint, {queryParams}) =>
+      Promise.resolve(
+        mockRecordings(Number(queryParams.after), Number(queryParams.before)),
+      ),
+  }),
   authorizationHeader: () => ({}),
   buildServerApiUrl: () => 'http://server/api',
   buildVodUrl: () => 'http://server/vod',
@@ -89,4 +96,31 @@ describe('recorded video timestamps', () => {
       expect(timestamp(tree)).toBe('02/01/2024 00:00:05');
     },
   );
+
+  it('shows the time of the recordings when some are missing', async () => {
+    mockServer = {auth: 'none'};
+    // A minute is missing 100 seconds before the event.
+    mockRecordings = (after, before) => [
+      {start_time: after, end_time: after + 200},
+      {start_time: after + 260, end_time: before},
+    ];
+    let tree;
+    await act(async () => {
+      tree = create(<CameraEventClip event={event} />);
+    });
+    await act(async () => {
+      tree.root
+        .findByType('VLCPlayer')
+        .props.onProgress({currentTime: 0, duration: 570});
+    });
+    // The player starts at the event: 300 seconds of the window, 240 of the video.
+    expect(timestamp(tree)).toBe('01/01/2024 23:59:50');
+
+    await act(async () => {
+      tree.root
+        .findByType('VLCPlayer')
+        .props.onProgress({currentTime: 255, duration: 570});
+    });
+    expect(timestamp(tree)).toBe('02/01/2024 00:00:05');
+  });
 });

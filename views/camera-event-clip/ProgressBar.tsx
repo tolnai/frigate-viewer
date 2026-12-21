@@ -12,6 +12,8 @@ interface IProgressBarProps {
   currentTime: number;
   duration: number;
   marker?: {start: number; end: number};
+  // Parts without recording.
+  gaps?: {start: number; end: number}[];
   onPausePress?: (paused: boolean) => void;
   muted?: boolean;
   onMutePress?: (muted: boolean) => void;
@@ -25,6 +27,7 @@ export const ProgressBar: FC<IProgressBarProps> = ({
   currentTime,
   duration,
   marker,
+  gaps,
   onPausePress,
   muted,
   onMutePress,
@@ -86,6 +89,13 @@ export const ProgressBar: FC<IProgressBarProps> = ({
       minWidth: 4,
       borderRadius: 2,
       backgroundColor: '#b7791f',
+    },
+    gap: {
+      position: 'absolute',
+      top: 0,
+      height: '100%',
+      minWidth: 2,
+      backgroundColor: theme.background,
     },
     ball: {
       position: 'absolute',
@@ -154,6 +164,19 @@ export const ProgressBar: FC<IProgressBarProps> = ({
               />
             )}
             <View style={[styles.progress, {width: percentage(position)}]} />
+            {duration > 0 &&
+              gaps?.map(gap => (
+                <View
+                  key={gap.start}
+                  style={[
+                    styles.gap,
+                    {
+                      left: percentage(gap.start),
+                      width: percentage(gap.end - gap.start),
+                    },
+                  ]}
+                />
+              ))}
           </View>
           <View style={[styles.ball, {left: percentage(position)}]} />
         </View>
