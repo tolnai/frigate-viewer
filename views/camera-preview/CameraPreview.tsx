@@ -1,8 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {ToastAndroid, View} from 'react-native';
+import {StatusBar, ToastAndroid, View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {ModalTopBar, ModalTopBarIcon} from '../../components/ModalTopBar';
 import {IPopupMenuItem, PopupMenu} from '../../components/PopupMenu';
 import {askNotificationPermission} from '../../helpers/liveAlarm';
@@ -125,9 +124,13 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   ];
 
   return (
-    // Room for the status bar, but not in the picture-in-picture window.
-    // Android reports the status bar also to the small window, so it is ignored there.
-    <SafeAreaView edges={pip ? [] : ['top']} style={styles.statusBar}>
+    // Room for the status bar, but not in the picture-in-picture window. It is known before the
+    // first layout: a later change of the size would make the video start again.
+    <View
+      style={[
+        styles.statusBar,
+        {paddingTop: pip ? 0 : StatusBar.currentHeight ?? 0},
+      ]}>
       <View style={styles.wrapper}>
         {!pip && (
           <ModalTopBar
@@ -184,10 +187,10 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
           />
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 
-// The status bar is left to SafeAreaView, the navigation library can't remove its room in
+// The room for the status bar is kept here, the navigation library can't remove it in
 // picture-in-picture.
 CameraPreview.options = {statusBar: {drawBehind: true}};
