@@ -22,6 +22,7 @@ import {
   shouldAlarm,
   shouldGiveUp,
   shouldReconnect,
+  wasSuspended,
 } from './liveStatus';
 import {messages} from './messages';
 import {useDateLocale} from '../../helpers/locale';
@@ -119,6 +120,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   const hadPicture = useRef(false);
   const alarmAt = useRef<number>(undefined);
   const failReported = useRef(false);
+  const lastCheckAt = useRef(Date.now());
 
   // Every change of this key opens a new connection.
   const connection = `${url} ${attempt}`;
@@ -130,6 +132,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
     if (active) {
       lastPictureAt.current = Date.now();
       lastAttemptAt.current = Date.now();
+      lastCheckAt.current = Date.now();
     }
   }, [active]);
 
@@ -146,6 +149,15 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
 
   const check = () => {
     const time = Date.now();
+    // After a stop of the app the stream is opened again: it starts like a new one.
+    const suspended = wasSuspended(time - lastCheckAt.current);
+    lastCheckAt.current = time;
+    if (suspended) {
+      lastPictureAt.current = time;
+      lastAttemptAt.current = time;
+      alarmAt.current = undefined;
+      hideLiveAlarm(cameraName);
+    }
     const age = time - lastPictureAt.current;
     setNow(time);
     if (!failReported.current && shouldGiveUp(age, hadPicture.current)) {

@@ -3,6 +3,7 @@ import {
   shouldAlarm,
   shouldGiveUp,
   shouldReconnect,
+  wasSuspended,
 } from './liveStatus';
 
 describe('liveStatus', () => {
@@ -59,5 +60,13 @@ describe('shouldAlarm', () => {
 
   it('does not alarm for a stream that never showed a picture', () => {
     expect(shouldAlarm(60000, false, undefined)).toBe(false);
+  });
+});
+
+describe('wasSuspended', () => {
+  it('notices when the checks stopped for a while', () => {
+    expect(wasSuspended(1000)).toBe(false);
+    expect(wasSuspended(4000)).toBe(false);
+    expect(wasSuspended(60000)).toBe(true);
   });
 });

@@ -7,6 +7,9 @@ export const RECONNECT_EVERY = 15000;
 export const GIVE_UP_AFTER = 30000;
 export const ALARM_AFTER = 30000;
 export const ALARM_REPEAT = 60000;
+// The check runs every second. A longer pause means that the app was stopped, for example while
+// the screen was off, and its timers did not run.
+export const SUSPENDED_AFTER = 5000;
 
 export type LiveStatus = 'connecting' | 'live' | 'slow' | 'stopped' | 'images';
 
@@ -24,6 +27,9 @@ export const liveStatus = (age: number, hadPicture: boolean): LiveStatus =>
     : hadPicture
     ? 'live'
     : 'connecting';
+
+export const wasSuspended = (sinceLastCheck: number) =>
+  sinceLastCheck > SUSPENDED_AFTER;
 
 export const shouldReconnect = (age: number, sinceAttempt: number) =>
   age >= RECONNECT_EVERY && sinceAttempt >= RECONNECT_EVERY;
