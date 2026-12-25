@@ -8,8 +8,27 @@ export const pipSupported: boolean = !!Pip?.getConstants?.().supported;
 export const enterPip = (): Promise<boolean> =>
   Pip ? Pip.enter() : Promise.resolve(false);
 
-// Picture-in-picture when the user leaves the app with the home button or a gesture.
-export const setAutoPip = (on: boolean) => Pip?.setAutoEnter(on);
+// Number of open views that ask for picture-in-picture when the user leaves the app.
+let autoPipCount = 0;
+
+/**
+ * Picture-in-picture when the user leaves the app with the home button or a gesture, while
+ * the view is open. Several views can ask for it, for example a camera opened from the multi
+ * view.
+ */
+export const useAutoPip = (on: boolean) => {
+  useEffect(() => {
+    if (!on) {
+      return;
+    }
+    autoPipCount += 1;
+    Pip?.setAutoEnter(true);
+    return () => {
+      autoPipCount -= 1;
+      Pip?.setAutoEnter(autoPipCount > 0);
+    };
+  }, [on]);
+};
 
 /** True while the app is shown in the picture-in-picture window. */
 export const usePipMode = () => {

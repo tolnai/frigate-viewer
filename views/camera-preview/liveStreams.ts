@@ -43,6 +43,10 @@ export const getCameraStreams = ({
     }),
   );
 
+/** The smaller stream of the camera, for example `garden_sub`, if there is one. */
+export const findSubStream = (streams: string[]) =>
+  streams.slice(1).find(stream => /sub|low/i.test(stream));
+
 export const defaultRtspPort = 8554;
 
 export const buildRtspUrl = (server: Server, stream: string) => {

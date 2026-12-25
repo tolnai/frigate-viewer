@@ -20,11 +20,13 @@ import {useStyles} from '../../helpers/colors';
 import {View} from 'react-native-ui-lib';
 import {Refresh} from '../../components/Refresh';
 import {Segments} from '../../components/Segments';
-import {editButton} from '../../helpers/buttonts';
+import {moreButton} from '../../helpers/buttonts';
 import {openModal} from '../../helpers/navigation';
 import {RecentEvents} from './RecentEvents';
 import {useCamerasViews} from './useCamerasViews';
 import {useLoadConfig} from './useLoadConfig';
+import {PopupMenu} from '../../components/PopupMenu';
+import {messages as multiLiveMessages} from '../multi-live/messages';
 
 // Wait before reading the config again after it failed.
 const RETRY_DELAY = 15000;
@@ -51,6 +53,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
   const intl = useIntl();
   const loadConfig = useLoadConfig();
   const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     Navigation.mergeOptions(componentId, {
@@ -59,7 +62,7 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
           text: intl.formatMessage(messages['topBar.title']),
         },
         leftButtons: [menuButton],
-        rightButtons: [editButton(() => openModal('CamerasViewEditor'))],
+        rightButtons: [moreButton(() => setMenuOpen(open => !open))],
       },
     });
   }, [componentId, intl]);
@@ -144,6 +147,24 @@ export const CamerasList: NavigationFunctionComponent = ({componentId}) => {
           <Refresh refreshing={loading} onRefresh={refreshByUser} />
         }
       />
+      {menuOpen && (
+        <PopupMenu
+          top={0}
+          items={[
+            {
+              icon: 'grid-2x2',
+              label: intl.formatMessage(multiLiveMessages.open),
+              onPress: () => openModal('MultiLive'),
+            },
+            {
+              icon: 'pencil',
+              label: intl.formatMessage(messages['view.edit']),
+              onPress: () => openModal('CamerasViewEditor'),
+            },
+          ]}
+          onClose={() => setMenuOpen(false)}
+        />
+      )}
     </Background>
   );
 };

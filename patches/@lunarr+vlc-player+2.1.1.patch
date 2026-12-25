@@ -1,5 +1,5 @@
 diff --git a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
-index 63c19ea..783d63e 100644
+index 63c19ea..b33742a 100644
 --- a/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
 +++ b/node_modules/@lunarr/vlc-player/android/src/main/java/com/lunarr/vlcplayer/VLCPlayerView.kt
 @@ -59,6 +59,10 @@ class VLCPlayerView(context: ThemedReactContext) :
@@ -13,7 +13,15 @@ index 63c19ea..783d63e 100644
      private var autoAspectRatio = false
      private var repeat = false
      private var resizeMode = "contain"
-@@ -96,6 +100,7 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -67,7 +71,6 @@ class VLCPlayerView(context: ThemedReactContext) :
+     private var equalizer: MediaPlayer.Equalizer? = null
+     private var audioFocusGranted = false
+     private var resumeAfterFocusLoss = false
+-    private var duckedVolume = -1
+     private var nowPlayingTitle: String? = null
+     private var nowPlayingArtist: String? = null
+     private var nowPlayingAlbum: String? = null
+@@ -96,6 +99,7 @@ class VLCPlayerView(context: ThemedReactContext) :
      }
  
      init {
@@ -21,7 +29,7 @@ index 63c19ea..783d63e 100644
          surfaceTextureListener = this
          setSurfaceTextureListener(this)
          themedReactContext.addLifecycleEventListener(this)
-@@ -119,6 +124,7 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -119,6 +123,7 @@ class VLCPlayerView(context: ThemedReactContext) :
  
      override fun onDetachedFromWindow() {
          super.onDetachedFromWindow()
@@ -29,7 +37,7 @@ index 63c19ea..783d63e 100644
          removeOnLayoutChangeListener(onLayoutChangeListener)
          releasePlayer()
      }
-@@ -177,11 +183,14 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -177,11 +182,14 @@ class VLCPlayerView(context: ThemedReactContext) :
                      mediaPlayer?.let { it.time = 0L; it.play() }
                  } else {
                      stopProgress()
@@ -44,7 +52,7 @@ index 63c19ea..783d63e 100644
                  requestAudioFocus()
                  scheduleProgress()
                  updateFrameSizeFromMedia()
-@@ -202,6 +211,7 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -202,6 +210,7 @@ class VLCPlayerView(context: ThemedReactContext) :
              }
              MediaPlayer.Event.Paused -> {
                  stopProgress()
@@ -52,7 +60,7 @@ index 63c19ea..783d63e 100644
                  pushNowPlaying()
                  emitState("onPaused", "Paused")
              }
-@@ -218,10 +228,12 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -218,10 +227,12 @@ class VLCPlayerView(context: ThemedReactContext) :
              }
              MediaPlayer.Event.Stopped -> {
                  stopProgress()
@@ -65,7 +73,7 @@ index 63c19ea..783d63e 100644
                  emitState("onError", "Error")
              }
          }
-@@ -266,6 +278,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -266,6 +277,8 @@ class VLCPlayerView(context: ThemedReactContext) :
      private fun createPlayer(autoplay: Boolean) {
          releasePlayer()
          val surfaceTexture = surfaceTexture ?: return
@@ -74,7 +82,7 @@ index 63c19ea..783d63e 100644
          val src = srcMap ?: return
          try {
              val uriString = if (src.hasKey("uri")) src.getString("uri") else null
-@@ -291,6 +305,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -291,6 +304,8 @@ class VLCPlayerView(context: ThemedReactContext) :
              libvlc = if (opts.isEmpty()) LibVLC(context) else LibVLC(context, opts)
              val player = MediaPlayer(libvlc)
              mediaPlayer = player
@@ -83,7 +91,7 @@ index 63c19ea..783d63e 100644
              player.setEventListener(eventListener)
  
              val vout = player.vlcVout
-@@ -332,6 +348,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -332,6 +347,8 @@ class VLCPlayerView(context: ThemedReactContext) :
              }
  
              player.media = media
@@ -92,7 +100,7 @@ index 63c19ea..783d63e 100644
              player.scale = 0f
  
              if (!vout.areViewsAttached()) {
-@@ -355,15 +373,20 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -355,15 +372,20 @@ class VLCPlayerView(context: ThemedReactContext) :
  
      fun releasePlayer() {
          stopProgress()
@@ -113,7 +121,7 @@ index 63c19ea..783d63e 100644
          }
          mediaPlayer = null
          lib.release()
-@@ -445,6 +468,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -445,6 +467,8 @@ class VLCPlayerView(context: ThemedReactContext) :
      }
  
      fun setVolume(volume: Int) {
@@ -122,7 +130,7 @@ index 63c19ea..783d63e 100644
          mediaPlayer?.let { if (volume >= 0) it.volume = volume }
      }
  
-@@ -827,13 +852,29 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -827,13 +851,29 @@ class VLCPlayerView(context: ThemedReactContext) :
      }
  
      override fun onHostPause() {
@@ -153,7 +161,7 @@ index 63c19ea..783d63e 100644
          if (shouldResumePlaying) {
              shouldResumePlaying = false
              play()
-@@ -903,6 +944,40 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -903,6 +943,40 @@ class VLCPlayerView(context: ThemedReactContext) :
      override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean = true
  
      override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
@@ -194,12 +202,105 @@ index 63c19ea..783d63e 100644
      }
  
      // ---- AudioManager.OnAudioFocusChangeListener ----
-@@ -965,6 +1040,14 @@ class VLCPlayerView(context: ThemedReactContext) :
+@@ -923,19 +997,8 @@ class VLCPlayerView(context: ThemedReactContext) :
+                     makeBufferNow(mediaPlayer!!)
+                 }
+             }
+-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+-                // Duck: lower the stream volume to a third, restore on regain.
+-                if (duckedVolume < 0) {
+-                    duckedVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+-                    audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, (duckedVolume / 3), 0)
+-                }
+-            }
+             AudioManager.AUDIOFOCUS_GAIN -> {
+-                // Restore ducking and resume if we paused for a transient loss.
+-                if (duckedVolume >= 0) {
+-                    audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, duckedVolume, 0)
+-                    duckedVolume = -1
+-                }
++                // Resume if we paused for a transient loss. Ducking is restored by sharedFocus.
+                 if (resumeAfterFocusLoss) {
+                     resumeAfterFocusLoss = false
+                     play()
+@@ -945,26 +1008,79 @@ class VLCPlayerView(context: ThemedReactContext) :
+         }
+     }
+ 
++    // The players of the app share one audio focus: a player that starts must not stop the
++    // others, several cameras can play together.
+     private fun requestAudioFocus() {
+         if (audioFocusGranted) return
+-        val result = audioManager.requestAudioFocus(
+-            this,
+-            AudioManager.STREAM_MUSIC,
+-            AudioManager.AUDIOFOCUS_GAIN
+-        )
+-        audioFocusGranted = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
++        audioFocusGranted = sharedFocus.request(audioManager)
+     }
+ 
+     private fun abandonAudioFocus() {
+         if (audioFocusGranted) {
+-            audioManager.abandonAudioFocus(this)
+             audioFocusGranted = false
++            if (views.none { it.audioFocusGranted }) {
++                sharedFocus.abandon(audioManager)
++            }
+         }
+     }
+ 
      companion object {
          const val REACT_CLASS = "VLCPlayer"
          private const val TAG = "VLCPlayerView"
 +
 +        private val views = java.util.Collections.newSetFromMap(java.util.WeakHashMap<VLCPlayerView, Boolean>())
++
++        /** Audio focus of all players: changes from other apps go to every player. */
++        private val sharedFocus = object : AudioManager.OnAudioFocusChangeListener {
++            private var granted = false
++            private var duckedVolume = -1
++            private var manager: AudioManager? = null
++
++            fun request(audioManager: AudioManager): Boolean {
++                if (!granted) {
++                    manager = audioManager
++                    granted = audioManager.requestAudioFocus(
++                        this,
++                        AudioManager.STREAM_MUSIC,
++                        AudioManager.AUDIOFOCUS_GAIN
++                    ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
++                }
++                return granted
++            }
++
++            fun abandon(audioManager: AudioManager) {
++                if (granted) {
++                    audioManager.abandonAudioFocus(this)
++                    granted = false
++                }
++            }
++
++            override fun onAudioFocusChange(focusChange: Int) {
++                val audioManager = manager ?: return
++                when (focusChange) {
++                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
++                        // Duck: lower the stream volume to a third, restore on regain.
++                        if (duckedVolume < 0) {
++                            duckedVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
++                            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, (duckedVolume / 3), 0)
++                        }
++                        return
++                    }
++                    AudioManager.AUDIOFOCUS_LOSS -> granted = false
++                    AudioManager.AUDIOFOCUS_GAIN -> if (duckedVolume >= 0) {
++                        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, duckedVolume, 0)
++                        duckedVolume = -1
++                    }
++                }
++                views.toList().forEach { it.onAudioFocusChange(focusChange) }
++            }
++        }
 +
 +        /** Called by the app when the picture-in-picture window is closed: the app is in the background. */
 +        @JvmStatic
@@ -209,7 +310,7 @@ index 63c19ea..783d63e 100644
      }
  }
  
-@@ -979,4 +1062,8 @@ private class VLCPlayerEvent(
+@@ -979,4 +1095,8 @@ private class VLCPlayerEvent(
      override fun getEventName(): String = eventType
  
      override fun getEventData(): WritableMap = data

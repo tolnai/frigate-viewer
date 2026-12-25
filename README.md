@@ -26,6 +26,7 @@ Android client for [Frigate NVR](https://frigate.video). Community fork of [sp-e
 | Home screen shortcuts to the live view of a camera | this fork |
 | Live view status, reconnection and an alarm when the picture stops; motion and sound notifications | this fork |
 | Picture-in-picture for the live view and recordings | this fork |
+| Live view of 2 to 4 cameras together, with their sound and alarms | this fork |
 | Logs work with Frigate 0.14 and newer | this fork |
 | Server certificates are verified; self-signed ones can be allowed per server | this fork |
 | Event clips are streamed with every type of login and certificate | this fork |
@@ -106,13 +107,20 @@ The slider shows the real time of the hour. Where the camera recorded nothing, t
 ### Picture-in-picture
 
 Tap the picture-in-picture button next to the speaker in the live view, or at the top of a recording, to continue in a small window over other apps. With **Settings → Cameras → Picture-in-picture when leaving the app**, it starts when you leave the app from the camera preview. The alarms of the live view work in the small window too. Closing the window stops the live view and pauses a recording.
+
+### Several cameras together
+
+Open the ⋮ menu of the camera list and select **Watch several cameras**, then choose 2 to 4 cameras. Their live views play together with sound, for example as a baby monitor for two rooms. Each camera has its own status, mute button and zoom; the arrows button opens it on the full screen. One notification tells when the picture of any camera stops, and the ⋮ menu turns on motion and sound notifications for all of them. The screen also works in picture-in-picture and as a home screen shortcut.
+
+**Smaller streams** in the ⋮ menu plays the smaller stream of each camera, for example `garden_sub`, to save bandwidth. These streams often have no sound.
+
 ### Camera list views
 
-The camera groups of Frigate appear as tabs above the camera list. Tap the pencil icon to set the order, the hidden cameras and the number of columns of the selected view. Tap **+** there to create your own view. These settings are stored on your phone and do not change Frigate.
+The camera groups of Frigate appear as tabs above the camera list. Open the ⋮ menu and select **Edit view** to set the order, the hidden cameras and the number of columns of the selected view. Tap **+** there to create your own view. These settings are stored on your phone and do not change Frigate.
 
 ### Home screen shortcuts
 
-Open the ⋮ menu in the camera preview and select **Add to home screen**. The shortcut opens the live view of that camera.
+Open the ⋮ menu in the camera preview and select **Add to home screen**. The shortcut opens the live view of that camera. The same menu item of the view of several cameras adds a shortcut to those cameras.
 
 ### Self-signed certificates
 

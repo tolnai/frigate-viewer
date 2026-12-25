@@ -28,5 +28,11 @@ export const showLiveAlarm = (
 export const hideLiveAlarm = (tag: string) =>
   NativeModules.LiveAlarm?.hide(tag);
 
-export const keepScreenOn = (on: boolean) =>
-  NativeModules.LiveAlarm?.keepScreenOn(on);
+// Number of views that keep the screen on, for example the cameras of the multi view.
+let screenOnCount = 0;
+
+// Each call with true must be followed by one with false. The screen stays on until the last.
+export const keepScreenOn = (on: boolean) => {
+  screenOnCount = Math.max(0, screenOnCount + (on ? 1 : -1));
+  NativeModules.LiveAlarm?.keepScreenOn(screenOnCount > 0);
+};

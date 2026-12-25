@@ -96,6 +96,11 @@ interface IRtspPreviewProps {
   onNextStream?: () => void;
   // The stream showed no picture for some time. Called once, the stream is still tried again.
   onFail: () => void;
+  // One of several cameras on the screen: plays with sound, only the mute button is shown.
+  compact?: boolean;
+  // Replaces the notification of the stopped picture: called with true when it is due, again
+  // when it repeats, and with false when the picture is back.
+  onAlarm?: (on: boolean, lastPictureAt: number) => void;
 }
 
 export const RtspPreview: FC<IRtspPreviewProps> = ({
@@ -104,12 +109,14 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
   streamName,
   onNextStream,
   onFail,
+  compact = false,
+  onAlarm,
 }) => {
   const intl = useIntl();
   const dateLocale = useDateLocale();
   const active = useAppVisible();
   const pip = usePipMode();
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(!compact);
   const volume = muted ? 0 : 100;
   const [pictureShown, setPictureShown] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -140,7 +147,27 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
     setPictureShown(false);
   }, [connection, active]);
 
-  useEffect(() => () => hideLiveAlarm(cameraName), [cameraName]);
+  const alarm = (on: boolean) => {
+    if (onAlarm) {
+      onAlarm(on, lastPictureAt.current);
+    } else if (on) {
+      showLiveAlarm(
+        cameraName,
+        'live_stopped',
+        intl.formatMessage(messages['alarm.channel']),
+        intl.formatMessage(messages['alarm.title'], {camera: cameraName}),
+        intl.formatMessage(messages['alarm.text'], {
+          time: format(lastPictureAt.current, 'pp', {locale: dateLocale}),
+        }),
+      );
+    } else {
+      hideLiveAlarm(cameraName);
+    }
+  };
+  const alarmRef = useRef(alarm);
+  alarmRef.current = alarm;
+
+  useEffect(() => () => alarmRef.current(false), [cameraName]);
 
   const reconnect = () => {
     lastAttemptAt.current = Date.now();
@@ -156,7 +183,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
       lastPictureAt.current = time;
       lastAttemptAt.current = time;
       alarmAt.current = undefined;
-      hideLiveAlarm(cameraName);
+      alarm(false);
     }
     const age = time - lastPictureAt.current;
     setNow(time);
@@ -171,15 +198,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
       alarmAt.current === undefined ? undefined : time - alarmAt.current;
     if (shouldAlarm(age, hadPicture.current, sinceAlarm)) {
       alarmAt.current = time;
-      showLiveAlarm(
-        cameraName,
-        'live_stopped',
-        intl.formatMessage(messages['alarm.channel']),
-        intl.formatMessage(messages['alarm.title'], {camera: cameraName}),
-        intl.formatMessage(messages['alarm.text'], {
-          time: format(lastPictureAt.current, 'pp', {locale: dateLocale}),
-        }),
-      );
+      alarm(true);
     }
   };
   const checkRef = useRef(check);
@@ -202,7 +221,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
     }
     if (alarmAt.current !== undefined) {
       alarmAt.current = undefined;
-      hideLiveAlarm(cameraName);
+      alarm(false);
     }
   };
 
@@ -263,6 +282,8 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
         age={age}
         // The buttons of the picture-in-picture window are at the top.
         style={pip && styles.pipBadge}
+        // Several cameras share the small window.
+        dotOnly={pip && compact}
       />
       {!pip && (
         <View style={styles.tools}>
@@ -275,7 +296,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
               size={20}
             />
           </TouchableOpacity>
-          {pipSupported && (
+          {pipSupported && !compact && (
             <TouchableOpacity
               style={styles.button}
               accessibilityLabel={intl.formatMessage(messages.pip)}
@@ -283,7 +304,7 @@ export const RtspPreview: FC<IRtspPreviewProps> = ({
               <Icon name="picture-in-picture-2" color="white" size={20} />
             </TouchableOpacity>
           )}
-          {onNextStream && (
+          {onNextStream && !compact && (
             <TouchableOpacity style={styles.button} onPress={onNextStream}>
               <Text style={styles.buttonText}>{streamName}</Text>
             </TouchableOpacity>

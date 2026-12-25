@@ -1,11 +1,11 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {StatusBar, ToastAndroid, View} from 'react-native';
 import {Navigation, NavigationFunctionComponent} from 'react-native-navigation';
 import {ModalTopBar, ModalTopBarIcon} from '../../components/ModalTopBar';
 import {IPopupMenuItem, PopupMenu} from '../../components/PopupMenu';
 import {askNotificationPermission} from '../../helpers/liveAlarm';
-import {setAutoPip, usePipMode} from '../../helpers/pip';
+import {useAutoPip, usePipMode} from '../../helpers/pip';
 import {useStyles} from '../../helpers/colors';
 import {buildVodUrl} from '../../helpers/rest';
 import {openEventsFromPreview} from '../../helpers/navigation';
@@ -62,10 +62,7 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   const autoPip = useAppSelector(selectCamerasAutoPip);
 
   // Leaving the app while the camera is shown continues it in picture-in-picture.
-  useEffect(() => {
-    setAutoPip(autoPip);
-    return () => setAutoPip(false);
-  }, [autoPip]);
+  useAutoPip(autoPip);
   const [historyOpen, setHistoryOpen] = useState(initialStart !== undefined);
   // Start of the played recording. Live view when undefined.
   const [start, setStart] = useState(initialStart);
@@ -89,7 +86,7 @@ export const CameraPreview: NavigationFunctionComponent<CameraPreviewProps> = ({
   };
 
   const showEvents = () =>
-    openEventsFromPreview(componentId, {cameraName, initialStart: start});
+    openEventsFromPreview({cameraName, initialStart: start});
 
   const switchAlert = (kind: keyof LiveAlerts) => {
     const on = !alerts[kind];

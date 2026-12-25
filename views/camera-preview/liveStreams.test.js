@@ -1,4 +1,4 @@
-import {buildRtspUrl, getCameraStreams} from './liveStreams';
+import {buildRtspUrl, findSubStream, getCameraStreams} from './liveStreams';
 
 describe('getCameraStreams', () => {
   it('lists configured streams first, then related go2rtc streams', () => {
@@ -49,5 +49,20 @@ describe('buildRtspUrl', () => {
         'front',
       ),
     ).toBe('rtsp://me:p%40s%2Fs@frigate:554/front');
+  });
+});
+
+describe('findSubStream', () => {
+  it('finds the smaller stream after the main one', () => {
+    expect(findSubStream(['garden', 'garden_sub'])).toBe('garden_sub');
+    expect(findSubStream(['garden', 'garden_low'])).toBe('garden_low');
+  });
+
+  it('never picks the main stream', () => {
+    expect(findSubStream(['sub_garden'])).toBeUndefined();
+  });
+
+  it('is undefined without a smaller stream', () => {
+    expect(findSubStream(['garden', 'garden_hd'])).toBeUndefined();
   });
 });

@@ -48,11 +48,9 @@ export const watchReturnToPreview = () =>
     }
   });
 
-export const openEventsFromPreview = async (
-  previewId: string,
-  props: IPreviewProps,
-) => {
-  await Navigation.dismissModal(previewId);
+export const openEventsFromPreview = async (props: IPreviewProps) => {
+  // Also the multi view the camera was opened from: the events are below it.
+  await Navigation.dismissAllModals();
   const eventsId = await Navigation.push(mainStack, {
     component: {
       name: 'CameraEvents',

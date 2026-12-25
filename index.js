@@ -23,6 +23,7 @@ import {watchServerConnection} from './helpers/serverConnection';
 import {handleShortcuts} from './helpers/shortcuts';
 import {startStreamProxy} from './helpers/streamProxy';
 import {SsoLogin} from './views/sso/SsoLogin';
+import {MultiLive} from './views/multi-live/MultiLive';
 
 const registerComponent = (name, component, decorators = []) => {
   Navigation.registerComponent(
@@ -43,6 +44,7 @@ registerComponent('CamerasViewEditor', CamerasViewEditor, viewDecorators);
 registerComponent('CameraEvents', CameraEvents, viewDecorators);
 registerComponent('CameraEventClip', CameraEventClip, viewDecorators);
 registerComponent('CameraPreview', CameraPreview, viewDecorators);
+registerComponent('MultiLive', MultiLive, viewDecorators);
 registerComponent('Exports', Exports, viewDecorators);
 registerComponent('ExportPlayer', ExportPlayer, viewDecorators);
 registerComponent('System', SystemTabs, viewDecorators);

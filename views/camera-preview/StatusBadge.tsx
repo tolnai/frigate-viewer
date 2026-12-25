@@ -33,6 +33,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: 'bold',
   },
+  dotOnly: {
+    width: 14,
+    height: 14,
+    paddingHorizontal: 0,
+    borderRadius: 7,
+    borderWidth: 1,
+    borderColor: 'white',
+  },
 });
 
 interface IStatusBadgeProps {
@@ -40,12 +48,15 @@ interface IStatusBadgeProps {
   // Time since the last picture.
   age?: number;
   style?: StyleProp<ViewStyle>;
+  // Only the colored dot, for small pictures.
+  dotOnly?: boolean;
 }
 
 export const StatusBadge: FC<IStatusBadgeProps> = ({
   status,
   age = 0,
   style,
+  dotOnly = false,
 }) => {
   const intl = useIntl();
   const seconds = Math.floor(age / 1000);
@@ -65,7 +76,18 @@ export const StatusBadge: FC<IStatusBadgeProps> = ({
         });
   const {background, text} = colors[status];
 
-  return (
+  return dotOnly ? (
+    <View
+      style={[
+        styles.badge,
+        styles.dotOnly,
+        // The dot of the waiting states is gray, it must be seen on the video.
+        {backgroundColor: background === '#000000a0' ? 'gray' : background},
+        style,
+      ]}
+      accessibilityLabel={label}
+    />
+  ) : (
     <View style={[styles.badge, {backgroundColor: background}, style]}>
       <View style={[styles.dot, {backgroundColor: text}]} />
       <Text style={[styles.text, {color: text}]}>{label}</Text>

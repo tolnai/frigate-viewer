@@ -14,14 +14,14 @@ export const refreshButton: (
   },
 });
 
-export const editButton: (
+export const moreButton: (
   onPress: () => void,
 ) => OptionsTopBarButton = onPress => ({
-  id: 'edit',
+  id: 'more',
   component: {
     name: 'TopBarButton',
     passProps: {
-      icon: 'pencil',
+      icon: 'ellipsis-vertical',
       onPress,
     },
   },

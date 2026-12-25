@@ -2,6 +2,7 @@ import {makeMessages} from '../../helpers/locale';
 
 export const messages = makeMessages('camerasList', {
   'view.all': 'All cameras',
+  'view.edit': 'Edit view',
   'view.name': 'Name',
   'view.newName': 'My cameras',
   'view.new': 'New view',

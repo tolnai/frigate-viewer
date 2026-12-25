@@ -1,11 +1,15 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useMemo, useRef} from 'react';
 import {useIntl} from 'react-intl';
 import {format} from 'date-fns';
 import {showLiveAlarm} from '../../helpers/liveAlarm';
 import {useAppVisible} from '../../helpers/pip';
 import {useDateLocale} from '../../helpers/locale';
 import {authorizationHeader, buildServerUrl} from '../../helpers/rest';
-import {selectLiveAlerts, selectServer} from '../../store/settings';
+import {
+  LiveAlerts,
+  selectAllLiveAlerts,
+  selectServer,
+} from '../../store/settings';
 import {useAppSelector} from '../../store/store';
 import {ALERT_REPEAT, activityAlert, websocketUrl} from './activityAlerts';
 import {messages} from './messages';
@@ -14,35 +18,48 @@ import {messages} from './messages';
 const RECONNECT_DELAY = 10000;
 
 /**
- * Notifications for motion and detected sounds of the camera, from the websocket of Frigate,
- * while the live view is open and the app is on the screen or in picture-in-picture.
+ * Notifications for motion and detected sounds of the cameras, from the websocket of Frigate,
+ * while the live view is open and the app is on the screen or in picture-in-picture. One
+ * connection serves all cameras.
  */
-export const useActivityAlerts = (cameraName: string) => {
+export const useActivityAlerts = (cameraNames: string[], enabled = true) => {
   const intl = useIntl();
   const dateLocale = useDateLocale();
   const server = useAppSelector(selectServer);
-  const alerts = useAppSelector(selectLiveAlerts(cameraName));
+  const allAlerts = useAppSelector(selectAllLiveAlerts);
   const lastAlerts = useRef<Record<string, number>>({});
   const visible = useAppVisible();
+
+  // Cameras with an alert turned on. A new key only when these change.
+  const watchedKey = JSON.stringify(
+    cameraNames
+      .map(camera => [camera, allAlerts[camera] ?? {}] as const)
+      .filter(([, alerts]) => alerts.motion || alerts.audio),
+  );
+  const watched = useMemo(
+    () => JSON.parse(watchedKey) as [string, LiveAlerts][],
+    [watchedKey],
+  );
 
   useEffect(() => {
     const serverUrl = buildServerUrl(server);
     // Closed in the background, like the video. Open in picture-in-picture.
-    if (!visible || !serverUrl || (!alerts.motion && !alerts.audio)) {
+    if (!enabled || !visible || !serverUrl || watched.length === 0) {
       return;
     }
     let socket: WebSocket | undefined;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
 
-    const notify = (tag: string, title: string) => {
+    const notify = (cameraName: string, kind: string, title: string) => {
+      const tag = `${cameraName}/${kind}`;
       const time = Date.now();
       if (time - (lastAlerts.current[tag] ?? 0) < ALERT_REPEAT) {
         return;
       }
       lastAlerts.current[tag] = time;
       showLiveAlarm(
-        `${cameraName}/${tag}`,
+        tag,
         'live_activity',
         intl.formatMessage(messages['alert.channel']),
         title,
@@ -69,25 +86,31 @@ export const useActivityAlerts = (cameraName: string) => {
         if (typeof message.topic !== 'string') {
           return;
         }
-        const alert = activityAlert(
-          cameraName,
-          alerts,
-          message.topic,
-          message.payload,
-        );
-        if (alert?.kind === 'motion') {
-          notify(
-            'motion',
-            intl.formatMessage(messages['alert.motion'], {camera: cameraName}),
+        for (const [cameraName, alerts] of watched) {
+          const alert = activityAlert(
+            cameraName,
+            alerts,
+            message.topic,
+            message.payload,
           );
-        } else if (alert?.kind === 'audio') {
-          notify(
-            'audio',
-            intl.formatMessage(messages['alert.audio'], {
-              camera: cameraName,
-              label: alert.label,
-            }),
-          );
+          if (alert?.kind === 'motion') {
+            notify(
+              cameraName,
+              'motion',
+              intl.formatMessage(messages['alert.motion'], {
+                camera: cameraName,
+              }),
+            );
+          } else if (alert?.kind === 'audio') {
+            notify(
+              cameraName,
+              'audio',
+              intl.formatMessage(messages['alert.audio'], {
+                camera: cameraName,
+                label: alert.label,
+              }),
+            );
+          }
         }
       };
       socket.onclose = () => {
@@ -105,5 +128,5 @@ export const useActivityAlerts = (cameraName: string) => {
       clearTimeout(retry);
       socket?.close();
     };
-  }, [visible, server, cameraName, alerts, intl, dateLocale]);
+  }, [enabled, visible, server, watched, intl, dateLocale]);
 };

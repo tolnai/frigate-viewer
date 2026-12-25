@@ -1,4 +1,4 @@
-import React, {FC, useCallback, useEffect} from 'react';
+import React, {FC, useCallback, useEffect, useMemo} from 'react';
 import {useIntl} from 'react-intl';
 import {StyleSheet, ToastAndroid, View} from 'react-native';
 import {useAppDispatch, useAppSelector} from '../../store/store';
@@ -6,7 +6,7 @@ import {selectServer, setCameraStream} from '../../store/settings';
 import {selectAvailableStreams} from '../../store/events';
 import {LivePreview} from './LivePreview';
 import {RtspPreview} from './RtspPreview';
-import {buildRtspUrl} from './liveStreams';
+import {buildRtspUrl, findSubStream} from './liveStreams';
 import {messages} from './messages';
 import {StatusBadge} from './StatusBadge';
 import {keepScreenOn} from '../../helpers/liveAlarm';
@@ -26,17 +26,31 @@ const styles = StyleSheet.create({
 
 interface ILiveViewProps {
   cameraName: string;
+  // One of several cameras on the screen. Their alerts are handled by the multi view.
+  compact?: boolean;
+  // Plays the smaller stream of the camera, if there is one.
+  subStream?: boolean;
+  // See RtspPreview.
+  onAlarm?: (on: boolean, lastPictureAt: number) => void;
 }
 
 // RTSP stream if it is turned on and available, refreshed images otherwise.
-export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
+export const LiveView: FC<ILiveViewProps> = ({
+  cameraName,
+  compact = false,
+  subStream = false,
+  onAlarm,
+}) => {
   const server = useAppSelector(selectServer);
   const availableStreams = useAppSelector(selectAvailableStreams);
   const dispatch = useAppDispatch();
   const intl = useIntl();
   const loadConfig = useLoadConfig();
 
-  useActivityAlerts(cameraName);
+  useActivityAlerts(
+    useMemo(() => [cameraName], [cameraName]),
+    !compact,
+  );
 
   // The screen stays on while the live view is open, also when the picture stops.
   useEffect(() => {
@@ -48,9 +62,10 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
   const streams = availableStreams[cameraName];
   const selectedStream = server.rtsp?.streams?.[cameraName];
   const stream =
-    selectedStream && streams?.includes(selectedStream)
+    (subStream && streams ? findSubStream(streams) : undefined) ??
+    (selectedStream && streams?.includes(selectedStream)
       ? selectedStream
-      : streams?.[0];
+      : streams?.[0]);
 
   // The streams are read from the config. Without network it is read again until it works,
   // for example when the app started offline.
@@ -94,6 +109,8 @@ export const LiveView: FC<ILiveViewProps> = ({cameraName}) => {
       streamName={stream}
       onNextStream={streams.length > 1 ? nextStream : undefined}
       onFail={onFail}
+      compact={compact}
+      onAlarm={onAlarm}
     />
   ) : (
     <View style={styles.wrapper}>

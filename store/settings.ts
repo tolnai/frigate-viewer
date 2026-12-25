@@ -73,6 +73,13 @@ export interface ISettings {
   };
   // Notifications while the live view of a camera is open, by camera name.
   liveAlerts?: Record<string, LiveAlerts>;
+  // Live view of several cameras on one screen.
+  multiLive?: {
+    // The cameras chosen last.
+    cameras: string[];
+    // Plays the smaller stream of each camera, if there is one.
+    subStream?: boolean;
+  };
   cameras: {
     refreshFrequency: number;
     liveView: boolean;
@@ -245,6 +252,16 @@ export const settingsStore = createSlice({
       alerts[camera] = {...alerts[camera], [kind]: on};
       state.v1.liveAlerts = alerts;
     },
+    setMultiLiveCameras: (state, action: PayloadAction<string[]>) => {
+      state.v1.multiLive = {...state.v1.multiLive, cameras: action.payload};
+    },
+    setMultiLiveSubStream: (state, action: PayloadAction<boolean>) => {
+      state.v1.multiLive = {
+        cameras: [],
+        ...state.v1.multiLive,
+        subStream: action.payload,
+      };
+    },
     setEventSnapshotHeight: (state, action: PayloadAction<number>) => {
       state.v1.events.snapshotHeight = action.payload;
     },
@@ -264,6 +281,8 @@ export const {
   setCameraStream,
   setEventSnapshotHeight,
   setLiveAlert,
+  setMultiLiveCameras,
+  setMultiLiveSubStream,
 } = settingsStore.actions;
 
 /**
@@ -309,6 +328,19 @@ const noAlerts: LiveAlerts = {};
 
 export const selectLiveAlerts = (camera: string) => (state: RootState) =>
   selectSettings(state).liveAlerts?.[camera] ?? noAlerts;
+
+const noCameraAlerts: Record<string, LiveAlerts> = {};
+
+export const selectAllLiveAlerts = (state: RootState) =>
+  selectSettings(state).liveAlerts ?? noCameraAlerts;
+
+const noCameras: string[] = [];
+
+export const selectMultiLiveCameras = (state: RootState) =>
+  selectSettings(state).multiLive?.cameras ?? noCameras;
+
+export const selectMultiLiveSubStream = (state: RootState) =>
+  !!selectSettings(state).multiLive?.subStream;
 
 export const selectLocale = (state: RootState) => selectSettings(state).locale;
 
